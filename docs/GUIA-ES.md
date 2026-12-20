@@ -16,13 +16,13 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 
 ## Puesta en marcha (una sola vez)
 
-1. **Publicar la página de jugadores:** en GitHub, ve a *Settings → Pages → Source* y elige **GitHub Actions**. Cada vez que se sube código a `main`, la acción `pages.yml` publica la página en `https://<tu-usuario>.github.io/<repo>/`.
+1. **Publicar la página de jugadores:** en GitHub, ve a *Settings → Pages → Source* y elige **GitHub Actions**. Cada vez que se sube código a `main`, la acción `pages.yml` publica la página en `https://generalriego.github.io/atlas-vtt-connect/`.
    - En una cuenta gratuita de GitHub, Pages solo funciona si el repositorio es **público**. Esto encaja con la licencia AGPL, que obliga a compartir el código igualmente.
 2. **Instalar el plugin en el Obsidian del máster:**
    - **Opción A, con BRAT (recomendada):** instala el plugin *BRAT*, pulsa "Add beta plugin" y pega la dirección de este repositorio. Antes hay que crear una release: un tag con la misma versión que `manifest.json`, que dispara `release.yml`.
    - **Opción B, a mano:** ejecuta `npm ci` y luego `NODE_ENV=production npm run build`. Copia `dist/main.js`, `dist/styles.css` y `manifest.json` a `.obsidian/plugins/atlas-vtt-connect/` de tu bóveda.
    - **Ojo:** el plugin tiene el mismo id que el Connect original. Si actualizas Connect desde *Community plugins*, el fork se sobrescribe. Actualízalo solo con BRAT o a mano.
-3. **En Obsidian:** ve a *Settings → Connect for Atlas VTT → Player page* y pon la dirección de tu página (la del paso 1). Así los enlaces que mandas a tus amigos abren tu versión, con las hojas de personaje.
+3. **En Obsidian:** no hace falta tocar nada. Este fork ya usa por defecto `https://generalriego.github.io/atlas-vtt-connect/` como página de jugadores, y si tenías guardada la página del Connect original, la cambia sola. Puedes comprobarlo en *Settings → Connect for Atlas VTT → Player page*.
 
 ## En la partida
 

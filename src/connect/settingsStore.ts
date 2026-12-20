@@ -37,9 +37,14 @@ interface StoredData {
 /** The player page the fork shipped before Connect had its own; also matched without the trailing slash. */
 export const FORK_PLAYER_PAGE_URL = 'https://evoljoaobento.github.io/atlas-vtt/';
 
-/** Connect's own player page in place of the fork's old default; any other address is kept. */
+/** Upstream Connect's default player page, which has no character sheets; also matched without the trailing slash. */
+export const UPSTREAM_PLAYER_PAGE_URL = 'https://evoljoaobento.github.io/atlas-vtt-connect/';
+
+const isPage = (url: string, page: string): boolean => url === page || url === page.slice(0, -1);
+
+/** This fork's own player page in place of an old default (the fork's or upstream Connect's); any other address is kept. */
 export function movedPlayerPage(url: string): string {
-  return url === FORK_PLAYER_PAGE_URL || url === FORK_PLAYER_PAGE_URL.slice(0, -1) ? DEFAULT_ONLINE_SETTINGS.playerPageUrl : url;
+  return isPage(url, FORK_PLAYER_PAGE_URL) || isPage(url, UPSTREAM_PLAYER_PAGE_URL) ? DEFAULT_ONLINE_SETTINGS.playerPageUrl : url;
 }
 
 const isForkStep = (value: unknown): value is ForkStep => (FORK_STEPS as readonly unknown[]).includes(value);

@@ -200,7 +200,7 @@ Connect uses these servers:
 
 - PeerJS cloud signalling (`0.peerjs.com`) to connect players, unless you set your own server;
 - the STUN server `stun.l.google.com:19302`, to find a direct route;
-- the player page at `evoljoaobento.github.io/atlas-vtt-connect`;
+- the player page at `generalriego.github.io/atlas-vtt-connect` (this fork's);
 - any relay servers you add.
 
 The game itself goes directly between you and your players. Details in [PRIVACY.md](PRIVACY.md).

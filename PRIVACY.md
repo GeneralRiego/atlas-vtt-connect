@@ -19,7 +19,7 @@ Stopping the session, or closing Obsidian, ends all of it.
 
 The join link you share carries your signalling and relay settings, including any relay username and password you set, so players' browsers can use them. It also carries your table id, which stays the same from one session to the next. The part of the link after the `#` is never sent to GitHub, because browsers do not send it.
 
-Players open the join page from `evoljoaobento.github.io/atlas-vtt-connect` (GitHub Pages) by default. Their browsers load it from there, so GitHub sees their IP address like for any web page. Connect itself never contacts that address; it only builds links to it. You can change the address under **Player page** in Settings, Atlas VTT Connect, and host the page yourself. Browsers give every site under `evoljoaobento.github.io` the same storage, so the join page should stay the only site published there, or move to its own address.
+Players open the join page from `generalriego.github.io/atlas-vtt-connect` (GitHub Pages, this fork's page) by default. Their browsers load it from there, so GitHub sees their IP address like for any web page. Connect itself never contacts that address; it only builds links to it. You can change the address under **Player page** in Settings, Atlas VTT Connect, and host the page yourself. Browsers give every site under `generalriego.github.io` the same storage, so the join page should stay the only site published there, or move to its own address.
 
 ## What players receive
 

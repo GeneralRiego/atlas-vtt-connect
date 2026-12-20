@@ -2,7 +2,7 @@
 
 ## Hosting your own player page
 
-By default the join link points at `https://evoljoaobento.github.io/atlas-vtt-connect/`. To host your own:
+By default the join link points at this fork's page, `https://generalriego.github.io/atlas-vtt-connect/` (upstream Connect's is `https://evoljoaobento.github.io/atlas-vtt-connect/`). To host your own:
 
 1. Fork the repository and push it.
 2. In the repository's Settings, Pages, set the source to **GitHub Actions**. The workflow `.github/workflows/pages.yml` then publishes the page when you push to `main`.
