@@ -761,3 +761,26 @@ button:disabled { opacity: 0.5; cursor: default; }
 /* The turn banner (atlas-turn-banner.css draws it; the markup is Atlas's, `turnBannerView.mts`): over the whole table, 2D or 3D,
    above the lists and tools, under a cutscene's black. It takes no clicks. */
 .table .turn-banner { z-index: 10; }
+
+/* The character sheet drawer (`characterSheetView.mts`). */
+.character-status { color: var(--muted); font-size: 12px; }
+.character-body { gap: 12px; }
+.character-section { display: grid; gap: 8px; }
+.character-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.character-coins { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.character-field { display: grid; gap: 2px; min-width: 0; }
+.character-field-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+.character-input {
+  width: 100%; min-width: 0; min-height: 32px; padding: 4px 8px; font: inherit; font-size: 14px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box;
+}
+.character-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 30%, transparent); }
+.character-textarea { resize: vertical; line-height: 1.4; }
+.character-number { text-align: right; font-variant-numeric: tabular-nums; }
+.character-row { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.character-row:has(> .character-grow:first-child) { grid-template-columns: 1fr auto; }
+.character-qty { width: 64px; }
+.character-wide { grid-column: 1 / -1; }
+.character-remove { align-self: end; }
+.character-button { justify-self: start; min-height: 32px; padding: 4px 12px; background: transparent; color: var(--accent); border: 1px dashed var(--border); border-radius: 8px; font-weight: 500; }
+.character-button:hover, .character-button:focus-visible { background: color-mix(in oklch, var(--accent) 10%, transparent); outline: none; }

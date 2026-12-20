@@ -50,6 +50,7 @@
       <div class="top-pill top-actions">
         <button id="dice-log-button" class="icon-button" type="button" aria-label="Dice log" aria-expanded="false" aria-controls="dice-log"></button>
         <button id="sheet-button" class="icon-button" type="button" aria-label="Your sheets" aria-expanded="false" aria-controls="sheet-panel" hidden></button>
+        <button id="character-button" class="icon-button" type="button" aria-label="Character sheet" aria-expanded="false" aria-controls="character-panel" hidden></button>
         <button id="handout-button" class="icon-button" type="button" aria-label="Shown image" aria-expanded="false" aria-controls="handout" hidden></button>
         <button id="menu-button" class="icon-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
       </div>
@@ -111,6 +112,15 @@
       </div>
       <div id="sheet-tabs" class="sheet-tabs" hidden></div>
       <div id="sheet-body" class="sheet-body"></div>
+    </aside>
+    <aside id="character-panel" class="sheet-panel character-panel" hidden aria-label="Character sheet">
+      <div class="sheet-header">
+        <h2>Character sheet</h2>
+        <span id="character-status" class="character-status" role="status"></span>
+        <button id="character-close" class="icon-button" type="button" aria-label="Close character sheet">×</button>
+      </div>
+      <div id="character-tabs" class="sheet-tabs" hidden></div>
+      <div id="character-body" class="sheet-body character-body"></div>
     </aside>
     <aside id="note-panel" class="sheet-panel note-panel" hidden aria-labelledby="note-title">
       <div class="sheet-header">

@@ -12,6 +12,7 @@ import type { SceneCamera } from './scene/sceneCamera';
 import type { PlayerScene, ScenePoint } from './scene/sceneTypes';
 import type { DiceLogEntry, OfferedDiceRules, PhysicalRoll, PlayerLaser } from './tools/toolMessages';
 import type { AdvantageSide, SheetRollRef, TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
+import type { CharacterSheet, CharacterSheetEntry } from './tools/characterSheets';
 import type { PinNoteAnswer } from './tools/pinNotes';
 import type { PlayerPing } from './tools/pings';
 import type { MapTemplate } from './tools/templates';
@@ -84,6 +85,8 @@ export interface PlayerSessionOptions {
   onLaser?(laser: PlayerLaser): void;
   /** The sheets of the tokens this player controls (`token-sheets`): their exact numbers and stat blocks. */
   onSheets?(entries: readonly TokenSheet[]): void;
+  /** The character sheets of the tokens this player controls (`character-sheets`), whenever the GM's copy changes. */
+  onCharacterSheets?(entries: readonly CharacterSheetEntry[]): void;
   /** Someone else's ping, for the scene `sceneId`. */
   onPing?(ping: PlayerPing): void;
   /**
@@ -258,6 +261,13 @@ export class PlayerSession {
     return true;
   }
 
+  /** Sends the GM the whole character sheet of a token this player controls, as they edited it; false when it cannot go. */
+  sendCharacterSheet(tokenId: string, sheet: CharacterSheet): boolean {
+    if (this.finished || this.state.status !== 'admitted' || !this.link) return false;
+    this.link.send('control', encodeControl({ v: 1, type: 'character-sheet-edit', tokenId, sheet }));
+    return true;
+  }
+
   /** Sends new points of this player's laser for the scene they have; false when it cannot go. */
   sendLaser(points: readonly ScenePoint[], lifted: boolean, dt?: readonly number[], color?: string, size?: number): boolean {
     const scene = this.inbox.scene;
@@ -412,6 +422,9 @@ export class PlayerSession {
         break;
       case 'token-sheets':
         this.options.onSheets?.(message.entries);
+        break;
+      case 'character-sheets':
+        this.options.onCharacterSheets?.(message.entries);
         break;
       case 'spell-asks':
         this.marks.asks(message.sceneId, joinAsks(message.asks, message.askWords, message.askRules));

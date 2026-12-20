@@ -25,6 +25,9 @@ import { createPeerHost, type PeerServerOptions } from './transport/PeerTranspor
 import type { HostTransport } from './transport/types';
 import { showJoinRequestNotice, type JoinRequestInfo } from './ui/joinRequestNotice';
 import type { EditTokenSectionSpec } from './gm-ui/editTokenSection';
+import { CharacterSheetHost } from './tools/CharacterSheetHost';
+import { CharacterSheetStore } from './tools/CharacterSheetStore';
+import { CHARACTER_SHEETS_FOLDER, vaultCharacterFiles } from './obsidian/characterSheetFiles';
 
 export type { HostedSharingHooks } from './hostedSession';
 
@@ -106,6 +109,14 @@ export class OnlineSessionService {
     OnlineSessionService.instances.set(app, this);
   }
 
+  private characterStore: CharacterSheetStore | null = null;
+
+  /** The GM's character sheets, one store for every session this service hosts. */
+  private characterSheets(): CharacterSheetStore {
+    this.characterStore ??= new CharacterSheetStore(() => CHARACTER_SHEETS_FOLDER, vaultCharacterFiles(this.app));
+    return this.characterStore;
+  }
+
   /** Forgets this service as the app's, when Atlas unloads (a newer one may have taken its place). */
   release(): void {
     if (OnlineSessionService.instances.get(this.app) === this) OnlineSessionService.instances.delete(this.app);
@@ -145,6 +156,8 @@ export class OnlineSessionService {
         ...(deps.templates ? { templates: deps.templates } : {}),
         // The vault's notes: a readable pin's note goes to the player who opens it.
         notes: deps.notes ?? (({ session, projection }) => new NoteHost({ session, projection, read: (notePath, mapPath) => readPinNote(this.app, notePath, mapPath) })),
+        // Players' character sheets, kept as notes in the vault.
+        characterSheets: deps.characterSheets ?? (({ session, projection, control }) => new CharacterSheetHost({ session, projection, control, sheets: this.characterSheets() })),
         ...(deps.laser ? { laser: deps.laser } : {}),
         ...(deps.attachBoard ? { attachBoard: deps.attachBoard } : {}),
         ...(deps.resourceShows ? { resourceShows: deps.resourceShows } : {}),

@@ -27,6 +27,7 @@ import { createCanvasSurface } from '../src/app/online/view/canvasSurface';
 import { DiceDisplayView } from './diceDisplayView.mts';
 import { DiceLogView } from './diceLogView.mts';
 import { SheetView } from './sheetView.mts';
+import { CharacterSheetView } from './characterSheetView.mts';
 import { DiceTrayView } from './diceTrayView.mts';
 import { fillList } from './fillList.mts';
 import { decodeImage } from './imageDecoder.mts';
@@ -218,6 +219,16 @@ const sheets = new SheetView({
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
   onRoll: (tokenId, roll) => session?.sendSheetRoll(tokenId, roll) ?? false,
 });
+const characterSheets = new CharacterSheetView({
+  panel: element('character-panel'), body: element('character-body'), tabs: element('character-tabs'), status: element('character-status'),
+  closeButton: element('character-close'), toggleButton: element('character-button'),
+  onEdit: (tokenId, sheet) => session?.sendCharacterSheet(tokenId, sheet) ?? false,
+  // One drawer at a time on the left: the stat block sheets and the dice log give way.
+  onOpen: () => {
+    sheets.setOpen(false);
+    diceLog.setOpen(false);
+  },
+});
 const diceLog = new DiceLogView({
   panel: element('dice-log'), list: element('dice-log-list'), empty: element('dice-log-empty'),
   closeButton: element('dice-log-close'), toggleButton: element('dice-log-button'), toast: element('dice-toast'),
@@ -378,6 +389,8 @@ function render(state: PlayerSessionState): void {
     setDiceOpen(false);
     diceLog.setOpen(false);
     diceLog.dispose();
+    // An edit still waiting goes nowhere now: the drawer closes with the session.
+    characterSheets.receive([]);
     ended = true;
   }
   fillList(playerList, playerLines(state.players));
@@ -486,6 +499,7 @@ if (!target) {
         sheets.receive(entries);
         map.setSheets(entries);
       },
+      onCharacterSheets: (entries) => characterSheets.receive(entries),
       onPinNote: (answer) => map.receiveNote(answer),
       onBoardOffer: (available, dice) => {
         log.event('board offer', { available });

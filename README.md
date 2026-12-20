@@ -1,5 +1,7 @@
 # Connect for Atlas VTT
 
+> **This is a fork** of [evolJoaoBento/atlas-vtt-connect](https://github.com/evolJoaoBento/atlas-vtt-connect) that adds editable **[character sheets](#character-sheets)** for players. Everything else is the original Connect. Problems with character sheets belong here, not upstream. Guía en español: [docs/GUIA-ES.md](docs/GUIA-ES.md).
+
 **Compatible with Atlas VTT 0.15.0 to 0.23.0.** Needs Atlas VTT 0.15 or later. With Tabletop for Atlas VTT, it needs Tabletop 1.9.0 (the same fusion release).
 
 **Atlas VTT 0.16's drawings and texts:** a drawing or text you hide from your players in Atlas is never sent to them (the scene, a cutscene, a split party, a shared map). Filled shapes (solid or soft, with their holes), lines of no width and stamps by any pin symbol, turned, reach players as Atlas draws them; dashed lines, arrowheads and a text's outline look not yet.
@@ -136,6 +138,14 @@ Connect remembers who you gave each token to, by the player's name, and gives it
 </tr>
 </table>
 
+### Character sheets
+
+The backpack button opens your **character sheet**: ancestry, class, level and background, coins, an inventory, spells and features, and notes. Type in it; a moment after you stop, it is saved on the GM's side. Every player who controls a token of the same character sees the same sheet, and its changes as they are made. With several characters, tabs pick one.
+
+**GM side:** each character's sheet is a note in the vault folder `Character sheets/`, named after the character (the token's name, else its stat block's). It opens as a readable page; the `connect-character` block at its end is what is read back, and an edit you make to it by hand reaches your players at once. A sheet belongs to the character's name, so a hero keeps it from map to map. Rename a token and it gets a new, empty sheet.
+
+The character sheet is on the web join page; players who join from Obsidian don't have it yet.
+
 Connect follows Obsidian's light or dark theme:
 
 ![Light and dark](https://raw.githubusercontent.com/evolJoaoBento/atlas-vtt-connect/main/docs/media/37-theme.gif)
@@ -181,6 +191,7 @@ On Atlas from Community plugins, Connect reads what Atlas leaves reachable, so a
 - Footprints of tokens seen in the dark aren't shown to players, and edges of sight are a little rougher than in Atlas's window.
 - A map with a stretch-fit grid may not line up for players. Running timers show their last saved value. Atlas's marks and pings aren't relayed.
 - Templates show their size to players only; the GM sees them without the label.
+- Character sheets are on the web join page only, not yet in the player tab of players who join from Obsidian.
 - **Sharing maps** and per-collection rules need an Atlas build with the extension API, which no released Atlas has yet. Notes are shared on any Atlas (Send to…, Share with…, Shared with me…).
 
 ## Servers and privacy

@@ -27,6 +27,8 @@ The players you let in receive the scene they are on, filtered on your computer 
 
 That scene is the one you present, unless you assigned the player to another tab (split party, see the README). Each player receives only their own scene: its records, images, token ids and names, your view and lasers on it. Images are checked per player, so a page that asks for another scene's image is refused. A scene you are not on is paused: its players keep what they already have and get nothing new from it, except that a change you make to what players may see (the player view settings, or a collection's resources and rules) is applied to it at once. Who is on which scene is never sent to players; they see everyone's names in the session, as before. The one thing about another scene a player can receive is its name, in the dice log (see below).
 
+Each player also receives the character sheet of every character whose token they control, and that their scene shows them (see the README's Character sheets): only theirs, never another character's. Players who control tokens of the same character share its sheet and see each other's edits. The sheets are kept in your vault, as notes in the folder `Character sheets/`, and nowhere else.
+
 What players never receive:
 
 - Tokens wholly under fog that is not revealed. A token shows when part of it is revealed, as in your player window. Texts and drawings are sent only when they are wholly revealed. A partly covered cell counts as fogged, and the parts of a shape outside the map never make it visible. Pins are never sent during play; they travel only in player-safe shares (see below).
