@@ -12,7 +12,7 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
    - **Notas:** especie, clase, nivel, trasfondo y texto libre.
    - **Manual:** cómo se usa la página y un resumen de las reglas: tu turno, acciones, conjuros, caer a 0 PG, descansos y estados. El texto está en `online-client/manual.mts`.
 3. **Ventaja y desventaja:** junto a la clase de armadura, y también encima de los conjuros, hay dos interruptores. Con uno activado, todas las tiradas de d20 salen así hasta que lo apagues. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja), o usa el clic derecho.
-4. **Historial:** el botón de los dados, arriba a la derecha, tiene dos partes. *Tiradas* enseña todas las tiradas y *Combate* cuenta la pelea: rondas, turnos, tiradas, daño, curas, condiciones y quién cae.
+4. **Historial:** el botón del reloj con la flecha, arriba a la derecha, tiene dos partes. *Tiradas* enseña todas las tiradas y *Combate* cuenta la pelea: rondas, turnos, tiradas, daño, curas, condiciones y quién cae.
 5. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
 6. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
 
