@@ -12,8 +12,8 @@ describe('the shared sheet model', () => {
       lair_description: 'An intro with no list is shown nowhere.',
     })!;
     expect(sheet.sections).toEqual([{
-      title: 'Legendary actions',
-      items: [{ name: 'Legendary actions', desc: 'The dragon can take 3 legendary actions.' }, { name: 'Detect', desc: 'The dragon makes a Wisdom (Perception) check.' }],
+      title: 'Acciones legendarias',
+      items: [{ name: 'Acciones legendarias', desc: 'The dragon can take 3 legendary actions.' }, { name: 'Detect', desc: 'The dragon makes a Wisdom (Perception) check.' }],
     }]);
   });
 
@@ -21,7 +21,7 @@ describe('the shared sheet model', () => {
     const actions = Array.from({ length: 60 }, (_, index) => ({ name: `Action ${index}`, desc: 'Hit.' }));
     const sheet = buildSheet({ name: 'Horde', legendary_description: 'Intro.', legendary_actions: actions })!;
     expect(sheet.sections[0]!.items).toHaveLength(SHEET_LIMITS.items);
-    expect(sheet.sections[0]!.items[0]).toEqual({ name: 'Legendary actions', desc: 'Intro.' });
+    expect(sheet.sections[0]!.items[0]).toEqual({ name: 'Acciones legendarias', desc: 'Intro.' });
     expect(isTokenSheets([{ tokenId: 't', name: 'Horde', resources: [], sheet }])).toBe(true);
   });
 

@@ -6,6 +6,7 @@
  * disadvantage, both at once cancel, and a right-click offers the three. Its button shows only while the player has
  * sheets. Text only, never markup: everything comes from the GM. Shared with the Obsidian scene tab.
  */
+import { inSpanish } from '../packages/atlas-host/src/sheets/spanish';
 import { ABILITY_NAMES, modifierOf, rollableName, textParts, type AdvantageSide, type PlayerSheet, type SheetRollRef, type TokenSheet } from '../packages/atlas-host/src/sheets/sheets';
 import { toolIconUrl, type ToolIconName } from '../src/app/online/page/toolIcons';
 import { iconElement } from './icons.mts';
@@ -21,6 +22,10 @@ export interface SheetViewOptions {
   toggleButton: HTMLButtonElement;
   /** Asks the GM to roll on the sheet of `tokenId`; false when it could not be sent. */
   onRoll(tokenId: string, roll: SheetRollRef): boolean;
+  /** The drawer opened: other drawers in its place may close. */
+  onOpen?(): void;
+  /** The token whose sheet it shows now, null once closed: the join page draws the player's own part of the sheet below (`CharacterSheetView`). */
+  onShow?(tokenId: string | null): void;
   /** Whether this drawer's surface has the keyboard: inside Obsidian other panes' Escape must not close it. */
   active?: () => boolean;
   doc?: Document;
@@ -43,9 +48,9 @@ export function mayHaveAdvantage(formula: string): boolean {
 }
 
 const MENU_CHOICES: ReadonlyArray<{ label: string; icon: ToolIconName; side: AdvantageSide | null }> = [
-  { label: 'Roll', icon: 'dices', side: null },
-  { label: 'Roll with advantage', icon: 'chevrons-up', side: 'advantage' },
-  { label: 'Roll with disadvantage', icon: 'chevrons-down', side: 'disadvantage' },
+  { label: 'Tirar', icon: 'dices', side: null },
+  { label: 'Tirar con ventaja', icon: 'chevrons-up', side: 'advantage' },
+  { label: 'Tirar con desventaja', icon: 'chevrons-down', side: 'disadvantage' },
 ];
 const formatNumber = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 
@@ -90,7 +95,9 @@ export class SheetView {
     this.open = open;
     this.options.panel.hidden = !open;
     this.options.toggleButton.setAttribute('aria-expanded', String(open));
-    if (open) {
+    if (!open) this.options.onShow?.(null);
+    else {
+      this.options.onOpen?.();
       this.render();
       this.options.closeButton.focus({ preventScroll: true });
     }
@@ -112,7 +119,8 @@ export class SheetView {
     return element;
   }
 
-  private rollButton(tokenId: string, roll: SheetRollRef, label: string, title: string, advantage: boolean): HTMLButtonElement {
+  /** A button that asks the GM to roll `roll` on the sheet of `tokenId`, with its sides and its menu. */
+  rollButton(tokenId: string, roll: SheetRollRef, label: string, title: string, advantage: boolean): HTMLButtonElement {
     const button = this.el('button', 'sheet-roll', label);
     button.type = 'button';
     this.wireRoll(button, tokenId, roll, title, advantage);
@@ -121,7 +129,7 @@ export class SheetView {
 
   /** Makes `button` (a sheet's roll button, or a dice link of Atlas's card) ask the GM to roll `roll`. */
   private wireRoll(button: HTMLElement, tokenId: string, roll: SheetRollRef, title: string, advantage: boolean): void {
-    button.setAttribute('aria-label', `Roll ${title}`);
+    button.setAttribute('aria-label', `Tirar ${title}`);
     const send = (side: AdvantageSide | null): void => {
       this.options.onRoll(tokenId, side && advantage ? { ...roll, side } : roll);
     };
@@ -204,6 +212,7 @@ export class SheetView {
       (roll, label, title, advantage) => this.rollButton(entry.tokenId, roll, label, title, advantage),
       (link, roll, title, advantage) => this.wireRoll(link, entry.tokenId, roll, title, advantage),
     ) : []));
+    if (this.open) this.options.onShow?.(this.picked);
   }
 }
 
@@ -232,7 +241,8 @@ export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, 
   const parts: HTMLElement[] = [];
   const sheet = entry.sheet;
   // Atlas's card, as the GM sees it, where the GM's Atlas drew one: it carries its own name.
-  const card = entry.card ? el('div', 'sheet-card') : null;
+  // A 5e stat block is drawn here all the same: in Spanish, with a button for every save and skill.
+  const card = entry.card && !sheet?.stats ? el('div', 'sheet-card') : null;
   if (card && entry.card) {
     renderCard(card, entry.card, (link, index, cardRoll) => {
       if (!bindRoll) return;
@@ -247,11 +257,11 @@ export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, 
     const numbers = el('div', 'sheet-numbers');
     for (const resource of entry.resources) {
       const row = el('div', 'sheet-number');
-      const label = el('span', 'sheet-number-name', resource.name);
+      const label = el('span', 'sheet-number-name', inSpanish(resource.name));
       const gauge = el('span', 'sheet-gauge');
       const track = el('span', 'sheet-gauge-track');
       track.setAttribute('role', 'meter');
-      track.setAttribute('aria-label', resource.name);
+      track.setAttribute('aria-label', inSpanish(resource.name));
       track.setAttribute('aria-valuemin', '0');
       track.setAttribute('aria-valuemax', String(resource.max));
       track.setAttribute('aria-valuenow', String(resource.current));
@@ -267,10 +277,10 @@ export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, 
   }
   if (card) return parts;
   if (!sheet) {
-    parts.push(el('p', 'sheet-empty', 'No stat block is linked to this token.'));
+    parts.push(el('p', 'sheet-empty', 'Este token no tiene ninguna ficha enlazada.'));
     return parts;
   }
-  const basics = [['Armor class', sheet.ac], ['Hit points', sheet.hp], ['Speed', sheet.speed]] as const;
+  const basics = [['Clase de armadura', sheet.ac], ['PG máximos', sheet.hp], ['Velocidad', sheet.speed]] as const;
   for (const [label, value] of basics) if (value) parts.push(line(label, value));
   if (sheet.stats) {
     const stats = el('div', 'sheet-stats');
@@ -278,7 +288,7 @@ export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, 
       const name = ABILITY_NAMES[index] ?? '';
       const cell = el('div', 'sheet-stat');
       cell.append(el('span', 'sheet-stat-name', name), el('span', 'sheet-stat-score', String(score)));
-      cell.append(roll({ kind: 'check', index }, signed(modifierOf(score)), `${name} check`, true));
+      cell.append(roll({ kind: 'check', index }, signed(modifierOf(score)), `Prueba de ${name}`, true));
       stats.append(cell);
     });
     parts.push(stats);
@@ -287,11 +297,11 @@ export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, 
     if (list.length === 0) return;
     const row = el('div', 'sheet-bonuses');
     row.append(el('span', 'sheet-label', title));
-    list.forEach((bonus, index) => row.append(roll({ kind, index }, `${bonus.label} ${signed(bonus.bonus)}`, `${bonus.label}${kind === 'save' ? ' save' : ''}`, true)));
+    list.forEach((bonus, index) => row.append(roll({ kind, index }, `${bonus.label} ${signed(bonus.bonus)}`, `${kind === 'save' ? 'Salvación de ' : ''}${bonus.label}`, true)));
     parts.push(row);
   };
-  bonusRow('Saves', 'save', sheet.saves);
-  bonusRow('Skills', 'skill', sheet.skills);
+  bonusRow('Salvaciones', 'save', sheet.saves);
+  bonusRow('Habilidades', 'skill', sheet.skills);
   for (const entryLine of sheet.lines) parts.push(line(entryLine.label, entryLine.text));
   sheet.sections.forEach((section, sectionIndex) => {
     // A template's values before its first heading stand under none.

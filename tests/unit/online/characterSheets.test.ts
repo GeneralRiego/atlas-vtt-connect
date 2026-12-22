@@ -11,6 +11,7 @@ function anna(): CharacterSheet {
   sheet.details = { ancestry: 'Elf', className: 'Wizard', level: '3', background: 'Sage' };
   sheet.coins.gp = 42;
   sheet.inventory = [{ name: 'Rope', quantity: 1, note: '50 ft' }, { name: 'Torch', quantity: 5, note: '' }];
+  sheet.uses = [{ name: 'Espacios de nivel 1', max: 4, used: 1 }];
   sheet.features = [{ name: 'Magic Missile', text: '3 darts, 1d4+1 each' }];
   sheet.notes = 'Owes the innkeeper.\nAfraid of `spiders`.';
   return sheet;
@@ -24,6 +25,8 @@ describe('character sheets', () => {
     expect(isCharacterSheet({ ...anna(), coins: { ...anna().coins, gp: 1.5 } })).toBe(false);
     expect(isCharacterSheet({ ...anna(), inventory: [{ name: 'Rope' }] })).toBe(false);
     expect(isCharacterSheet({ ...anna(), inventory: Array.from({ length: CHARACTER_LIMITS.items + 1 }, () => ({ name: '', quantity: 1, note: '' })) })).toBe(false);
+    expect(isCharacterSheet({ ...anna(), uses: [{ name: 'Furia', max: 2, used: 3 }] })).toBe(false);
+    expect(isCharacterSheet({ ...anna(), uses: [{ name: 'Furia', max: CHARACTER_LIMITS.boxes + 1, used: 0 }] })).toBe(false);
     const { notes: _notes, ...withoutNotes } = anna();
     expect(isCharacterSheet(withoutNotes)).toBe(false);
     expect(isCharacterSheetEntries([{ tokenId: 'hero', name: 'Anna', sheet: anna() }])).toBe(true);
@@ -35,11 +38,13 @@ describe('character sheets', () => {
       details: { className: 'Rogue', level: 4 },
       coins: { gp: '12', sp: -3, cp: 2.7 },
       inventory: [{ name: 'Dagger' }, 'junk', { name: 'x'.repeat(500), quantity: 2 }],
+      uses: [{ name: 'Furia', max: '3', used: 9 }, { name: 'Sin máximo' }],
       notes: 7,
     });
     expect(cleaned.details).toEqual({ ancestry: '', className: 'Rogue', level: '4', background: '' });
     expect(cleaned.coins).toEqual({ cp: 2, sp: 0, ep: 0, gp: 12, pp: 0 });
     expect(cleaned.inventory).toEqual([{ name: 'Dagger', quantity: 1, note: '' }, { name: 'x'.repeat(CHARACTER_LIMITS.short), quantity: 2, note: '' }]);
+    expect(cleaned.uses).toEqual([{ name: 'Furia', max: 3, used: 3 }, { name: 'Sin máximo', max: 1, used: 0 }]);
     expect(cleaned.notes).toBe('');
     expect(isCharacterSheet(cleaned)).toBe(true);
     expect(cleanCharacterSheet(null)).toEqual(emptyCharacterSheet());
@@ -77,9 +82,10 @@ describe('character sheet notes', () => {
     const sheet = anna();
     sheet.inventory.push({ name: '# [[Secret]] <b>', quantity: 1, note: '' });
     const text = characterNoteText('Anna', sheet);
-    expect(text).toContain('**Class:** Wizard');
-    expect(text).toContain('**Coins:** 42 gp');
+    expect(text).toContain('**Clase:** Wizard');
+    expect(text).toContain('**Monedas:** 42 PO');
     expect(text).toContain('- 5 × Torch');
+    expect(text).toContain('- Espacios de nivel 1: 1 de 4 gastados');
     expect(text).toContain('\\# \\[\\[Secret\\]\\] \\<b\\>');
     // The readable part, above the block (whose JSON holds the text as it was typed).
     expect(text.slice(0, text.indexOf('```'))).not.toContain('[[Secret]]');
@@ -94,7 +100,7 @@ describe('character sheet notes', () => {
   it('are named after the character, without what a path cannot hold', () => {
     expect(characterFileName('Anna')).toBe('Anna.md');
     expect(characterFileName('A/B: "C"?')).toBe('A B C.md');
-    expect(characterFileName('///')).toBe('Character.md');
+    expect(characterFileName('///')).toBe('Personaje.md');
   });
 });
 

@@ -924,10 +924,15 @@ describe('SceneHub', () => {
     await tick(); // nothing changed: no call
     expect(seen).toHaveLength(2);
 
+    // HP the other players do not see leaves the scene as it was, but the player's own sheet shows it: told all the same.
+    store.setState((state) => ({ objects: { ...state.objects, tokens: { ...state.objects.tokens, hero: { ...character('hero', 140), resources: { hp: { current: 3, max: 12 } } } } } }));
+    await tick();
+    expect(seen).toEqual([['hero'], ['hero', 'orc'], ['hero', 'orc']]);
+
     h.presented.clear();
-    expect(seen).toEqual([['hero'], ['hero', 'orc'], null]);
+    expect(seen.at(-1)).toBeNull();
     stop();
     h.presented.present(view, tavern);
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(4);
   });
 });

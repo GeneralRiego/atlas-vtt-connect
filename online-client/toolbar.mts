@@ -38,7 +38,7 @@ export interface PageToolbarOptions {
 }
 
 /** What the player's colour is for: everything of theirs others see, not the laser alone. */
-export const PLAYER_COLOR_HINT = 'Everyone sees your laser, pings, templates and spells in it.';
+export const PLAYER_COLOR_HINT = 'Todos ven tu láser, tus señales, tus plantillas y tus conjuros de este color.';
 
 /** The page's side gutter, on each side of the bar. */
 const GUTTER = 16;
@@ -271,7 +271,7 @@ export class PageToolbar {
     flyout.classList.add('swatch-menu');
     const colourLabel = document.createElement('span');
     colourLabel.className = 'menu-label';
-    colourLabel.textContent = 'Your colour';
+    colourLabel.textContent = 'Tu color';
     const grid = document.createElement('div');
     grid.className = 'swatch-grid';
     for (const swatch of laserSwatches('')) {
@@ -303,7 +303,7 @@ export class PageToolbar {
       head.className = 'menu-slider-head';
       const label = document.createElement('span');
       label.className = 'menu-label';
-      label.textContent = 'Laser size';
+      label.textContent = 'Tamaño del láser';
       const value = document.createElement('span');
       value.className = 'menu-slider-value';
       head.append(label, value);
@@ -312,7 +312,7 @@ export class PageToolbar {
       input.min = String(LASER_SIZE_MIN);
       input.max = String(LASER_SIZE_MAX);
       input.step = '1';
-      input.setAttribute('aria-label', 'Laser size');
+      input.setAttribute('aria-label', 'Tamaño del láser');
       input.addEventListener('input', () => {
         const size = Math.round(Number(input.value));
         value.textContent = size + 'px';

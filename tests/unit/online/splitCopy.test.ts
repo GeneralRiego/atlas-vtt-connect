@@ -52,7 +52,7 @@ describe('the split party wording', () => {
     expect(closedNotice(['Anna'], 'Cave')).toBe('Anna went back to the presented scene: Cave was closed.');
     expect(closedNotice(['Anna', 'Ben'], 'Cave')).toBe('Anna and Ben went back to the presented scene: Cave was closed.');
     expect(closedNotice(['Anna', 'Ben', 'Cara'], 'Cave')).toBe('Anna, Ben and Cara went back to the presented scene: Cave was closed.');
-    expect(PAUSED_BANNER).toBe("The GM is on another scene. You can't move tokens until they're back.");
+    expect(PAUSED_BANNER).toBe("El máster está en otra escena. No puedes mover tokens hasta que vuelva.");
     expect(UPDATE_ATLAS_NOTE).toBe('Update Atlas VTT to show different scenes to different players.');
     expect(couldntOpen('Cave')).toBe("Couldn't open Cave.");
     expect(badge(1)).toBe('1 player');

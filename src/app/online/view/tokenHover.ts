@@ -4,6 +4,7 @@
  * sends players is shown: a token without a nameplate stays nameless here too. Shared with the web page.
  */
 import { computeTokenPixelSize } from '@atlas-vtt/shared/draw';
+import { inSpanish } from '../../../../packages/atlas-host/src/sheets/spanish';
 import type { PlayerScene, ScenePoint } from '../scene/sceneTypes';
 import { badgeLook, type BadgeLook } from './layers/tokenUiDrawing';
 
@@ -39,8 +40,9 @@ export function tokenAt(scene: PlayerScene, positions: ReadonlyMap<string, Scene
 
 /** A condition as players read it: its name, with its number when it has one; unnamed ones are left out. */
 function conditionText(condition: PlayerScene['tokens'][string]['conditions'][number]): string | null {
-  const name = condition.name?.trim();
-  if (!name) return null;
+  const written = condition.name?.trim();
+  if (!written) return null;
+  const name = inSpanish(written);
   return condition.value !== null && condition.value !== 1 ? `${name} ${condition.value}` : name;
 }
 
@@ -69,7 +71,7 @@ export function hoverCardFor(scene: PlayerScene, id: string, numbers: TokenNumbe
   if (!token) return null;
   const lines: HoverLine[] = [];
   for (const resource of numbers?.resources ?? []) {
-    lines.push({ text: `${resource.name} ${formatNumber(resource.current)} / ${formatNumber(resource.max)}`, ...(resource.color ? { color: resource.color } : {}) });
+    lines.push({ text: `${inSpanish(resource.name)} ${formatNumber(resource.current)} / ${formatNumber(resource.max)}`, ...(resource.color ? { color: resource.color } : {}) });
   }
   for (const condition of token.conditions) {
     const text = conditionText(condition);

@@ -573,7 +573,7 @@ export class MapView {
     }
     // A pin the GM made readable names its note when no token is there.
     const pin = pinAt(scene, this.camera.toWorld(this.hover), this.camera.current().zoom);
-    if (pin) card.showText(pin.title ?? 'Note', rect.left + this.hover.x, rect.top + this.hover.y);
+    if (pin) card.showText(pin.title ?? 'Nota', rect.left + this.hover.x, rect.top + this.hover.y);
     else card.hide();
   }
 
@@ -594,7 +594,7 @@ export class MapView {
       this.note?.show(null);
     }, NOTE_WAIT_MS);
     this.awaitedNote = awaited;
-    this.note.loading(pin.title ?? 'Note');
+    this.note.loading(pin.title ?? 'Nota');
     return true;
   }
 

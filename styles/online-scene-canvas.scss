@@ -438,7 +438,7 @@
   .sheet-number-value { font-weight: var(--font-bold); font-variant-numeric: tabular-nums; }
   .sheet-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sheet-dot); }
   .sheet-label { color: var(--text-muted); font-weight: var(--font-semibold); }
-  .sheet-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; }
+  .sheet-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; }
   .sheet-stat { display: grid; gap: 2px; padding: 4px 0; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
   .sheet-stat-name { color: var(--text-muted); font-size: var(--font-ui-smaller); font-weight: var(--font-semibold); }
   .sheet-stat-score { font-weight: var(--font-bold); }

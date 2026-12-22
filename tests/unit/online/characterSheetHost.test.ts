@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { SessionHandler, SessionPlayer } from '../../../src/app/online/GmSession';
 import { TokenControl } from '../../../src/app/online/control/TokenControl';
 import type { ControlMessage } from '../../../src/app/online/protocol';
+import type { SheetRollRef } from '../../../packages/atlas-host/src/sheets/sheets';
 import { CharacterSheetHost } from '../../../src/app/online/tools/CharacterSheetHost';
 import { CharacterSheetStore } from '../../../src/app/online/tools/CharacterSheetStore';
 import { characterNoteText } from '../../../src/app/online/tools/characterSheetNote';
@@ -34,6 +35,7 @@ function world(initial: Record<string, string> = {}) {
     write: async (path, text) => { files.set(path, text); },
   });
   let clock = 0;
+  const rollFor = vi.fn(() => true);
   const host = new CharacterSheetHost({
     session: {
       use: (h: SessionHandler) => { handler = h; return () => { handler = null; }; },
@@ -48,6 +50,7 @@ function world(initial: Record<string, string> = {}) {
       onSlotChange: (listener: (change: never) => void) => { slotListeners.push(listener); return () => undefined; },
     } as never,
     sheets: store,
+    rollFor,
     now: () => clock,
   });
   host.start();
@@ -56,7 +59,8 @@ function world(initial: Record<string, string> = {}) {
   const edit = (player: SessionPlayer, tokenId: string, sheet: CharacterSheet): void => {
     handler?.onMessage?.(player, { v: 1, type: 'character-sheet-edit', tokenId, sheet });
   };
-  return { host, control, sent, files, tokens, shown, sheetsFor, edit, advance: (ms: number) => { clock += ms; } };
+  const roll = (player: SessionPlayer, tokenId: string, ref: SheetRollRef): void => { handler?.onMessage?.(player, { v: 1, type: 'sheet-roll', tokenId, roll: ref }); };
+  return { rollFor, roll, host, control, sent, files, tokens, shown, sheetsFor, edit, advance: (ms: number) => { clock += ms; } };
 }
 
 describe("players' character sheets", () => {
@@ -129,5 +133,24 @@ describe("players' character sheets", () => {
     w.control.set('hero', 'p1', true);
     await settle();
     expect(w.sheetsFor('p1').at(-1)).toEqual([]);
+  });
+
+  it("rolls the dice of a spell from the GM's copy, named after it, and only as that copy has them", async () => {
+    const sheet = { ...emptyCharacterSheet(), features: [{ name: 'Rayo de fuego', text: 'Ataque +5. Daño 1d10 de fuego.' }] };
+    const w = world({ 'Sheets/Anna.md': characterNoteText('Anna', sheet) });
+    w.control.set('hero', 'p1', true);
+    await settle();
+    w.roll(ANA, 'hero', { kind: 'feature', item: 0, index: 0, text: '+5', side: 'advantage' });
+    expect(w.rollFor).toHaveBeenLastCalledWith(ANA, '+5', { abilityName: 'Rayo de fuego', advantage: 'advantage' });
+    w.roll(ANA, 'hero', { kind: 'feature', item: 0, index: 1, text: '1d10' });
+    expect(w.rollFor).toHaveBeenLastCalledWith(ANA, '1d10', { abilityName: 'Rayo de fuego' });
+    w.advance(5000);
+    w.rollFor.mockClear();
+    // Other text there, no such entry, and a player who does not control the token: nothing is rolled.
+    w.roll(ANA, 'hero', { kind: 'feature', item: 0, index: 1, text: '9d10' });
+    w.advance(5000);
+    w.roll(ANA, 'hero', { kind: 'feature', item: 4, index: 0, text: '+5' });
+    w.roll(BEN, 'hero', { kind: 'feature', item: 0, index: 0, text: '+5' });
+    expect(w.rollFor).not.toHaveBeenCalled();
   });
 });

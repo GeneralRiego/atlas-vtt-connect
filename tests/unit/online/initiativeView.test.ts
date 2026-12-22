@@ -39,17 +39,17 @@ describe("the initiative column, as Atlas's player window shows it", () => {
     // Nameplates off: no name; sitting out: faded.
     expect(cards[1]!.querySelector('.atlas-initiative-card__name')).toBeNull();
     expect(cards[1]!.classList.contains('atlas-initiative-card--sitting-out')).toBe(true);
-    expect(panel.querySelector('.atlas-initiative-panel__round')?.textContent).toBe('Round 3');
+    expect(panel.querySelector('.atlas-initiative-panel__round')?.textContent).toBe('Ronda 3');
   });
 
-  it('lists a delayed combatant apart under "Delayed", after the order, and shows no number or dash', () => {
+  it('lists a delayed combatant apart under "Retrasados", after the order, and shows no number or dash', () => {
     const { panel, show } = setup();
     show({ round: 2, active: true, entries: [entry('ana', { initiative: 18, isActive: true }), entry('orc', { delayed: true, initiative: 12 }), entry('bo', { awaiting: true, initiative: 0 })] });
     const list = panel.querySelector('.atlas-initiative-panel__list')!;
     expect([...list.children].map((child) => child.className)).toEqual(['atlas-initiative-card atlas-initiative-card--tile atlas-initiative-card--active atlas-initiative-card--ally', 'atlas-initiative-card atlas-initiative-card--tile', 'atlas-initiative-side atlas-initiative-side--delayed']);
     const delayed = list.querySelector('.atlas-initiative-side')!;
-    expect(delayed.getAttribute('aria-label')).toBe('Delayed');
-    expect(delayed.querySelector('.atlas-initiative-side__label')?.textContent).toBe('Delayed');
+    expect(delayed.getAttribute('aria-label')).toBe('Retrasados');
+    expect(delayed.querySelector('.atlas-initiative-side__label')?.textContent).toBe('Retrasados');
     expect(delayed.querySelector('.atlas-initiative-card__name')?.textContent).toBe('orc');
     expect(delayed.querySelector('.atlas-initiative-card--active')).toBeNull();
     expect(delayed.querySelector('.atlas-initiative-card--delayed')).not.toBeNull();
@@ -70,7 +70,7 @@ describe("the initiative column, as Atlas's player window shows it", () => {
     expect(cards.map((card) => card.classList.contains('atlas-initiative-card--defeated'))).toEqual([false, true]);
     const skull = cards[1]!.querySelector('.atlas-initiative-card__defeated-overlay')!;
     expect(skull.getAttribute('role')).toBe('img');
-    expect(skull.getAttribute('aria-label')).toBe('Defeated');
+    expect(skull.getAttribute('aria-label')).toBe('Derrotado');
     expect(skull.querySelector('svg')).not.toBeNull();
     expect(cards[0]!.querySelector('.atlas-initiative-card__defeated-overlay')).toBeNull();
     show(false);
@@ -89,7 +89,7 @@ describe("the initiative column, as Atlas's player window shows it", () => {
     expect(panel.querySelector('.atlas-initiative-card__conditions')).toBeNull();
     show([{ id: 'poisoned', value: null, name: 'Poisoned', color: '#16a34a' }, { id: 'exhaustion', value: 2, name: 'Exhaustion' }], 3);
     const card = [...panel.querySelectorAll('.atlas-initiative-card')][1]!;
-    expect([...card.querySelectorAll('.atlas-initiative-card__condition')].map((chip) => [chip.querySelector('.atlas-condition-badge')?.firstChild?.textContent, chip.getAttribute('aria-label')])).toEqual([['P', 'Poisoned'], ['E', 'Exhaustion 2']]);
+    expect([...card.querySelectorAll('.atlas-initiative-card__condition')].map((chip) => [chip.querySelector('.atlas-condition-badge')?.firstChild?.textContent, chip.getAttribute('aria-label')])).toEqual([['P', 'Envenenado'], ['E', 'Agotamiento 2']]);
     expect(card.querySelector('.atlas-condition-badge__value')?.textContent).toBe('2');
     expect((card.querySelector('.atlas-condition-badge') as HTMLElement).style.getPropertyValue('--atlas-condition-color')).toBe('#16a34a');
     expect(card.classList.contains('atlas-initiative-card--conditions')).toBe(true);
@@ -158,7 +158,7 @@ describe("the initiative column, as Atlas's player window shows it", () => {
     const { panel, show } = setup();
     show({ round: 2, active: true, entries: [entry('orc'), entry('ana')], sides: { first: 'players', active: 'opponents' } });
     const sides = [...panel.querySelectorAll('.atlas-initiative-side')];
-    expect(sides.map((side) => side.querySelector('.atlas-initiative-side__label')?.textContent)).toEqual(['Players', 'Opponents']);
+    expect(sides.map((side) => side.querySelector('.atlas-initiative-side__label')?.textContent)).toEqual(['Jugadores', 'Enemigos']);
     expect(sides[1]!.classList.contains('atlas-initiative-side--active')).toBe(true);
     expect(panel.querySelector('.initiative-value')).toBeNull();
   });
@@ -204,7 +204,7 @@ describe('finding a combatant on the map (Atlas 0.9.1)', () => {
     expect(() => card.click()).not.toThrow();
   });
 
-  it('reads "You" on the cards of their own tokens, on the map or waiting beside it, and redraws when they change', () => {
+  it('reads "Tú" on the cards of their own tokens, on the map or waiting beside it, and redraws when they change', () => {
     let controlled = new Set<string>();
     const panel = document.createElement('div');
     document.body.replaceChildren(panel);
@@ -216,10 +216,10 @@ describe('finding a combatant on the map (Atlas 0.9.1)', () => {
     // `wolf` has no token in the scene: it waits beside the map.
     controlled = new Set(['wolf']);
     view.update(scene);
-    expect(youOf()).toEqual([undefined, undefined, 'You']);
+    expect(youOf()).toEqual([undefined, undefined, 'Tú']);
     controlled = new Set(['ana', 'wolf']);
     view.update(scene);
-    expect(youOf()).toEqual(['You', undefined, 'You']);
+    expect(youOf()).toEqual(['Tú', undefined, 'Tú']);
     controlled = new Set();
     view.update(scene);
     expect(youOf()).toEqual([undefined, undefined, undefined]);

@@ -85,7 +85,7 @@ describe('players\' own sheets', () => {
     expect(w.rollFor).toHaveBeenCalledWith(ANA, '1d8+3', { abilityName: 'Sword' });
     // A bare bonus, which Atlas adds to the dice set's default roll, with the side asked for.
     w.handler().onMessage?.(ANA, { v: 1, type: 'sheet-roll', tokenId: 'hero', roll: { kind: 'check', index: 1, side: 'advantage' } });
-    expect(w.rollFor).toHaveBeenLastCalledWith(ANA, '+2', { abilityName: 'DEX check', advantage: 'advantage' });
+    expect(w.rollFor).toHaveBeenLastCalledWith(ANA, '+2', { abilityName: 'Prueba de Destreza', advantage: 'advantage' });
     w.rollFor.mockClear();
     // Other text at that place (an older page cuts the text another way) rolls nothing.
     w.handler().onMessage?.(ANA, { v: 1, type: 'sheet-roll', tokenId: 'hero', roll: { kind: 'text', section: 0, item: 0, index: 1 } });
@@ -120,10 +120,10 @@ describe('players\' own sheets', () => {
     const w = world();
     w.control.set('hero', 'p1', true);
     expect(w.host.rollLabel(ANA, 'hero', { kind: 'text', section: 0, item: 0, index: 1, text: '1d8 + 3' })).toBe('Sword');
-    expect(w.host.rollLabel(ANA, 'hero', { kind: 'check', index: 1 })).toBe('DEX check');
+    expect(w.host.rollLabel(ANA, 'hero', { kind: 'check', index: 1 })).toBe('Prueba de Destreza');
     expect(w.host.rollLabel(BEN, 'hero', { kind: 'check', index: 1 })).toBeNull();
     expect(w.host.rollLabel(ANA, 'ogre', { kind: 'check', index: 1 })).toBeNull();
-    expect(w.host.rollLabel(ANA, 'hero', { kind: 'save', index: 0 })).toBeNull();
+    expect(w.host.rollLabel(ANA, 'hero', { kind: 'save', index: 6 })).toBeNull();
     expect(w.rollFor).not.toHaveBeenCalled();
   });
 

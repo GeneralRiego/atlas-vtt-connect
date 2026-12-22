@@ -128,7 +128,7 @@ export class TurnBannerView {
     if (banner.portrait && src !== null) element.append(this.portrait(src, banner.portrait.showRing, banner.portrait.ringColor));
     else element.classList.add('atlas-turn-banner--text');
     const text = make('div', 'atlas-turn-banner__text');
-    const eyebrow = make('span', 'atlas-turn-banner__eyebrow', banner.round === null ? 'Turn' : `Round ${banner.round}`);
+    const eyebrow = make('span', 'atlas-turn-banner__eyebrow', banner.round === null ? 'Turno' : `Ronda ${banner.round}`);
     if (banner.round !== null) eyebrow.classList.add('atlas-turn-banner__eyebrow--round');
     text.append(eyebrow);
     if (banner.title !== null) text.append(make('span', 'atlas-turn-banner__title', banner.title));

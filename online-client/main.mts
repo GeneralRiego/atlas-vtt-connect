@@ -217,18 +217,22 @@ const ownRolls = new OwnRollThrows({
 const sheets = new SheetView({
   panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'),
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
-  onRoll: (tokenId, roll) => session?.sendSheetRoll(tokenId, roll) ?? false,
+  onRoll: (tokenId, roll) => {
+    // The GM rolls from its own copy of the sheet: an edit still waiting goes first.
+    characterSheets.flush();
+    return session?.sendSheetRoll(tokenId, roll) ?? false;
+  },
+  // One drawer at a time on the left: the dice log gives way.
+  onOpen: () => diceLog.setOpen(false),
+  onShow: (tokenId) => characterSheets.show(tokenId),
 });
 const characterSheets = new CharacterSheetView({
-  panel: element('character-panel'), body: element('character-body'), tabs: element('character-tabs'), status: element('character-status'),
-  closeButton: element('character-close'), toggleButton: element('character-button'),
+  body: element('character-body'), rolls: element('sheet-body'), nav: element('character-nav'), status: element('character-status'),
   onEdit: (tokenId, sheet) => session?.sendCharacterSheet(tokenId, sheet) ?? false,
-  // One drawer at a time on the left: the stat block sheets and the dice log give way.
-  onOpen: () => {
-    sheets.setOpen(false);
-    diceLog.setOpen(false);
-  },
+  rollButton: (tokenId, ...roll) => sheets.rollButton(tokenId, ...roll),
 });
+// And the sheet gives way to the dice log.
+element('dice-log-button').addEventListener('click', () => sheets.setOpen(false));
 const diceLog = new DiceLogView({
   panel: element('dice-log'), list: element('dice-log-list'), empty: element('dice-log-empty'),
   closeButton: element('dice-log-close'), toggleButton: element('dice-log-button'), toast: element('dice-toast'),
@@ -361,7 +365,7 @@ function show(view: PageScreen): void {
   if (view.kind === 'table') {
     sessionName.textContent = view.title;
     connection.textContent = view.connection;
-    connection.dataset.state = view.connection === 'Connected' ? 'ok' : 'wait';
+    connection.dataset.state = view.connection === 'Conectado' ? 'ok' : 'wait';
     // The canvas and the toolbar have their sizes only once the table is shown; after that they follow resizes.
     if (!tableShown) {
       map?.measure();
@@ -389,7 +393,8 @@ function render(state: PlayerSessionState): void {
     setDiceOpen(false);
     diceLog.setOpen(false);
     diceLog.dispose();
-    // An edit still waiting goes nowhere now: the drawer closes with the session.
+    // An edit still waiting goes nowhere now: the sheet closes with the session.
+    sheets.receive([]);
     characterSheets.receive([]);
     ended = true;
   }

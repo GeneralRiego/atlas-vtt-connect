@@ -23,7 +23,7 @@ export interface DiceTrayViewOptions {
   onClose(): void;
 }
 
-const ROLL_WAIT_NOTE = "Couldn't send the roll. Wait a moment, or check your connection.";
+const ROLL_WAIT_NOTE = 'No se ha podido enviar la tirada. Espera un momento o comprueba tu conexión.';
 
 function button(className: string, label: string): HTMLButtonElement {
   const element = document.createElement('button');
@@ -71,8 +71,8 @@ export class DiceTrayView {
     const label = document.createElement('span');
     label.className = 'tray-modifier-label';
     label.textContent = MODIFIER_LABEL;
-    this.decrease = this.stepper('Decrease modifier', 'minus', -1);
-    this.increase = this.stepper('Increase modifier', 'plus', 1);
+    this.decrease = this.stepper('Bajar el modificador', 'minus', -1);
+    this.increase = this.stepper('Subir el modificador', 'plus', 1);
     this.modifierValue = document.createElement('span');
     this.modifierValue.className = 'tray-modifier-value';
     modifier.append(label, this.decrease, this.modifierValue, this.increase);

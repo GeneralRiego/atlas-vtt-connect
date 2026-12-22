@@ -17,11 +17,11 @@ describe('onlineSceneStatus', () => {
   });
 
   it("says why the session ended in the join page's words, and offers Reconnect after a lost connection", () => {
-    expect(onlineSceneStatus(state('lost', 'ended'), true)).toEqual({ title: 'Table', connection: 'Disconnected', tone: 'ended', message: 'The session ended.', reconnect: false });
+    expect(onlineSceneStatus(state('lost', 'ended'), true)).toEqual({ title: 'Table', connection: 'Disconnected', tone: 'ended', message: 'La sesión ha terminado.', reconnect: false });
     expect(onlineSceneStatus(state('lost', 'connection-lost'), true)).toMatchObject({ message: 'Lost the connection to your GM.', reconnect: true });
     expect(onlineSceneStatus(state('lost', 'unreachable'), false)).toMatchObject({ reconnect: true });
-    expect(onlineSceneStatus(state('denied', 'kicked'), true)).toMatchObject({ message: 'The GM removed you from the session.', reconnect: false });
-    expect(onlineSceneStatus(state('denied', 'version'), true).message).toBe('This table needs the updated player page');
-    expect(onlineSceneStatus(state('lost', 'replaced'), true).message).toBe('You joined from another tab.');
+    expect(onlineSceneStatus(state('denied', 'kicked'), true)).toMatchObject({ message: 'El máster te ha sacado de la sesión.', reconnect: false });
+    expect(onlineSceneStatus(state('denied', 'version'), true).message).toBe('Esta mesa necesita la página de jugadores actualizada');
+    expect(onlineSceneStatus(state('lost', 'replaced'), true).message).toBe('Has entrado desde otra pestaña.');
   });
 });

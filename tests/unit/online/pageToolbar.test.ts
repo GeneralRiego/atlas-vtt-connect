@@ -26,33 +26,33 @@ function setup(available = 1000) {
 describe('the join page toolbar', () => {
   it('shows Move, Measure and Dice with tooltips and icons, Move pressed, and no native tooltip', () => {
     const { root, button } = setup();
-    for (const label of ['Move', 'Measure', 'Dice']) expect(button(label).dataset.label).toBe(label);
-    expect(button('Move').getAttribute('aria-pressed')).toBe('true');
+    for (const label of ['Mover', 'Medir', 'Dados']) expect(button(label).dataset.label).toBe(label);
+    expect(button('Mover').getAttribute('aria-pressed')).toBe('true');
     expect(root.querySelector('[data-control="laser"], [data-control="ping"]')).toBeNull();
-    expect(button('Move').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('hand'));
+    expect(button('Mover').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('hand'));
     expect(root.querySelector('[title]')).toBeNull();
   });
 
   it('keeps Laser and Ping in the Move group, as Atlas does: its menu, its colours, and its face showing the tool in use', () => {
     const { root, toolbar, calls, button } = setup();
-    button('Move options').click();
+    button('Opciones de mover').click();
     const items = [...root.querySelectorAll<HTMLButtonElement>('[data-control="move"] .menu-entry')];
-    expect(items.map((entry) => entry.textContent)).toEqual(['Move/Select', 'Laser Pointer', 'Ping']);
+    expect(items.map((entry) => entry.textContent)).toEqual(['Mover/Seleccionar', 'Puntero láser', 'Señalar un punto']);
     expect(root.querySelectorAll('[data-control="move"] .swatch').length).toBeGreaterThan(0);
     items[1]!.click();
-    button('Move options').click();
+    button('Opciones de mover').click();
     root.querySelector<HTMLButtonElement>('[data-control="move"] .swatch')!.click();
     expect(calls).toEqual(['tool laser', 'color #ff0059']);
     toolbar.update({ tool: 'laser' });
     const face = root.querySelector<HTMLButtonElement>('[data-control="move"] .tool-button')!;
-    expect(face.getAttribute('aria-label')).toBe('Laser');
+    expect(face.getAttribute('aria-label')).toBe('Láser');
     expect(face.getAttribute('aria-pressed')).toBe('true');
     expect(face.querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('flashlight'));
     // As in Atlas, the face keeps the tool in use; from another tool it goes back to the group's last.
     face.click();
     expect(calls).toEqual(['tool laser', 'color #ff0059']);
     toolbar.update({ tool: 'measure' });
-    expect(face.getAttribute('aria-label')).toBe('Laser');
+    expect(face.getAttribute('aria-label')).toBe('Láser');
     face.click();
     expect(calls.at(-1)).toBe('tool laser');
   });
@@ -60,18 +60,18 @@ describe('the join page toolbar', () => {
   it("lays the Move menu out as Atlas's: ticked tools, Laser colour with ticked swatches and its hint, and Laser size", () => {
     const { root, toolbar, calls, button } = setup();
     toolbar.update({ tool: 'laser', laserColor: '#00a9ff', laserSize: 24 });
-    button('Move options').click();
+    button('Opciones de mover').click();
     const menu = root.querySelector<HTMLElement>('[data-control="move"] .toolbar-menu')!;
     const items = [...menu.querySelectorAll<HTMLButtonElement>('.menu-entry')];
-    expect(items.map((entry) => entry.textContent)).toEqual(['Move/Select', 'Laser Pointer', 'Ping']);
+    expect(items.map((entry) => entry.textContent)).toEqual(['Mover/Seleccionar', 'Puntero láser', 'Señalar un punto']);
     expect(items.map((entry) => entry.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
-    expect(menu.querySelector('.menu-label')?.textContent).toBe('Your colour');
+    expect(menu.querySelector('.menu-label')?.textContent).toBe('Tu color');
     const picked = menu.querySelector<HTMLButtonElement>('.swatch.is-selected')!;
-    expect(picked.getAttribute('aria-label')).toBe('Sky blue');
+    expect(picked.getAttribute('aria-label')).toBe('Azul cielo');
     expect(picked.querySelector('.swatch-check')).not.toBeNull();
-    expect(menu.querySelector('.menu-hint')?.textContent).toMatch(/colour-blind/);
-    expect(menu.querySelector('.menu-hint')?.textContent).toMatch(/pings, templates and spells/);
-    const size = menu.querySelector<HTMLInputElement>('input[type="range"][aria-label="Laser size"]')!;
+    expect(menu.querySelector('.menu-hint')?.textContent).toMatch(/daltonismo/);
+    expect(menu.querySelector('.menu-hint')?.textContent).toMatch(/tus señales, tus plantillas y tus conjuros/);
+    const size = menu.querySelector<HTMLInputElement>('input[type="range"][aria-label="Tamaño del láser"]')!;
     expect([size.min, size.max, size.value]).toEqual(['8', '100', '24']);
     expect(menu.querySelector('.menu-slider-value')?.textContent).toBe('24px');
     size.value = '40';
@@ -82,37 +82,37 @@ describe('the join page toolbar', () => {
 
   it('hands clicks to the page and shows the state the page gives it', () => {
     const { toolbar, calls, button } = setup();
-    button('Dice').click();
+    button('Dados').click();
     expect(calls).toEqual(['dice']);
     toolbar.update({ tool: 'ping', diceOpen: true });
-    expect(button('Ping').getAttribute('aria-pressed')).toBe('true');
-    expect(button('Dice').classList.contains('is-active')).toBe(true);
+    expect(button('Señal').getAttribute('aria-pressed')).toBe('true');
+    expect(button('Dados').classList.contains('is-active')).toBe(true);
   });
 
   it('offers the measure shapes in a flyout and shows the shape in use', () => {
     const { toolbar, calls, button, entries } = setup();
-    button('Measure options').click();
-    expect(button('Measure options').getAttribute('aria-expanded')).toBe('true');
+    button('Opciones de medir').click();
+    expect(button('Opciones de medir').getAttribute('aria-expanded')).toBe('true');
     const shapes = entries('[data-control="measure"]');
-    expect(shapes.map((entry) => entry.textContent)).toEqual(['Line', 'Circle/Sphere', 'Cone']);
+    expect(shapes.map((entry) => entry.textContent)).toEqual(['Línea', 'Círculo/Esfera', 'Cono']);
     shapes[2]!.click();
     expect(calls).toEqual(['shape cone']);
-    expect(button('Measure options').getAttribute('aria-expanded')).toBe('false');
+    expect(button('Opciones de medir').getAttribute('aria-expanded')).toBe('false');
     toolbar.update({ tool: 'measure', shape: 'cone' });
-    expect(button('Measure').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('triangle'));
+    expect(button('Medir').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('triangle'));
   });
 
   it("offers the Template tool's own shapes and Clear my templates, only while the player has some", () => {
     const { toolbar, calls, button, entries } = setup();
-    button('Template options').click();
+    button('Opciones de plantilla').click();
     const items = entries('[data-control="template"]');
-    expect(items.map((entry) => entry.textContent)).toEqual(['Line', 'Circle/Sphere', 'Square/Cube', 'Cone', 'Clear my templates']);
+    expect(items.map((entry) => entry.textContent)).toEqual(['Línea', 'Círculo/Esfera', 'Cuadrado/Cubo', 'Cono', 'Borrar mis plantillas']);
     expect(items[4]!.disabled).toBe(true);
     items[2]!.click();
     toolbar.update({ tool: 'template', templateShape: 'square', ownTemplates: true });
-    expect(button('Template').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('square'));
+    expect(button('Plantilla').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('square'));
     expect(items[4]!.disabled).toBe(false);
-    button('Template options').click();
+    button('Opciones de plantilla').click();
     items[4]!.click();
     expect(calls).toEqual(['template square', 'clear templates']);
   });
@@ -122,10 +122,10 @@ describe('the join page toolbar', () => {
     toolbar.fit();
     const shown = (control: string): boolean => !root.querySelector<HTMLElement>(`[data-control="${control}"]`)!.hidden;
     expect(['move', 'measure', 'template', 'dice'].map(shown)).toEqual([true, true, false, false]);
-    expect(button('More tools').closest<HTMLElement>('.toolbar-more')!.hidden).toBe(false);
+    expect(button('Más herramientas').closest<HTMLElement>('.toolbar-more')!.hidden).toBe(false);
     const more = entries('.toolbar-more').filter((entry) => !entry.hidden);
-    expect(more.map((entry) => entry.textContent)).toEqual(['Template', 'Dice']);
-    button('More tools').click();
+    expect(more.map((entry) => entry.textContent)).toEqual(['Plantilla', 'Dados']);
+    button('Más herramientas').click();
     more[1]!.click();
     expect(calls).toEqual(['dice']);
     toolbar.update({ tool: 'template' });
@@ -152,9 +152,9 @@ describe('the join page toolbar', () => {
     const { root, button } = setup();
     const heard: string[] = [];
     document.addEventListener('keydown', () => heard.push('page'));
-    button('Measure options').click();
+    button('Opciones de medir').click();
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(button('Measure options').getAttribute('aria-expanded')).toBe('false');
+    expect(button('Opciones de medir').getAttribute('aria-expanded')).toBe('false');
     expect(heard).toEqual([]);
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(heard).toEqual(['page']);

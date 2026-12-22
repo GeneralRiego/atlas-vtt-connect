@@ -310,7 +310,7 @@ export class BoardSceneView implements SceneViewport {
     }, NOTE_WAIT_MS);
     this.awaitedNote = awaited;
     const pin = scene.pins?.find((entry) => entry.id === pinId);
-    this.note.loading(pin?.title ?? 'Note');
+    this.note.loading(pin?.title ?? 'Nota');
   }
 
   private stopAwaitingNote(): void {

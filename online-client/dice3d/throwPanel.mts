@@ -39,6 +39,11 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
   return made;
 }
 
+/** Atlas's breakdown of a roll (`rollBreakdown`), whose few words its bundle carries in English only. */
+export function spanishBreakdown(breakdown: string): string {
+  return breakdown.replace(/^Tens (\d+), units /, 'Decenas $1, unidades ').replace(/^(\d+) dice, /, '$1 dados, ').replace(/ on the (d\d+) counts /, ' en el $1 cuenta como ');
+}
+
 export class ThrowPanel {
   private readonly root: HTMLElement;
   private readonly holder: HTMLElement;
@@ -53,12 +58,12 @@ export class ThrowPanel {
     const { result, scene, style, reduced } = roll;
     this.root = element('div', 'dice-throw');
     this.root.setAttribute('role', 'group');
-    this.root.setAttribute('aria-label', 'Your roll');
+    this.root.setAttribute('aria-label', 'Tu tirada');
     const header = element('div', 'dice-throw-header');
     header.append(element('span', 'dice-throw-label', result.formula));
     const close = element('button', 'icon-button dice-throw-close', '×');
     close.type = 'button';
-    close.setAttribute('aria-label', 'Hide roll');
+    close.setAttribute('aria-label', 'Ocultar la tirada');
     close.addEventListener('click', (event) => {
       event.stopPropagation();
       this.close();
@@ -66,7 +71,7 @@ export class ThrowPanel {
     header.append(close);
     this.holder = element('div', 'dice-throw-stage');
     this.holder.setAttribute('role', 'img');
-    this.holder.setAttribute('aria-label', `Rolling ${result.formula}`);
+    this.holder.setAttribute('aria-label', `Tirando ${result.formula}`);
     this.holder.append(lease.canvas);
     this.slot = element('p', 'dice-throw-slot');
     this.slot.setAttribute('aria-live', 'polite');
@@ -124,8 +129,8 @@ export class ThrowPanel {
     const reveal = (): void => {
       total.textContent = String(result.total);
       const breakdown = rollBreakdown(result, scene);
-      if (breakdown !== null) this.slot.append(element('span', 'dice-throw-breakdown', breakdown));
-      this.holder.setAttribute('aria-label', `Rolled ${result.total}`);
+      if (breakdown !== null) this.slot.append(element('span', 'dice-throw-breakdown', spanishBreakdown(breakdown)));
+      this.holder.setAttribute('aria-label', `Resultado: ${result.total}`);
     };
     // Landed: the ripcord is no longer needed, the linger starts.
     this.clearTimers();

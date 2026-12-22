@@ -43,7 +43,7 @@ describe('SceneSwitch on a device the board died on', () => {
     await vi.waitFor(() => expect(p.held()).toBe(1));
     expect(p.boards()).toBe(0);
     expect(p.dimensionButton.hidden).toBe(false);
-    expect(p.dimensionButton.getAttribute('aria-label')).toBe('Show the 3D board');
+    expect(p.dimensionButton.getAttribute('aria-label')).toBe('Ver el tablero en 3D');
     p.dimensionButton.click();
     expect(p.boards()).toBe(1);
   });

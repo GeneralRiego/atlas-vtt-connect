@@ -14,16 +14,16 @@ function megabytes(bytes: number): string {
 /** The loading bar's text; null when nothing is outstanding, and the bar hides. */
 export function progressText(progress: AssetProgress): string | null {
   if (progress.outstanding === 0) return null;
-  if (progress.totalBytes === 0) return 'Loading images…';
-  return `Loading images… ${megabytes(progress.receivedBytes)} of ${megabytes(progress.totalBytes)} MB`;
+  if (progress.totalBytes === 0) return 'Cargando imágenes…';
+  return `Cargando imágenes… ${megabytes(progress.receivedBytes)} de ${megabytes(progress.totalBytes)} MB`;
 }
 
 /** The switch's label: what it does, or why it cannot. */
 export function keepImagesText(state: AssetCacheState): string {
-  return state.available ? 'Keep images on this device' : "Can't save on this device";
+  return state.available ? 'Guardar las imágenes en este equipo' : 'No se puede guardar en este equipo';
 }
 
 /** The clear button, with the space the kept images use. */
 export function clearImagesText(usedBytes: number): string {
-  return usedBytes > 0 ? `Clear saved images (${megabytes(usedBytes)} MB)` : 'Clear saved images';
+  return usedBytes > 0 ? `Borrar las imágenes guardadas (${megabytes(usedBytes)} MB)` : 'Borrar las imágenes guardadas';
 }

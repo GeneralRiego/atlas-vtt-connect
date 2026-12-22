@@ -122,7 +122,7 @@ export class HandoutView {
       this.setOpen(true);
     }
     title.textContent = handout.title;
-    canvas.setAttribute('aria-label', handout.title || 'Shown image');
+    canvas.setAttribute('aria-label', handout.title || 'Imagen mostrada');
     status.hidden = image !== null;
     if (image && image !== this.drawn) this.draw(image);
   }

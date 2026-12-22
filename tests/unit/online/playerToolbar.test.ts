@@ -12,7 +12,7 @@ const state = (overrides: Partial<ToolbarState> = {}): ToolbarState => ({ tool: 
 describe('the join page toolbar', () => {
   it("holds Move (Laser and Ping in its group, as Atlas's Move group), Measure, Template and Dice, ranked like Atlas's toolbar", () => {
     expect(TOOLBAR_CONTROLS.map(({ id, label, priority }) => [id, label, priority])).toEqual([
-      ['move', 'Move', 100], ['measure', 'Measure', 90], ['template', 'Template', 85], ['dice', 'Dice', 75],
+      ['move', 'Mover', 100], ['measure', 'Medir', 90], ['template', 'Plantilla', 85], ['dice', 'Dados', 75],
     ]);
   });
 

@@ -82,11 +82,11 @@ describe('the turn banner says when the turn moves on', () => {
   it('by sides names the sides acting, as the list does', () => {
     const sides = (active: string[]): PlayerInitiative => ({
       round: 1, active: true, entries: [entry('ana', 'Ana'), entry('orc', 'Orc')], sides: { first: 'players' },
-      sideList: [{ id: 'players', name: 'Players', ...(active.includes('players') && { turn: true as const }) }, { id: 'opponents', name: 'Opponents', ...(active.includes('opponents') && { turn: true as const }) }],
+      sideList: [{ id: 'players', name: 'Jugadores', ...(active.includes('players') && { turn: true as const }) }, { id: 'opponents', name: 'Enemigos', ...(active.includes('opponents') && { turn: true as const }) }],
     });
     const watch = watching(sides(['players']));
-    expect(shown(watch.next(sceneOf(sides(['opponents']))))[0]).toMatchObject({ title: 'Opponents', portrait: null, round: null });
-    expect(titles(watch.next(sceneOf(sides(['players', 'opponents']))))).toEqual(['Players and Opponents']);
+    expect(shown(watch.next(sceneOf(sides(['opponents']))))[0]).toMatchObject({ title: 'Enemigos', portrait: null, round: null });
+    expect(titles(watch.next(sceneOf(sides(['players', 'opponents']))))).toEqual(['Jugadores y Enemigos']);
   });
 });
 
@@ -95,10 +95,10 @@ describe('a fight starting and ending', () => {
     const idle: PlayerInitiative = { round: 0, active: false, entries: [entry('ana', 'Ana'), entry('orc', 'Orc')] };
     const watch = watching(idle);
     const started = shown(watch.next(sceneOf(fight('ana'))));
-    expect(started.map((banner) => [banner.kind ?? 'turn', banner.title])).toEqual([['fight-start', 'Combat has started'], ['turn', 'Ana']]);
+    expect(started.map((banner) => [banner.kind ?? 'turn', banner.title])).toEqual([['fight-start', '¡Empieza el combate!'], ['turn', 'Ana']]);
     expect(started[1]?.round).toBe(1);
     const ended = shown(watch.next(sceneOf(idle)));
-    expect(ended.map((banner) => [banner.kind, banner.title])).toEqual([['fight-end', 'Combat has ended']]);
+    expect(ended.map((banner) => [banner.kind, banner.title])).toEqual([['fight-end', 'Fin del combate']]);
     expect(watch.next(sceneOf(idle))).toEqual({ hide: 'turn' });
   });
 

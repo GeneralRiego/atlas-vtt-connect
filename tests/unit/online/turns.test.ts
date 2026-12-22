@@ -14,7 +14,7 @@ describe('whose turn it is', () => {
     const scene = withInitiative({ round: 1, active: true, entries: [entry('a', true), entry('b')] });
     expect(turnOf(scene, new Set(['a']))).toEqual({ tokenId: 'a', mine: true, name: 'Anna' });
     expect(turnOf(scene, new Set(['b']))).toEqual({ tokenId: 'a', mine: false, name: null });
-    expect(turnNotice(turnOf(scene, new Set(['a'])))).toBe('Your turn: Anna');
+    expect(turnNotice(turnOf(scene, new Set(['a'])))).toBe('Tu turno: Anna');
   });
 
   it('by sides: every token of the acting side the player controls', () => {
@@ -30,12 +30,12 @@ describe('whose turn it is', () => {
     expect(turnNotice(NO_TURN)).toBeNull();
   });
 
-  it('says "Your turn is next" on the turn before the player\'s, skipping who sits out, and wrapping to a new round', () => {
+  it('says "El siguiente turno es tuyo" on the turn before the player\'s, skipping who sits out, and wrapping to a new round', () => {
     const tokens = { a: playerToken({ name: 'Anna', side: 'players' }), b: playerToken({ name: 'Goblin', side: 'opponents' }), c: playerToken({ name: 'Orc', side: 'opponents' }) };
     const scene = (initiative: PlayerInitiative): PlayerScene => ({ ...playerScene({ tokens }), initiative });
     const goblinActs = scene({ round: 1, active: true, entries: [entry('b', true), { ...entry('c'), sitsOut: true }, entry('a')] });
     expect(nextTurnOf(goblinActs, new Set(['a']))).toEqual({ tokenId: 'a', mine: true, name: 'Anna' });
-    expect(turnNotice(turnOf(goblinActs, new Set(['a'])), nextTurnOf(goblinActs, new Set(['a'])))).toBe('Your turn is next: Anna');
+    expect(turnNotice(turnOf(goblinActs, new Set(['a'])), nextTurnOf(goblinActs, new Set(['a'])))).toBe('El siguiente turno es tuyo: Anna');
     // The last entry acts: the first of the next round is next.
     const orcActs = scene({ round: 1, active: true, entries: [entry('a'), entry('b'), entry('c', true)] });
     expect(nextTurnOf(orcActs, new Set(['a'])).mine).toBe(true);
@@ -44,8 +44,8 @@ describe('whose turn it is', () => {
     expect(turnNotice(turnOf(annaWaits, new Set(['a'])), nextTurnOf(annaWaits, new Set(['a'])))).toBeNull();
     // On the player's own turn, that is what they read.
     const annaActs = scene({ round: 1, active: true, entries: [entry('a', true), entry('b')] });
-    expect(turnNotice(turnOf(annaActs, new Set(['a'])), nextTurnOf(annaActs, new Set(['a'])))).toBe('Your turn: Anna');
-    expect(turnNotice(NO_TURN, { tokenId: 'a', mine: true, name: null })).toBe('Your turn is next');
+    expect(turnNotice(turnOf(annaActs, new Set(['a'])), nextTurnOf(annaActs, new Set(['a'])))).toBe('Tu turno: Anna');
+    expect(turnNotice(NO_TURN, { tokenId: 'a', mine: true, name: null })).toBe('El siguiente turno es tuyo');
   });
 
   it('by sides: the other side is next', () => {
@@ -64,13 +64,13 @@ describe('whose turn it is', () => {
     // `wolf` is no token of the scene (kept beside the map), yet its combatant is in the list.
     const scene = withInitiative({ round: 1, active: true, entries: [entry('a'), entry('wolf', true), entry('b')] });
     expect(turnOf(scene, new Set(['wolf']))).toEqual({ tokenId: 'wolf', mine: true, name: null });
-    expect(turnNotice(turnOf(scene, new Set(['wolf'])))).toBe('Your turn');
+    expect(turnNotice(turnOf(scene, new Set(['wolf'])))).toBe('Tu turno');
     // Anyone else learns nothing of it.
     expect(turnOf(scene, new Set(['a']))).toBe(NO_TURN);
     // The turn before it says it is next; a token that is not theirs is still skipped.
     const before = withInitiative({ round: 1, active: true, entries: [entry('a', true), entry('ghost'), entry('wolf')] });
     expect(nextTurnOf(before, new Set(['wolf']))).toEqual({ tokenId: 'wolf', mine: true, name: null });
-    expect(turnNotice(turnOf(before, new Set(['wolf'])), nextTurnOf(before, new Set(['wolf'])))).toBe('Your turn is next');
+    expect(turnNotice(turnOf(before, new Set(['wolf'])), nextTurnOf(before, new Set(['wolf'])))).toBe('El siguiente turno es tuyo');
     expect(nextTurnOf(before, new Set(['a'])).mine).toBe(false);
   });
 });

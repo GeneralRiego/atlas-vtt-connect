@@ -4,9 +4,16 @@
  * Atlas's hint for the one chosen, as a row of three toggle buttons. It decides how the player's
  * own rolls show; everyone's rolls stay in the dice log either way.
  */
-import { DICE_DISPLAY_HINTS, DICE_DISPLAY_OPTIONS, type DiceDisplay } from '@atlas-vtt/shared/diceDisplay';
+import { DICE_DISPLAY_OPTIONS, type DiceDisplay } from '@atlas-vtt/shared/diceDisplay';
 
-export const ROLL_DISPLAY_LABEL = 'Roll display';
+export const ROLL_DISPLAY_LABEL = 'Cómo se ven tus tiradas';
+
+/** Atlas's names and hints, which its bundle carries in English only. */
+const TEXTS: Readonly<Record<DiceDisplay, { label: string; hint: string }>> = {
+  card: { label: 'Tarjeta', hint: 'Cada tirada muestra su resultado en una tarjeta, sin dados.' },
+  fast: { label: 'Dados rápidos', hint: 'Los dados se lanzan al doble de velocidad y rebotan como mucho tres veces. El resultado se queda en pantalla el mismo tiempo que con los dados normales.' },
+  full: { label: 'Dados', hint: 'Los dados se lanzan, rebotan en el panel y caen en el resultado.' },
+};
 
 export class DiceDisplayView {
   private readonly buttons = new Map<DiceDisplay, HTMLButtonElement>();
@@ -25,7 +32,7 @@ export class DiceDisplayView {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'segmented-option';
-      button.textContent = option.label;
+      button.textContent = TEXTS[option.value].label;
       button.addEventListener('click', () => this.choose(option.value));
       this.buttons.set(option.value, button);
       group.append(button);
@@ -49,6 +56,6 @@ export class DiceDisplayView {
 
   private render(): void {
     for (const [value, button] of this.buttons) button.setAttribute('aria-pressed', String(value === this.display));
-    this.hint.textContent = DICE_DISPLAY_HINTS[this.display];
+    this.hint.textContent = TEXTS[this.display].hint;
   }
 }

@@ -78,7 +78,7 @@ describe('Join online session dialog', () => {
     const { service, button, status } = open();
     button('Join').click();
     joinedSessionStore.setState({ session: state('denied', 'full') });
-    expect(status()).toBe('The session is full.');
+    expect(status()).toBe('La sesión está llena.');
     expect(service.leave).toHaveBeenCalledOnce();
     expect(button('Join').disabled).toBe(false);
   });

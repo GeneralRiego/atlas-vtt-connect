@@ -195,7 +195,7 @@ export class SceneSwitch implements SceneViewport {
         this.options.onBoardHeld?.();
       }
     }, (error: unknown) => {
-      this.options.onError?.('The 3D board could not load; the map stays 2D.', error);
+      this.options.onError?.('No se ha podido cargar el tablero 3D; el mapa sigue en 2D.', error);
     }).finally(() => {
       this.loading = false;
       this.choose();
@@ -277,7 +277,7 @@ export class SceneSwitch implements SceneViewport {
     const wanted = possible && this.wantsBoard;
     const { dimensionButton, canvas, boardEl } = this.options;
     dimensionButton.hidden = !possible;
-    label(dimensionButton, wanted ? 'Show the 2D map' : 'Show the 3D board', wanted ? 'map' : 'box');
+    label(dimensionButton, wanted ? 'Ver el mapa en 2D' : 'Ver el tablero en 3D', wanted ? 'map' : 'box');
     if (wanted && !this.asked) this.asked = this.options.requestBoard(true);
     if (wanted === (this.board !== null)) { this.showEyes(); return; }
     let next: SceneViewport | null = null;
@@ -290,7 +290,7 @@ export class SceneSwitch implements SceneViewport {
       } catch (error) {
         boardEl.hidden = true;
         this.factory = null;
-        this.options.onError?.('The 3D board could not start; the map stays 2D.', error);
+        this.options.onError?.('No se ha podido iniciar el tablero 3D; el mapa sigue en 2D.', error);
         dimensionButton.hidden = true;
       }
     }
@@ -362,7 +362,7 @@ export class SceneSwitch implements SceneViewport {
     const can = this.board?.firstPerson === true && this.controlled.length > 0 && !inAr;
     eyeButton.hidden = !can;
     const seeing = this.board?.seeingFrom() ?? null;
-    label(eyeButton, seeing ? 'Leave the token\'s eyes' : 'See through a token\'s eyes', 'eye');
+    label(eyeButton, seeing ? 'Dejar de ver por los ojos del token' : 'Ver por los ojos de un token', 'eye');
     eyeButton.setAttribute('aria-pressed', String(seeing !== null));
     eyeButton.classList.toggle('is-active', seeing !== null);
     if (!can) eyeMenu.hidden = true;

@@ -93,10 +93,10 @@ describe('opening a readable pin', () => {
     expect(t.answer).toHaveBeenCalledWith('pin-0');
     expect(t.panel.hidden).toBe(false);
     expect(t.title.textContent).toBe('Cellar');
-    expect(t.body.textContent).toBe('Loading…');
+    expect(t.body.textContent).toBe('Cargando…');
     // An answer for another pin, or another scene, is not this one's.
     t.view.receiveNote({ sceneId: 'elsewhere', pinId: 'pin-0', note: { title: 'No', body: 'no' } });
-    expect(t.body.textContent).toBe('Loading…');
+    expect(t.body.textContent).toBe('Cargando…');
     t.view.receiveNote({ sceneId: playerScene().sceneId, pinId: 'pin-0', note: { title: 'The Cellar', body: 'Cold.', cut: true } });
     expect(t.title.textContent).toBe('The Cellar');
     expect(t.body.textContent).toBe(`Cold.${NOTE_CUT_TEXT}`);

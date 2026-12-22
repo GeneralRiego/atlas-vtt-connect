@@ -55,7 +55,7 @@ export function closedNotice(names: readonly string[], scene: string): string {
 }
 
 /** Over a parked scene's map, on the player's side. */
-export const PAUSED_BANNER = "The GM is on another scene. You can't move tokens until they're back.";
+export const PAUSED_BANNER = 'El máster está en otra escena. No puedes mover tokens hasta que vuelva.';
 
 /** The presenting block's one line on an Atlas without `scene-tabs`, in place of the "Present to:" button. */
 export const UPDATE_ATLAS_NOTE = 'Update Atlas VTT to show different scenes to different players.';

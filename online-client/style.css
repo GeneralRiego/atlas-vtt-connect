@@ -484,7 +484,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .sheet-number-value { font-weight: 700; font-variant-numeric: tabular-nums; }
 .sheet-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sheet-dot); }
 .sheet-label { color: var(--muted); font-weight: 600; }
-.sheet-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; }
+.sheet-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; }
 .sheet-stat { display: grid; gap: 2px; padding: 4px 0; border: 1px solid var(--border); border-radius: 8px; }
 .sheet-stat-name { color: var(--muted); font-size: 11px; font-weight: 600; }
 .sheet-stat-score { font-weight: 700; }
@@ -763,6 +763,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 .table .turn-banner { z-index: 10; }
 
 /* The character sheet drawer (`characterSheetView.mts`). */
+.character-panel { width: min(440px, 100%); }
 .character-status { color: var(--muted); font-size: 12px; }
 .character-body { gap: 12px; }
 .character-section { display: grid; gap: 8px; }
@@ -778,7 +779,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 .character-textarea { resize: vertical; line-height: 1.4; }
 .character-number { text-align: right; font-variant-numeric: tabular-nums; }
 .character-row { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
-.character-row:has(> .character-grow:first-child) { grid-template-columns: 1fr auto; }
+.character-row:has(> .character-grow:first-child) { grid-template-columns: 1fr auto auto; align-items: center; }
+.character-row.is-editing { align-items: end !important; }
+.character-row.is-editing .character-remove + .character-button, .character-row.is-editing > .character-button { justify-self: end; }
+.character-text { white-space: pre-line; }
+.character-text:empty { display: none; }
+.character-boxes { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; }
+.character-box { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .character-qty { width: 64px; }
 .character-wide { grid-column: 1 / -1; }
 .character-remove { align-self: end; }

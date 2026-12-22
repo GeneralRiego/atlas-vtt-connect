@@ -66,7 +66,7 @@ export function pinNote(title: string, markdown: string): PinNote {
   const shownTitle = cleanTitle.length <= PIN_NOTE_LIMITS.title ? cleanTitle : `${cleanTitle.slice(0, PIN_NOTE_LIMITS.title - 1)}…`;
   const body = withoutComments(markdown).replace(EMBEDS, '').replace(/\n{3,}/g, '\n\n').trim();
   const cut = cutToBytes(body, PIN_NOTE_LIMITS.bodyBytes);
-  return { title: shownTitle || 'Note', body: cut, ...(cut.length < body.length ? { cut: true as const } : {}) };
+  return { title: shownTitle || 'Nota', body: cut, ...(cut.length < body.length ? { cut: true as const } : {}) };
 }
 
 export function isPinNote(value: unknown): value is PinNote {

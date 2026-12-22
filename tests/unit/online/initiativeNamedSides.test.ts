@@ -125,7 +125,7 @@ describe('the ported side functions, against copies of Atlas\'s own', () => {
     const rolls = JSON.parse('{"__proto__": 12, "players": 3}') as Record<string, number>;
     const fightSides = JSON.parse('{"first":"players","active":"__proto__","roll":"1d20","order":[{"id":"players"},{"id":"__proto__","name":"Odd"}],"rolls":{"2":{"__proto__":12,"players":3}}}') as unknown;
     const rows = sideRows({ active: true, round: 2, fight: fightSides, rulesSides: undefined, firstSide: 'players' });
-    expect(rows).toEqual([{ id: '__proto__', name: 'Odd', roll: 12, turn: true }, { id: 'players', name: 'Players', roll: 3, turn: false }]);
+    expect(rows).toEqual([{ id: '__proto__', name: 'Odd', roll: 12, turn: true }, { id: 'players', name: 'Jugadores', roll: 3, turn: false }]);
     expect(Object.keys(rolls)).toContain('__proto__');
   });
 });
@@ -135,8 +135,8 @@ describe('what the projection sends for named sides', () => {
     const sent = project(fight(ROLLED)).initiative!;
     expect(sent.sideList).toEqual([
       { id: 'goblins', name: 'Goblins', group: 0, turn: undefined },
-      { id: 'opponents', name: 'Opponents', group: 0 },
-      { id: 'players', name: 'Players', group: 1 },
+      { id: 'opponents', name: 'Enemigos', group: 0 },
+      { id: 'players', name: 'Jugadores', group: 1 },
       { id: 'wolves', name: 'Wolves', group: 2, turn: true },
     ].map((row) => JSON.parse(JSON.stringify(row)) as object));
   });
@@ -149,7 +149,7 @@ describe('what the projection sends for named sides', () => {
 
   it('before a fight lists the collection\'s sides, with no rolls and no turn', () => {
     const sent = project(fight(undefined)).initiative!;
-    expect(sent.sideList).toEqual([{ id: 'players', name: 'Players' }, { id: 'goblins', name: 'Goblins' }, { id: 'opponents', name: 'Opponents' }, { id: 'wolves', name: 'Wolves' }]);
+    expect(sent.sideList).toEqual([{ id: 'players', name: 'Jugadores' }, { id: 'goblins', name: 'Goblins' }, { id: 'opponents', name: 'Enemigos' }, { id: 'wolves', name: 'Wolves' }]);
     expect(sent.sides).toEqual({ first: 'players' });
   });
 
@@ -308,7 +308,7 @@ describe('the Obsidian tab\'s conversion', () => {
     expect((atlasInitiativeRules(initiative) as unknown as { sides?: unknown }).sides).toEqual([{ id: 'goblins', name: 'goblins' }, { id: 'opponents' }, { id: 'players' }, { id: 'wolves', name: 'wolves' }]);
     const plain = listed({ players: {}, opponents: {} }, [['hero']]);
     expect(atlasInitiativeRules(plain)).not.toHaveProperty('sides');
-    expect(atlasInitiative({ ...plain, sideList: [{ id: 'players', name: 'Players', turn: true }, { id: 'opponents', name: 'Opponents' }], sides: { first: 'players', active: 'players' } }, {}).initiative.sides)
+    expect(atlasInitiative({ ...plain, sideList: [{ id: 'players', name: 'Jugadores', turn: true }, { id: 'opponents', name: 'Enemigos' }], sides: { first: 'players', active: 'players' } }, {}).initiative.sides)
       .toEqual({ first: 'players', active: 'players' });
   });
 });

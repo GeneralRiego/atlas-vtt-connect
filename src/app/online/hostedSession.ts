@@ -97,7 +97,7 @@ export interface OptionalParts {
   /** The notes of readable pins, sent to a player who opens one. Without it opening a pin shows nothing. */
   notes?: (context: HostedContext) => HostedPart;
   /** Players' character sheets, which they edit and the GM keeps. Needs token control; without it no character sheet is sent. */
-  characterSheets?: (context: HostedContext & { control: TokenControl }) => HostedPart;
+  characterSheets?: (context: HostedContext & { control: TokenControl; rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean }) => HostedPart;
 }
 
 export interface HostEnvironment extends OptionalParts {
@@ -262,7 +262,7 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
   const notes = env.notes?.(context) ?? null;
   const rollFor = dice?.rollFor ? (player: SessionPlayer, formula: string, extras?: SheetRollExtras): boolean => dice.rollFor?.(player, formula, extras) ?? false : null;
   const sheets = tokenControl && env.sheets ? env.sheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
-  const characterSheets = tokenControl && env.characterSheets ? env.characterSheets({ ...context, control: tokenControl.control }) : null;
+  const characterSheets = tokenControl && env.characterSheets ? env.characterSheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
   // Players' physical sheet rolls are named from the GM's own copy of their sheets.
   dice?.useSheets?.(sheets && typeof sheets.rollLabel === 'function' ? { rollLabel: sheets.rollLabel.bind(sheets) } : null);
   const given = (list: Array<HostedPart | null>): HostedPart[] => list.filter((part): part is HostedPart => part !== null);

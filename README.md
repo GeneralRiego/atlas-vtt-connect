@@ -1,6 +1,6 @@
 # Connect for Atlas VTT
 
-> **This is a fork** of [evolJoaoBento/atlas-vtt-connect](https://github.com/evolJoaoBento/atlas-vtt-connect) that adds editable **[character sheets](#character-sheets)** for players. Everything else is the original Connect. Problems with character sheets belong here, not upstream. Guía en español: [docs/GUIA-ES.md](docs/GUIA-ES.md).
+> **This is a fork** of [evolJoaoBento/atlas-vtt-connect](https://github.com/evolJoaoBento/atlas-vtt-connect) that puts the players' web page in Spanish and gives players **[one character sheet](#character-sheets)** (D&D 5e) to roll from and write in. Everything else is the original Connect. Problems with character sheets belong here, not upstream. Guía en español: [docs/GUIA-ES.md](docs/GUIA-ES.md).
 
 **Compatible with Atlas VTT 0.15.0 to 0.23.0.** Needs Atlas VTT 0.15 or later. With Tabletop for Atlas VTT, it needs Tabletop 1.9.0 (the same fusion release).
 
@@ -140,11 +140,11 @@ Connect remembers who you gave each token to, by the player's name, and gives it
 
 ### Character sheets
 
-The backpack button opens your **character sheet**: ancestry, class, level and background, coins, an inventory, spells and features, and notes. Type in it; a moment after you stop, it is saved on the GM's side. Every player who controls a token of the same character sees the same sheet, and its changes as they are made. With several characters, tabs pick one.
+On the web join page the scroll button opens one **character sheet** in four parts, in Spanish. *Tiradas* is your token's stat block, with a button for every ability, save and skill; hit points are the GM's to change. *Conjuros y usos* has a box to tick for each spell slot or use, and your spells and features, whose dice roll too. *Inventario* has coins and items; *Notas* your species, class, level, background and free text. Tick or type in the last three; a moment after you stop, it is saved on the GM's side. Every player who controls a token of the same character sees the same sheet, and its changes as they are made. With several characters, tabs pick one.
 
 **GM side:** each character's sheet is a note in the vault folder `Character sheets/`, named after the character (the token's name, else its stat block's). It opens as a readable page; the `connect-character` block at its end is what is read back, and an edit you make to it by hand reaches your players at once. A sheet belongs to the character's name, so a hero keeps it from map to map. Rename a token and it gets a new, empty sheet.
 
-The character sheet is on the web join page; players who join from Obsidian don't have it yet.
+Players who join from Obsidian have the stat block only, not the parts they write in. The page needs the GM's Connect at 0.15.1 or later to show those.
 
 Connect follows Obsidian's light or dark theme:
 

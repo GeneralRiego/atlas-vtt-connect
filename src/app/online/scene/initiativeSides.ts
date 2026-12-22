@@ -39,8 +39,8 @@ export const defaultSides = (first: PlayerSide): RuleSide[] => initiativeSideRul
 
 /** What the player window calls a side (`gG`). */
 export function sideName(side: RuleSide): string {
-  if (side.id === 'players') return 'Players';
-  if (side.id === 'opponents') return 'Opponents';
+  if (side.id === 'players') return 'Jugadores';
+  if (side.id === 'opponents') return 'Enemigos';
   return side.name ?? side.id;
 }
 

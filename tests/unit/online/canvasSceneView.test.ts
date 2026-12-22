@@ -151,7 +151,7 @@ describe('CanvasSceneView', () => {
     expect(reached.at(-1)?.defaultPrevented).toBe(true);
     // An open tray takes Escape itself and closes; Obsidian never hears it.
     const tray = view.contentEl.querySelector<HTMLElement>('.dice-tray')!;
-    view.contentEl.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Dice"]')?.click();
+    view.contentEl.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Dados"]')?.click();
     expect(tray.hidden).toBe(false);
     const before = reached.length;
     escape();
@@ -285,7 +285,7 @@ describe('CanvasSceneView', () => {
     sink.sheets?.([{ tokenId: 't1', name: 'Anna', resources: [], sheet: { name: 'Anna', subtitle: null, ac: null, hp: null, speed: null, stats: [10, 14, 10, 10, 10, 10], saves: [], skills: [], lines: [], sections: [] } }]);
     expect(view.onlineControls()!.rollDice({ d20: 1 }, 2)).toBeNull();
     expect(w.sent.rolls).toEqual([[{ d20: 1 }, 2]]);
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Roll DEX check"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Tirar Prueba de Destreza"]')!.click();
     expect(sheetRolls).toHaveBeenCalledWith('t1', { kind: 'check', index: 1 });
     expect(results).not.toHaveBeenCalled();
   });
@@ -403,7 +403,7 @@ describe('CanvasSceneView', () => {
 
     it('keeps the dice tray open on Escape in another pane, and closes it in the tab', async () => {
       const { view, active } = await opened();
-      control(view, 'Dice').click();
+      control(view, 'Dados').click();
       const tray = view.contentEl.querySelector<HTMLElement>('.dice-tray')!;
       expect(tray.hidden).toBe(false);
       active(false);
@@ -439,10 +439,10 @@ describe('CanvasSceneView', () => {
     const reconnect = view.contentEl.querySelector<HTMLButtonElement>('button.secondary')!;
     w.sinks[0]!.session({ ...admitted, status: 'lost', reason: 'ended' });
     expect(text('.connection')).toBe('Disconnected');
-    expect(text('.scene-message')).toBe('The session ended.');
+    expect(text('.scene-message')).toBe('La sesión ha terminado.');
     expect(reconnect.hidden).toBe(true);
     w.sinks[0]!.session({ ...admitted, status: 'denied', reason: 'kicked' });
-    expect(text('.scene-message')).toBe('The GM removed you from the session.');
+    expect(text('.scene-message')).toBe('El máster te ha sacado de la sesión.');
     expect(reconnect.hidden).toBe(true);
   });
 });
@@ -581,7 +581,7 @@ describe('cutscenes in the player tab', () => {
     t.sink.cutscene?.(cutscene);
     const curtain = t.q('.atlas-connect-scene__cutscene-curtain');
     expect(curtain.hidden).toBe(false);
-    expect(curtain.textContent).toBe('The GM is showing a scene.');
+    expect(curtain.textContent).toBe('El máster está mostrando una escena.');
     expect(t.q('.toolbar').hidden).toBe(true);
     expect(t.ready).toEqual([]);
     t.sink.cutsceneScene?.('run1', 'k1', playerScene({ sceneId: 'cutscene:run1:k1' }), null);

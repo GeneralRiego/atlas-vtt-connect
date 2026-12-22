@@ -171,31 +171,31 @@ describe("the join page's list", () => {
   };
 
   it('keeps turn order as it was, without the number: the turn and the bar', () => {
-    expect(rowsOf(state({ isActive: true }), TURN_ORDER).map((row) => row.text)).toEqual(['Round 2', '▶ orc', 'hero', 'boss', 'scout', 'ally']);
+    expect(rowsOf(state({ isActive: true }), TURN_ORDER).map((row) => row.text)).toEqual(['Ronda 2', '▶ orc', 'hero', 'boss', 'scout', 'ally']);
   });
 
   it('puts each side under its name, the side that acts first on top, and marks the side to act', () => {
     const rows = rowsOf(state({ isActive: true, sides: { first: 'opponents', active: 'players' } }), SIDES);
     expect(rows).toEqual([
-      { text: 'Round 2' },
-      { text: 'Opponents', heading: true }, { text: 'orc' }, { text: 'boss' },
-      { text: 'Players', heading: true, current: true }, { text: 'hero' }, { text: 'scout' }, { text: 'ally' },
+      { text: 'Ronda 2' },
+      { text: 'Enemigos', heading: true }, { text: 'orc' }, { text: 'boss' },
+      { text: 'Jugadores', heading: true, current: true }, { text: 'hero' }, { text: 'scout' }, { text: 'ally' },
     ]);
   });
 
   it('shows no number, no round before a fight, and fades a combatant that sits out', () => {
     const entries = [entry('hero', 5, 0, { sitsOut: true }), entry('orc', 4, 1)];
     expect(rowsOf(state({ entries }), SIDES)).toEqual([
-      { text: 'Players', heading: true }, { text: 'hero', sittingOut: true }, { text: 'Opponents', heading: true }, { text: 'orc' },
+      { text: 'Jugadores', heading: true }, { text: 'hero', sittingOut: true }, { text: 'Enemigos', heading: true }, { text: 'orc' },
     ]);
     expect(rowsOf(state({ entries, isActive: true }), TURN_ORDER)[1]).toMatchObject({ sittingOut: true });
   });
 
   it('leaves out a side nobody is listed under, and files a token the page lacks among the opponents', () => {
     const entries = [entry('orc', 4, 0), entry('boss', 3, 1)];
-    expect(rowsOf(state({ entries }), SIDES).map((row) => row.text)).toEqual(['Opponents', 'orc', 'boss']);
+    expect(rowsOf(state({ entries }), SIDES).map((row) => row.text)).toEqual(['Enemigos', 'orc', 'boss']);
     const scene = project(state({ entries }), SIDES).initiative!;
-    expect(initiativeLines(scene, {}).map((row) => row.text)).toEqual(['Opponents', 'orc', 'boss']);
+    expect(initiativeLines(scene, {}).map((row) => row.text)).toEqual(['Enemigos', 'orc', 'boss']);
     // From an older GM, which sends no side list: the two built-in sides, as `sides` names them.
     const older = { round: scene.round, active: scene.active, entries: scene.entries, sides: { first: 'opponents', active: 'opponents' } } as const;
     expect(initiativeLines(older, {})[0]).toMatchObject({ heading: true, current: true });
@@ -203,7 +203,7 @@ describe("the join page's list", () => {
 
   it('hides a side whose combatants are all hidden', () => {
     const entries = [entry('spy', 4, 0), entry('orc', 3, 1)];
-    expect(rowsOf(state({ entries }), SIDES).map((row) => row.text)).toEqual(['Opponents', 'orc']);
+    expect(rowsOf(state({ entries }), SIDES).map((row) => row.text)).toEqual(['Enemigos', 'orc']);
   });
 });
 
