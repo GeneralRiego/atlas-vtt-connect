@@ -12,8 +12,9 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
    - **Notas:** especie, clase, nivel, trasfondo y texto libre.
    - **Manual:** cómo se usa la página y un resumen de las reglas: tu turno, acciones, conjuros, caer a 0 PG, descansos y estados. El texto está en `online-client/manual.mts`.
 3. **Ventaja y desventaja:** junto a la clase de armadura, y también encima de los conjuros, hay dos interruptores. Con uno activado, todas las tiradas de d20 salen así hasta que lo apagues. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja), o usa el clic derecho.
-4. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
-5. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
+4. **Historial:** el botón de los dados, arriba a la derecha, tiene dos partes. *Tiradas* enseña todas las tiradas y *Combate* cuenta la pelea: rondas, turnos, tiradas, daño, curas, condiciones y quién cae.
+5. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
+6. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
 
 ## Para el máster
 
@@ -23,7 +24,7 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 2. **Instalar el plugin en tu Obsidian:** con *BRAT*, pulsa "Add beta plugin" y pega la dirección de este repositorio. O a mano: copia `main.js`, `styles.css` y `manifest.json` de la última release a `.obsidian/plugins/atlas-vtt-connect/` de tu bóveda.
    - **Ojo:** el plugin tiene el mismo id que el Connect original. Si actualizas Connect desde *Community plugins*, el fork se sobrescribe.
    - Los menús de Atlas siguen el idioma de Obsidian: ponlo en *Settings → General → Language → Español*.
-   - La página y el plugin van juntos: con un plugin anterior a la 0.15.1, la página nueva no recibe la parte editable de la ficha.
+   - La página y el plugin van juntos: con un plugin anterior a la 0.15.1, la página nueva no recibe la parte editable de la ficha, y con uno anterior a la 0.16.0 la pestaña *Combate* se queda vacía.
 3. **Elegir D&D 5e en cada colección o campaña nueva de Atlas:** *Gestor de recursos → los tres puntos → Ajustes de la colección → Sistema de juego → D&D 5e → Guardar*. Sin esto, la ventaja y la desventaja tiran un solo dado.
 
 ### En la partida
@@ -31,6 +32,13 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 1. Abre el mapa y pulsa **Sesión en línea… → Empezar sesión → Copiar enlace**. Pasa el enlace por Discord.
 2. Cuando un jugador pida entrar, pulsa **Permitir**.
 3. Asígnale su token: clic derecho en el token y luego *Controlado por*.
+
+### Historial de combate
+
+- Con la sesión en línea abierta, cada combate que empieces en el control de iniciativa se guarda en una nota de la carpeta `Historial de combate/` de tu bóveda, con todo: también los enemigos ocultos y tus tiradas privadas. No la edites hasta que acabe el combate, porque se reescribe con cada cambio.
+- Los jugadores solo leen lo que ya ven en la partida. Si en Atlas les ocultas los PG de un enemigo, su historial no dice cuánto daño recibe; si solo ven la barra, dice el porcentaje que le queda.
+- Si cierras el control de iniciativa, el historial de los jugadores se para hasta que lo abras. Tu nota sigue.
+- El historial no sabe a quién iba un ataque: apunta la tirada y, aparte, los PG que cambias en el token.
 
 ### De dónde sale la ficha
 

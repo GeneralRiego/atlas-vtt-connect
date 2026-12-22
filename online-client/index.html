@@ -49,7 +49,7 @@
         </div>
       </div>
       <div class="top-pill top-actions">
-        <button id="dice-log-button" class="icon-button" type="button" aria-label="Historial de tiradas" aria-expanded="false" aria-controls="dice-log"></button>
+        <button id="dice-log-button" class="icon-button" type="button" aria-label="Historial" aria-expanded="false" aria-controls="dice-log"></button>
         <button id="sheet-button" class="icon-button" type="button" aria-label="Ficha de personaje" aria-expanded="false" aria-controls="sheet-panel" hidden></button>
         <button id="handout-button" class="icon-button" type="button" aria-label="Imagen mostrada" aria-expanded="false" aria-controls="handout" hidden></button>
         <button id="menu-button" class="icon-button" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
@@ -97,13 +97,23 @@
       <p id="handout-status" class="handout-status">Cargando…</p>
       <canvas id="handout-canvas" class="handout-canvas" role="img" aria-label="Imagen mostrada"></canvas>
     </section>
-    <aside id="dice-log" class="dice-log" hidden aria-label="Historial de tiradas">
+    <aside id="dice-log" class="dice-log" hidden aria-label="Historial">
       <div class="dice-log-header">
-        <h2>Historial de tiradas</h2>
+        <h2>Historial</h2>
         <button id="dice-log-close" class="icon-button" type="button" aria-label="Cerrar el historial">×</button>
       </div>
-      <p id="dice-log-empty" class="dice-log-empty">Todavía no hay tiradas</p>
-      <ol id="dice-log-list" class="dice-log-list" aria-label="Tiradas"></ol>
+      <div class="segmented" role="group" aria-label="Qué historial ver">
+        <button id="log-tab-dice" class="segmented-option" type="button" aria-pressed="true">Tiradas</button>
+        <button id="log-tab-combat" class="segmented-option" type="button" aria-pressed="false">Combate</button>
+      </div>
+      <div id="dice-log-body">
+        <p id="dice-log-empty" class="dice-log-empty">Todavía no hay tiradas</p>
+        <ol id="dice-log-list" class="dice-log-list" aria-label="Tiradas"></ol>
+      </div>
+      <div id="combat-log-body" hidden>
+        <p id="combat-log-empty" class="dice-log-empty">Todavía no ha habido ningún combate</p>
+        <ol id="combat-log-list" class="combat-log-list" aria-label="Combate"></ol>
+      </div>
     </aside>
     <aside id="sheet-panel" class="sheet-panel character-panel" hidden aria-label="Ficha de personaje">
       <div class="sheet-header">

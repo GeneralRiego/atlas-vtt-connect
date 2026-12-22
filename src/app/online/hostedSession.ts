@@ -39,7 +39,7 @@ import type { PeerServerOptions } from './transport/PeerTransport';
 import type { HostTransport } from './transport/types';
 import type { JoinRequestInfo } from './ui/joinRequestNotice';
 import type { EditTokenSectionSpec } from './gm-ui/editTokenSection';
-import type { SheetRollExtras, SheetRollLabels } from './tools/DiceHost';
+import type { LoggedRollInfo, SheetRollExtras, SheetRollLabels } from './tools/DiceHost';
 import type { OfferedDiceRules } from './tools/toolMessages';
 import { ArViewRelay } from './tools/ArViewRelay';
 
@@ -80,6 +80,8 @@ export interface OptionalParts {
     rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean;
     /** Names players' physical sheet rolls from the sheets part. */
     useSheets?: (sheets: SheetRollLabels | null) => void;
+    /** Tells the combat log of every roll. */
+    onLogged?: (listener: ((roll: LoggedRollInfo) => void) | null) => void;
   };
   /** The dice rules players' physical rolls are judged by; with `dice`, the board offer tells players the GM takes them. */
   diceRules?: (mapPath: string | null) => OfferedDiceRules;
@@ -96,6 +98,8 @@ export interface OptionalParts {
   templates?: (context: HostedContext) => HostedPart & { clear(): void; hasAny(): boolean };
   /** The notes of readable pins, sent to a player who opens one. Without it opening a pin shows nothing. */
   notes?: (context: HostedContext) => HostedPart;
+  /** What happens in each fight, for its players and in a note of the GM's. Without it no combat log is kept. */
+  combatLog?: (context: HostedContext) => HostedPart & { rolled(roll: LoggedRollInfo): void };
   /** Players' character sheets, which they edit and the GM keeps. Needs token control; without it no character sheet is sent. */
   characterSheets?: (context: HostedContext & { control: TokenControl; rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean }) => HostedPart;
 }
@@ -265,6 +269,8 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
   const characterSheets = tokenControl && env.characterSheets ? env.characterSheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
   // Players' physical sheet rolls are named from the GM's own copy of their sheets.
   dice?.useSheets?.(sheets && typeof sheets.rollLabel === 'function' ? { rollLabel: sheets.rollLabel.bind(sheets) } : null);
+  const combatLog = env.combatLog?.(context) ?? null;
+  if (combatLog) dice?.onLogged?.((roll) => combatLog.rolled(roll));
   const given = (list: Array<HostedPart | null>): HostedPart[] => list.filter((part): part is HostedPart => part !== null);
   let stopSharing: (() => void) | null = null;
   let stopLog: (() => void) | null = null;
@@ -280,7 +286,7 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
     stopSharing = null;
     stopErrors();
     assetServer.stop();
-    for (const part of given([arViews, characterSheets, notes, templates, pings, sheets, tokenControl, laser, dice])) part.stop();
+    for (const part of given([arViews, combatLog, characterSheets, notes, templates, pings, sheets, tokenControl, laser, dice])) part.stop();
     colors.stop();
     cutsceneSender.stop();
     boardSender.stop();
@@ -303,7 +309,7 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
     boardSender.start();
     cutsceneSender.start();
     assetServer.start();
-    for (const part of given([tokenControl, dice, laser, sheets, characterSheets, pings, templates, notes, arViews])) {
+    for (const part of given([tokenControl, dice, laser, sheets, characterSheets, pings, templates, notes, combatLog, arViews])) {
       part.start();
       parts.push(part);
     }
