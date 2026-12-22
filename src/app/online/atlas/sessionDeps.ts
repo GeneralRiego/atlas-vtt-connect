@@ -4,11 +4,12 @@ import type { Deps } from '../OnlineSessionService';
 import { liveLighting } from '../scene/sceneLighting';
 import type { DiceLookSource } from '../scene/sceneSources';
 import { presentedSource } from './presentedSource';
+import type { StockFight } from '../../../connect/stockFight';
 import type { StockMeasures } from '../../../connect/stockMeasures';
 import type { ProjectedMovement } from '../scene/projectForPlayers';
 import { handouts } from '../handouts';
 import { createTabScenes } from './tabScenes';
-import { diceHostPart, gmRollsShared, laserRelayPart, movesOnTurn, offeredRulesOf, pingRelayPart, sheetHostPart, measureHostPart, tokenControlPart, type StatblockSource } from './toolParts';
+import { diceHostPart, gmRollsShared, laserRelayPart, movesOnTurn, offeredRulesOf, pingRelayPart, sheetHostPart, measureHostPart, tokenControlPart, turnHostPart, type StatblockSource } from './toolParts';
 
 type SessionAtlas = Pick<AtlasExtension, 'presentation' | 'views' | 'rules' | 'settings' | 'on'>;
 
@@ -28,7 +29,7 @@ export interface OptionalNamespaces {
 }
 
 export type AtlasSessionDeps = Pick<Deps,
-  'presented' | 'views' | 'diceLook' | 'collectionGrid' | 'coneAngle' | 'movement' | 'resources' | 'conditions' | 'initiativeRules' | 'watchResources' | 'playerViewSettings' | 'dice' | 'diceRules' | 'laser' | 'lighting' | 'tokenControl' | 'sheets' | 'pings' | 'templates' | 'handout'
+  'presented' | 'views' | 'diceLook' | 'collectionGrid' | 'coneAngle' | 'movement' | 'resources' | 'conditions' | 'initiativeRules' | 'watchResources' | 'playerViewSettings' | 'dice' | 'diceRules' | 'laser' | 'lighting' | 'tokenControl' | 'sheets' | 'turns' | 'pings' | 'templates' | 'handout'
   | 'tabScenes'
 >;
 
@@ -65,6 +66,7 @@ export function diceLookSource(atlas: Pick<AtlasExtension, 'rules' | 'on'>, dice
 export function sessionDeps(atlas: SessionAtlas, { dice, lasers, lighting, tokens, sceneTabs, statblocks }: OptionalNamespaces): AtlasSessionDeps {
   const diceLooks = diceLookSource(atlas, dice);
   const diceRules = offeredRulesOf(atlas);
+  const { fight } = atlas as { fight?: StockFight };
   const movementFor = (atlas.rules as MovementRulesApi).movementFor;
   return {
     presented: presentedSource(atlas),
@@ -83,6 +85,7 @@ export function sessionDeps(atlas: SessionAtlas, { dice, lasers, lighting, token
     ...(diceLooks ? { diceLook: diceLooks } : {}),
     ...(tokens ? { tokenControl: tokenControlPart(tokens, () => movesOnTurn(atlas.settings), (p) => atlas.rules.forMap(p).resources) } : {}),
     ...(tokens ? { sheets: sheetHostPart(atlas, statblocks ?? null) } : {}),
+    ...(tokens && dice && fight ? { turns: turnHostPart(atlas, statblocks ?? null, fight) } : {}),
     // Players' physical rolls are judged by the rules the board offer tells them.
     ...(dice ? { dice: diceHostPart(dice, diceRules, () => gmRollsShared(atlas.settings)), diceRules } : {}),
     ...(lasers ? { laser: laserRelayPart(lasers, atlas.settings) } : {}),

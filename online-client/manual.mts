@@ -11,6 +11,8 @@ export const MANUAL: ReadonlyArray<readonly [chapter: string, entries: readonly 
     ['Mover tu personaje', 'Con Mover elegido, arrastra tu token. Mientras lo arrastras ves la distancia. Pulsa Espacio para fijar una esquina del camino y Escape para cancelar.'],
     ['Tirar', 'En Tiradas, pulsa el número que te pida el máster. Los dados de tus ataques, conjuros y rasgos también se pulsan.'],
     ['Ventaja y desventaja', 'Activa el interruptor antes de tirar y apágalo después. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja).'],
+    ['El panel de combate', 'En combate sale abajo. Arriba están tus espacios y usos, tu acción, tu acción adicional, tu reacción y los metros que te quedan. Debajo, una tarjeta por cada cosa que puedes hacer. Cuando acabes, pulsa Terminar turno.'],
+    ['Atacar a alguien', 'En combate, pulsa el arma o el conjuro y luego a tu objetivo, en el mapa o en su retrato de arriba. Con V tiras con ventaja y con D, con desventaja. El máster te cuenta cómo ha ido el golpe.'],
     ['Dados sueltos', 'El botón Dados de la barra de abajo abre la bandeja: elige los dados y pulsa Tirar.'],
     ['Medir', 'Arrastra sobre el mapa para saber una distancia. La medida se borra sola.'],
     ['Plantilla', 'Arrastra para dejar en el mapa la zona de un conjuro. Para quitarla, púlsala con la herramienta Plantilla.'],

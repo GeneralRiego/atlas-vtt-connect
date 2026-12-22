@@ -93,6 +93,20 @@ export class CharacterSheetView {
     this.listeners.abort();
   }
 
+  /** Marks `used` of a use of `tokenId`'s sheet as spent, from outside the drawer, and sends it at once. */
+  setUsed(tokenId: string, index: number, used: number): void {
+    const entry = this.entries.find((candidate) => candidate.tokenId === tokenId);
+    const base = this.draft?.tokenId === tokenId ? this.draft.sheet : entry?.sheet;
+    if (!base?.uses[index]) return;
+    if (this.draft?.tokenId !== tokenId) this.flush();
+    const sheet = copy(base);
+    sheet.uses[index]!.used = Math.max(0, Math.min(sheet.uses[index]!.max, used));
+    this.draft = { tokenId, sheet };
+    // The next click builds on this one, before the GM's copy comes back.
+    this.receive(this.entries.map((candidate) => (candidate.tokenId === tokenId ? { ...candidate, sheet } : candidate)));
+    this.flush();
+  }
+
   /** Sends the edit that waits, at once. */
   flush(): void {
     if (this.timer !== null) window.clearTimeout(this.timer);

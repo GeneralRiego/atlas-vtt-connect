@@ -124,6 +124,11 @@ export class SheetView {
     return element;
   }
 
+  /** The side the switches keep on, for rolls asked for outside the drawer. */
+  get keptSide(): AdvantageSide | null {
+    return this.side;
+  }
+
   /** The two switches, one side at a time. Every pair in the drawer shows the same side. */
   sideSwitches(): HTMLElement {
     const group = this.el('div', 'sheet-sides');

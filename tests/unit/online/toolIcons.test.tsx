@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { Box, Check, ChevronDown, Eye, Map as MapIcon, Scan, ChevronRight, ChevronsDown, ChevronsUp, Circle, Dices, Ellipsis, Eraser, Square, Flashlight, Hand, History, Image, LocateFixed, MapPin, Maximize, Minus, Plus, Radar, Ruler, ScrollText, Shapes, Triangle, X } from 'lucide-react';
+import { Box, Check, ChevronDown, Eye, Map as MapIcon, Scan, ChevronRight, ChevronsDown, ChevronsUp, Circle, Dices, Ellipsis, Eraser, Square, Flashlight, Hand, History, Image, LocateFixed, MapPin, Maximize, Minus, Plus, Radar, Ruler, ScrollText, Shapes, Triangle, X, Swords, Footprints, Undo2, Shield, HandHelping, EyeOff, Hourglass, Search, Sparkles, WandSparkles, Package } from 'lucide-react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import React from 'react';
@@ -32,6 +32,7 @@ describe('the join page icons', () => {
       hand: Hand, ruler: Ruler, circle: Circle, triangle: Triangle, flashlight: Flashlight, dices: Dices, ellipsis: Ellipsis,
       'chevron-down': ChevronDown, x: X, minus: Minus, plus: Plus, 'chevron-right': ChevronRight, maximize: Maximize, 'locate-fixed': LocateFixed,
       'scroll-text': ScrollText, history: History, radar: Radar, shapes: Shapes, image: Image, 'map-pin': MapPin, 'chevrons-up': ChevronsUp, 'chevrons-down': ChevronsDown, square: Square, eraser: Eraser, check: Check, eye: Eye, box: Box, map: MapIcon, scan: Scan,
+      swords: Swords, footprints: Footprints, 'undo-2': Undo2, shield: Shield, 'hand-helping': HandHelping, 'eye-off': EyeOff, hourglass: Hourglass, search: Search, sparkles: Sparkles, 'wand-sparkles': WandSparkles, package: Package,
     };
     for (const [name, Icon] of Object.entries(icons)) {
       expect(parsed(TOOL_ICON_MARKUP[name as ToolIconName]), name).toEqual(rendered(<Icon />));

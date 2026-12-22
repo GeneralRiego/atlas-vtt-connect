@@ -159,7 +159,7 @@ export class OnlineSessionService {
         // The vault's notes: a readable pin's note goes to the player who opens it.
         notes: deps.notes ?? (({ session, projection }) => new NoteHost({ session, projection, read: (notePath, mapPath) => readPinNote(this.app, notePath, mapPath) })),
         // Players' character sheets, kept as notes in the vault.
-        characterSheets: deps.characterSheets ?? (({ session, projection, control, rollFor }) => new CharacterSheetHost({ session, projection, control, sheets: this.characterSheets(), ...(rollFor ? { rollFor } : {}) })),
+        characterSheets: deps.characterSheets ?? (({ session, projection, control, rollFor, aim }) => new CharacterSheetHost({ session, projection, control, sheets: this.characterSheets(), ...(rollFor ? { rollFor } : {}), ...(aim ? { aim } : {}) })),
         // The combat log: each player's page shows what they saw of the fight, a note in the vault keeps all of it.
         combatLog: deps.combatLog ?? (({ session, projection }) => new CombatLogHost({
           session, projection, notes: new CombatNoteWriter(vaultCharacterFiles(this.app)),
@@ -168,6 +168,7 @@ export class OnlineSessionService {
             initiativeRules: deps.initiativeRules?.(mapPath), resourceShows: deps.resourceVisibility?.forMap(mapPath),
           }),
         })),
+        ...(deps.turns ? { turns: deps.turns } : {}),
         ...(deps.laser ? { laser: deps.laser } : {}),
         ...(deps.attachBoard ? { attachBoard: deps.attachBoard } : {}),
         ...(deps.resourceShows ? { resourceShows: deps.resourceShows } : {}),

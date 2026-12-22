@@ -16,6 +16,7 @@ import {
   cellCentreAt, dragMove, formatDistance, pathLengthInCells, readDragDistance, showsDragDistance, snapAreaEnd, snapAreaOrigin, snapTokenCenter,
   type GridGeometry as AtlasGeometry,
 } from '../../../../../packages/atlas-shared/src/index';
+import { metres, metresPerCell, metresText } from '../../tools/turnRules';
 import { snapGridOf } from '../../scene/snapGrid';
 import type { PlayerScene, ScenePoint } from '../../scene/sceneTypes';
 
@@ -31,13 +32,16 @@ export interface ToolGrid {
   snapAreaEnd(origin: ScenePoint, point: ScenePoint): ScenePoint;
   /** Where a drag ruler point of a token of `tokenSize` lands: the GM's snap-to-grid decides, as for a dropped token, even if the grid is hidden. */
   snapDrag(point: ScenePoint, tokenSize: number): ScenePoint;
+  /** The distance along `points` in cells, by the GM's diagonal rule. */
+  cells(points: readonly ScenePoint[]): number;
   /** The distance along `points`, e.g. "30ft" or a range band's name. */
   label(points: readonly ScenePoint[]): string;
   /**
    * How a dragged token's ruler along `points` reads: against `speed` (game units; null without one) in its step's colour
    * (`#rrggbb`, or `beyond` past the last step), else the plain distance. Null where the GM's choice shows no drag distance.
+   * With `left`, the metres it may still move this turn, it always reads against them.
    */
-  dragLook(points: readonly ScenePoint[], speed: number | null): { label: string; color?: string } | null;
+  dragLook(points: readonly ScenePoint[], speed: number | null, left?: number | null): { label: string; color?: string } | null;
   /** A cone's full opening in radians: the GM's measure tool's, so the game system's. */
   coneOpening: number;
 }
@@ -50,6 +54,7 @@ export function toolGridOf(scene: PlayerScene): ToolGrid {
   const snapGrid = snapGridOf(scene);
   const geometry: GridGeometry = snapGrid
     ?? (grid ? { type: grid.type, size: grid.size, offsetX: grid.offsetX, offsetY: grid.offsetY } : { type: 'square', size: scene.map.cellSize, offsetX: 0, offsetY: 0 });
+  const cells = (points: readonly ScenePoint[]): number => pathLengthInCells(geometry as AtlasGeometry, points, scene.measurement.diagonalRule);
   return {
     geometry,
     snap: (point) => (scene.measurement.snapToGrid && (grid || snapGrid) ? centreOf(geometry, point) : { x: point.x, y: point.y }),
@@ -64,16 +69,21 @@ export function toolGridOf(scene: PlayerScene): ToolGrid {
       ? snapTokenCenter(point, tokenSize, snapGrid.type, snapGrid.size, (cell) => centreOf(snapGrid, cell))
       : { x: point.x, y: point.y }),
     // Atlas 0.15's own distance and label: the diagonal rule (Manhattan too) and the unit's name as the GM typed it.
-    label: (points) => formatDistance(pathLengthInCells(geometry as AtlasGeometry, points, scene.measurement.diagonalRule), scene.measurement),
-    dragLook: (points, speed) => {
+    cells,
+    label: (points) => formatDistance(cells(points), scene.measurement),
+    dragLook: (points, speed, left = null) => {
+      if (left !== null) {
+        const far = metres(cells(points) * metresPerCell(scene.measurement));
+        return { label: `${metresText(far)} / ${metresText(left)} m`, ...(far > left ? { color: 'beyond' } : {}) };
+      }
       const { measurement } = scene;
       if (!showsDragDistance(readDragDistance(measurement.dragDistance), scene.initiative?.active === true)) return null;
-      const cells = pathLengthInCells(geometry as AtlasGeometry, points, measurement.diagonalRule);
+      const moved = cells(points);
       // What the token moved earlier in the turn is not tracked here: each drag counts from where it starts.
       const move = measurement.movement
-        ? dragMove({ cells, earlier: 0, speed, rules: measurement.movement, settings: measurement })
+        ? dragMove({ cells: moved, earlier: 0, speed, rules: measurement.movement, settings: measurement })
         : null;
-      return move ? { label: move.label, color: move.color } : { label: formatDistance(cells, measurement) };
+      return move ? { label: move.label, color: move.color } : { label: formatDistance(moved, measurement) };
     },
     coneOpening: (scene.measurement.coneAngle * Math.PI) / 180,
   };

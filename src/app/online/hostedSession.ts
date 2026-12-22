@@ -5,10 +5,12 @@
  * it the session runs without that feature (no token assignments, no dice, no lasers relayed).
  */
 import { PlayerColors } from './tools/playerColors';
-import type { ViewsApi } from '@atlas-vtt/api-types';
+import type { DiceRollResult, ViewsApi } from '@atlas-vtt/api-types';
 import { Notice } from 'obsidian';
 import { AssetServer } from './assets/AssetServer';
 import type { TokenControl } from './control/TokenControl';
+import type { MoveTurns } from './control/TokenMoveHandler';
+import type { TurnHost, TurnHostOptions } from './tools/TurnHost';
 import { GmSession, type SessionPlayer } from './GmSession';
 import { buildJoinUrl, parseJoinFragment } from './joinLink';
 import { createOnlineLog, loggedSession, logPresentedScene } from './onlineLog';
@@ -71,13 +73,23 @@ export interface HostedPart {
   playersChanged?(players: readonly SessionPlayer[]): void;
 }
 
+/** What the parts that roll from players' sheets get. */
+type SheetContext = HostedContext & {
+  control: TokenControl;
+  rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean;
+  aim?: TurnHost['aim'];
+};
+
 /** Parts later features bring; each is started only when given. */
 export interface OptionalParts {
   /** Players move the tokens the GM assigns them, through Atlas's `tokens.move`. Without it nobody controls a token. */
-  tokenControl?: (context: HostedContext) => HostedPart & { readonly control: TokenControl };
+  tokenControl?: (context: HostedContext) => HostedPart & { readonly control: TokenControl; useTurns?: (turns: MoveTurns | null) => void };
   /** Players' dice, rolled and logged through Atlas's dice (B7). Without it players cannot roll. */
   dice?: (context: HostedContext) => HostedPart & {
     rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean;
+    /** A roll of the player's with what came out (`TurnHost`). */
+    rollNow?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras, held?: boolean) => DiceRollResult | null;
+    release?: (result: DiceRollResult) => void;
     /** Names players' physical sheet rolls from the sheets part. */
     useSheets?: (sheets: SheetRollLabels | null) => void;
     /** Tells the combat log of every roll. */
@@ -89,7 +101,7 @@ export interface OptionalParts {
    * Players' own sheets: the tokens they control with their exact numbers and stat blocks, and rolls from them through
    * the dice part. Needs token control; without it no sheet is sent.
    */
-  sheets?: (context: HostedContext & { control: TokenControl; rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean }) => HostedPart & Partial<SheetRollLabels>;
+  sheets?: (context: SheetContext) => HostedPart & Partial<SheetRollLabels>;
   /** Players' lasers and the GM's (B7). Without it no laser is relayed. */
   laser?: (context: HostedContext) => HostedPart;
   /** Players' pings, relayed to their scene and shown in the GM's view where Connect can draw on it. */
@@ -99,9 +111,11 @@ export interface OptionalParts {
   /** The notes of readable pins, sent to a player who opens one. Without it opening a pin shows nothing. */
   notes?: (context: HostedContext) => HostedPart;
   /** What happens in each fight, for its players and in a note of the GM's. Without it no combat log is kept. */
-  combatLog?: (context: HostedContext) => HostedPart & { rolled(roll: LoggedRollInfo): void };
+  combatLog?: (context: HostedContext) => HostedPart & { rolled(roll: LoggedRollInfo): void; told?(mapPath: string, text: string, shared: boolean): void };
+  /** Players' turns in a fight: what they have left, their initiative and their aimed attacks. Needs token control and dice. */
+  turns?: (context: HostedContext & { control: TokenControl; roll: TurnHostOptions['roll']; release: TurnHostOptions['release']; onTold(mapPath: string, text: string, shared: boolean): void }) => HostedPart & MoveTurns & Pick<TurnHost, 'aim'>;
   /** Players' character sheets, which they edit and the GM keeps. Needs token control; without it no character sheet is sent. */
-  characterSheets?: (context: HostedContext & { control: TokenControl; rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean }) => HostedPart;
+  characterSheets?: (context: SheetContext) => HostedPart;
 }
 
 export interface HostEnvironment extends OptionalParts {
@@ -265,11 +279,21 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
 
   const notes = env.notes?.(context) ?? null;
   const rollFor = dice?.rollFor ? (player: SessionPlayer, formula: string, extras?: SheetRollExtras): boolean => dice.rollFor?.(player, formula, extras) ?? false : null;
-  const sheets = tokenControl && env.sheets ? env.sheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
-  const characterSheets = tokenControl && env.characterSheets ? env.characterSheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
+  const combatLog = env.combatLog?.(context) ?? null;
+  const turns = tokenControl && dice?.rollNow && env.turns ? env.turns({
+    ...context, control: tokenControl.control,
+    roll: (player, formula, extras, held) => dice.rollNow?.(player, formula, extras, held) ?? null,
+    release: (result) => dice.release?.(result),
+    onTold: (mapPath, text, shared) => combatLog?.told?.(mapPath, text, shared),
+  }) : null;
+  tokenControl?.useTurns?.(turns);
+  const sheetContext = tokenControl ? {
+    ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}), ...(turns ? { aim: turns.aim.bind(turns) } : {}),
+  } : null;
+  const sheets = sheetContext && env.sheets ? env.sheets(sheetContext) : null;
+  const characterSheets = sheetContext && env.characterSheets ? env.characterSheets(sheetContext) : null;
   // Players' physical sheet rolls are named from the GM's own copy of their sheets.
   dice?.useSheets?.(sheets && typeof sheets.rollLabel === 'function' ? { rollLabel: sheets.rollLabel.bind(sheets) } : null);
-  const combatLog = env.combatLog?.(context) ?? null;
   if (combatLog) dice?.onLogged?.((roll) => combatLog.rolled(roll));
   const given = (list: Array<HostedPart | null>): HostedPart[] => list.filter((part): part is HostedPart => part !== null);
   let stopSharing: (() => void) | null = null;
@@ -286,7 +310,7 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
     stopSharing = null;
     stopErrors();
     assetServer.stop();
-    for (const part of given([arViews, combatLog, characterSheets, notes, templates, pings, sheets, tokenControl, laser, dice])) part.stop();
+    for (const part of given([arViews, turns, combatLog, characterSheets, notes, templates, pings, sheets, tokenControl, laser, dice])) part.stop();
     colors.stop();
     cutsceneSender.stop();
     boardSender.stop();
@@ -309,7 +333,7 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
     boardSender.start();
     cutsceneSender.start();
     assetServer.start();
-    for (const part of given([tokenControl, dice, laser, sheets, characterSheets, pings, templates, notes, combatLog, arViews])) {
+    for (const part of given([tokenControl, dice, laser, sheets, characterSheets, pings, templates, notes, combatLog, turns, arViews])) {
       part.start();
       parts.push(part);
     }

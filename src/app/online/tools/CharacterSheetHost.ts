@@ -18,6 +18,7 @@ import { RateLimit } from '../rateLimit';
 import { combinedSide, writtenSide } from '../../../../packages/atlas-shared/src/index';
 import { SHEET_LIMITS, textParts, type SheetRollRef } from '../../../../packages/atlas-host/src/sheets/sheets';
 import type { SheetRollExtras } from './DiceHost';
+import { damageAfter, poolOf, type AimedRoll } from './turnRules';
 import { CHARACTER_LIMITS, CHARACTER_SHEET_MAX_BYTES, characterKey, characterSheetBytes, type CharacterSheet, type CharacterSheetEntry } from './characterSheets';
 
 /** The store's part a session needs (`CharacterSheetStore`). */
@@ -35,6 +36,8 @@ export interface CharacterSheetHostOptions {
   sheets: CharacterSheets;
   /** Rolls a formula as the player's roll, named after the spell or feature it stands in; without it none of them roll. */
   rollFor?(player: SessionPlayer, formula: string, extras?: SheetRollExtras): boolean;
+  /** A roll aimed at a token in a fight (`TurnHost`): false where it is an ordinary roll after all. */
+  aim?(player: SessionPlayer, tokenId: string, targetId: string, roll: AimedRoll): boolean;
   now?: () => number;
 }
 
@@ -98,7 +101,7 @@ export class CharacterSheetHost implements SessionHandler {
 
   onMessage(player: SessionPlayer, message: ControlMessage): void {
     if (message.type === 'sheet-roll') {
-      if (message.roll.kind === 'feature') this.roll(player, message.tokenId, message.roll);
+      if (message.roll.kind === 'feature') this.roll(player, message.tokenId, message.roll, message.target);
       return;
     }
     if (message.type !== 'character-sheet-edit') return;
@@ -113,7 +116,7 @@ export class CharacterSheetHost implements SessionHandler {
   }
 
   /** Rolls what stands in the text of a spell or feature, as the GM's copy of the sheet has it, never as the player sends it. */
-  private roll(player: SessionPlayer, tokenId: string, ref: Extract<SheetRollRef, { kind: 'feature' }>): void {
+  private roll(player: SessionPlayer, tokenId: string, ref: Extract<SheetRollRef, { kind: 'feature' }>, target?: string): void {
     if (!this.options.rollFor || !this.options.control.controls(player.playerId, tokenId) || !this.rollLimit.allow(player.playerId, this.now())) return;
     const name = this.nameOf(player.playerId, tokenId);
     const feature = name ? this.options.sheets.peek(name)?.features[ref.item] : undefined;
@@ -122,7 +125,11 @@ export class CharacterSheetHost implements SessionHandler {
     // As with the stat block's rolls (`SheetHost`): a side written in the text and the one asked for combine.
     const written = writtenSide(part.formula);
     const side = combinedSide(written.side, ref.side ?? null);
-    this.options.rollFor(player, written.formula, { abilityName: feature.name.trim() || 'Tirada', ...(side ? { advantage: side } : {}) });
+    const label = feature.name.trim() || 'Tirada';
+    if (target !== undefined && this.options.aim?.(player, tokenId, target, {
+      formula: written.formula, label, side, damage: damageAfter(feature.text, ref.index), pool: poolOf(feature.text), criticalFrom: 20,
+    })) return;
+    this.options.rollFor(player, written.formula, { abilityName: label, ...(side ? { advantage: side } : {}) });
   }
 
   /** The name of the character a token of the player's scene is; null where they see no such token or it has no name. */

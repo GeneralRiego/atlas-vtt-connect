@@ -9,6 +9,10 @@ import { LaserRelay } from '../tools/LaserRelay';
 import { SheetHost } from '../tools/SheetHost';
 import { PingRelay } from '../tools/PingRelay';
 import { MeasureHost } from '../tools/MeasureHost';
+import { Notice } from 'obsidian';
+import { TurnHost } from '../tools/TurnHost';
+import { showConfirmNotice } from '../ui/confirmNotice';
+import type { StockFight } from '../../../connect/stockFight';
 import type { StockMeasures } from '../../../connect/stockMeasures';
 import type { SheetCard } from '../../../../packages/atlas-host/src/sheets/sheetCards';
 
@@ -89,13 +93,29 @@ export interface StatblockSource {
  * without a stat block source they carry numbers only.
  */
 export function sheetHostPart(atlas: Pick<AtlasExtension, 'rules'>, statblocks: StatblockSource | null): NonNullable<OptionalParts['sheets']> {
-  return ({ session, projection, control, rollFor }) => new SheetHost({
+  return ({ session, projection, control, rollFor, aim }) => new SheetHost({
     session, projection, control,
     resources: (mapPath) => atlas.rules.forMap(mapPath).resources,
     readStatblock: (token) => statblocks?.read(token) ?? null,
     ...(statblocks?.card ? { readCard: (token: Character) => statblocks.card?.(token) ?? null } : {}),
     ...(statblocks ? { onStatblocksChanged: (listener: () => void) => statblocks.onChange(listener) } : {}),
     ...(rollFor ? { rollFor } : {}),
+    ...(aim ? { aim } : {}),
+  });
+}
+
+/** Players' turns in a fight, written through `fight` (a stock Atlas's store); the GM answers on Obsidian's notices. */
+export function turnHostPart(atlas: Pick<AtlasExtension, 'rules'>, statblocks: StatblockSource | null, fight: StockFight): NonNullable<OptionalParts['turns']> {
+  return (context) => new TurnHost({
+    ...context, fight,
+    resources: (mapPath) => atlas.rules.forMap(mapPath).resources,
+    initiativeRoll: (mapPath) => {
+      const rules = atlas.rules.forMap(mapPath).initiative;
+      return rules.mode === 'turn-order' ? rules.roll || '1d20' : '';
+    },
+    readStatblock: (token) => statblocks?.read(token) ?? null,
+    ask: showConfirmNotice,
+    tell: (text) => { new Notice(text, 10_000); },
   });
 }
 

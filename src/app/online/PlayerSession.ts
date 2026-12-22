@@ -12,6 +12,7 @@ import type { SceneCamera } from './scene/sceneCamera';
 import type { PlayerScene, ScenePoint } from './scene/sceneTypes';
 import type { DiceLogEntry, OfferedDiceRules, PhysicalRoll, PlayerLaser } from './tools/toolMessages';
 import type { CombatLogEntry } from './tools/combatLog';
+import type { TurnAct, TurnState } from './tools/turnRules';
 import type { AdvantageSide, SheetRollRef, TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
 import type { CharacterSheet, CharacterSheetEntry } from './tools/characterSheets';
 import type { PinNoteAnswer } from './tools/pinNotes';
@@ -75,7 +76,7 @@ export interface PlayerSessionOptions {
   /** The tokens this player may move: the GM's latest `token-control` list; empty once the session is over. */
   onControl?(tokenIds: readonly string[]): void;
   /** The GM refused this player's move of the token; `reason` where the GM gave one (`not-held`: its Atlas is on another map). */
-  onMoveRefused?(tokenId: string, reason?: 'not-held' | 'limit' | 'full'): void;
+  onMoveRefused?(tokenId: string, reason?: 'not-held' | 'limit' | 'full' | 'not-turn' | 'no-movement'): void;
   /** The scene shown was paused (the GM is on another scene) or is live again. */
   onSceneState?(paused: boolean): void;
   /** The dice look the GM's collection throws in for the scene shown (a full look id), or null; the web page ignores it. */
@@ -84,6 +85,8 @@ export interface PlayerSessionOptions {
   onDiceLog?(entries: readonly DiceLogEntry[], replay: boolean): void;
   /** Lines of the combat log of the player's map, newest first; `replay` replaces the log. */
   onCombatLog?(entries: readonly CombatLogEntry[], replay: boolean): void;
+  /** What this player's tokens can still do in the fight of their scene. */
+  onTurnState?(state: TurnState): void;
   /** Someone else's laser: its new points, for the scene `sceneId`. */
   onLaser?(laser: PlayerLaser): void;
   /** The sheets of the tokens this player controls (`token-sheets`): their exact numbers and stat blocks. */
@@ -258,9 +261,16 @@ export class PlayerSession {
   }
 
   /** Asks the GM to roll something on the player's own sheet, by where it is on it; false when it cannot go. */
-  sendSheetRoll(tokenId: string, roll: SheetRollRef): boolean {
+  sendSheetRoll(tokenId: string, roll: SheetRollRef, target?: string): boolean {
     if (this.finished || this.state.status !== 'admitted' || !this.link) return false;
-    this.link.send('control', encodeControl({ v: 1, type: 'sheet-roll', tokenId, roll }));
+    this.link.send('control', encodeControl({ v: 1, type: 'sheet-roll', tokenId, roll, ...(target !== undefined ? { target } : {}) }));
+    return true;
+  }
+
+  /** Asks the GM for something of a token's turn in the fight of `sceneId`; false when it cannot go. */
+  sendTurnAct(sceneId: string, tokenId: string, act: TurnAct): boolean {
+    if (this.finished || this.state.status !== 'admitted' || !this.link) return false;
+    this.link.send('control', encodeControl({ v: 1, type: 'turn-act', sceneId, tokenId, ...act }));
     return true;
   }
 
@@ -425,6 +435,9 @@ export class PlayerSession {
         break;
       case 'token-sheets':
         this.options.onSheets?.(message.entries);
+        break;
+      case 'turn-state':
+        this.options.onTurnState?.(message);
         break;
       case 'combat-log':
         this.options.onCombatLog?.(message.entries, message.replay);

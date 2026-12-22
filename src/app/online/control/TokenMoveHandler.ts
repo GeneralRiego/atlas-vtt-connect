@@ -9,14 +9,14 @@
  * map just now (Atlas holds one map at a time, and nothing is ever written to a map it does not hold); more than `MOVES_PER_SECOND` from one player in a second are ignored. A `GmSession` handler;
  * `GmSession` delivers only admitted players' messages.
  */
-import type { ResourceDefinition, TokensApi } from '@atlas-vtt/api-types';
+import type { ResourceDefinition, SceneSnapshot, TokensApi } from '@atlas-vtt/api-types';
 import type { SessionHandler, SessionPlayer } from '../GmSession';
 import { sceneWorldBounds, type PreviewRect } from '../preview/previewLayout';
 import type { ControlMessage, MoveRefusedReason } from '../protocol';
 import { RateLimit } from '../rateLimit';
 import type { SceneSession } from '../scene/sceneSources';
 import type { ScenePoint } from '../scene/sceneTypes';
-import type { SlotProjection } from '../scene/slotViews';
+import type { SlotProjection, SlotView } from '../scene/slotViews';
 import type { TokenControl } from './TokenControl';
 import { movesOutOfTurn } from './turnHold';
 
@@ -39,6 +39,13 @@ export interface TokenMoveHandlerOptions {
   cutscene?: { running(): boolean };
 }
 
+/** A fight's say in players' moves (`TurnHost`). */
+export interface MoveTurns {
+  /** Why the token may not go to `to` now; null when it may. */
+  refusal(slot: SlotView, snapshot: SceneSnapshot, tokenId: string, to: ScenePoint): MoveRefusedReason | null;
+  moved(slot: SlotView, tokenId: string, from: ScenePoint, to: ScenePoint): void;
+}
+
 /** At most `MOVES_PER_SECOND` moves per player in any one-second window; refused ones count. */
 export class MoveRateLimit extends RateLimit {
   constructor() {
@@ -49,6 +56,9 @@ export class MoveRateLimit extends RateLimit {
 export class TokenMoveHandler implements SessionHandler {
   private readonly limit = new MoveRateLimit();
   private stopSession: (() => void) | null = null;
+
+  /** The movement each token has left in a fight; without it moves are not counted. */
+  turns: MoveTurns | null = null;
 
   constructor(private readonly options: TokenMoveHandlerOptions) {}
 
@@ -94,8 +104,15 @@ export class TokenMoveHandler implements SessionHandler {
     // During a fight the token must have the turn, where the GM asks for that: judged on the GM's own store for the whole
     // fight (Atlas 0.18's `movesOutOfTurn`), whatever the players are shown of it, the list hidden or the tracker closed.
     if (this.options.movesOnTurn?.() === true && movesOutOfTurn(snapshot, this.options.resources?.(slot.mapPath) ?? [], move.tokenId)) return false;
+    const held = this.turns?.refusal(slot, snapshot, move.tokenId, { x, y });
+    if (held) return held;
+    const from = snapshot.objects.tokens[move.tokenId]!;
     // Atlas refuses a hidden token itself (no `allowHidden`), also one hidden since the hub's last tick.
-    return tokens.move(slot.tab.viewId, [{ tokenId: move.tokenId, x, y }], { snap: true, clampToMap: true }).ok;
+    const result = tokens.move(slot.tab.viewId, [{ tokenId: move.tokenId, x, y }], { snap: true, clampToMap: true });
+    const landed = result.ok ? result.positions[move.tokenId] : undefined;
+    // What it moved is where it came to rest: a wall may have stopped it sooner.
+    if (landed) this.turns?.moved(slot, move.tokenId, from, landed);
+    return result.ok;
   }
 }
 

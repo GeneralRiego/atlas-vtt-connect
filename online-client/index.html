@@ -77,12 +77,18 @@
       <div class="top-notes">
         <p id="turn-notice" class="turn-notice" role="status" hidden></p>
         <p id="move-notice" class="move-notice" role="status" hidden></p>
+        <div id="target-prompt" class="move-notice target-prompt" role="status" hidden>
+          <span>Elige un objetivo: pulsa su ficha en el mapa o su retrato arriba.</span>
+          <button id="target-none" type="button">Sin objetivo</button>
+          <button id="target-cancel" type="button">Cancelar</button>
+        </div>
         <p id="board-notice" class="move-notice" role="status" hidden>El tablero 3D cerró esta página la última vez (faltaba memoria). El mapa está en 2D; pulsa 3D para volver a probar.</p>
         <div id="dice-toast" class="dice-toasts" aria-live="polite" hidden></div>
       </div>
       <div id="dice-throws" class="dice-throws"></div>
     </div>
     <div id="dice-tray" class="dice-tray" role="group" aria-label="Bandeja de dados" hidden></div>
+    <div id="turn-bar" class="turn-bar" role="group" aria-label="Combate" hidden></div>
     <nav id="toolbar" class="toolbar" aria-label="Herramientas"></nav>
     <div id="hover-card" class="hover-card" hidden></div>
     <div id="initiative-panel" class="initiative-panel" role="region" aria-label="Orden de iniciativa" hidden></div>

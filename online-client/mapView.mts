@@ -107,6 +107,8 @@ export interface MapViewOptions {
   initiative?: HTMLElement;
   /** Atlas's Ctrl/Cmd+hover stat block preview of the player's tokens (`StatblockPreviewView`); without it none shows. */
   statblockPreview?: HTMLElement;
+  /** A token or its initiative card was clicked: true where the click was a target's (`TargetPrompt`), and does nothing else. */
+  pickToken?(tokenId: string): boolean;
   /** The drawer of a readable pin's note (`NoteView`); without it, or without `requestNote`, clicking a pin opens nothing. */
   note?: NoteViewOptions;
   /** Asks the GM for the note of a pin of the scene shown; false when it cannot go. */
@@ -240,6 +242,11 @@ export class MapView {
     this.camera.setGmCamera(camera);
   }
 
+  /** The metres each of the player's tokens may still move in the fight: the drag ruler reads against them. */
+  setTurnLeft(left: ReadonlyMap<string, number>): void {
+    this.tools.setTurnLeft(left);
+  }
+
   /** The tokens this player controls, from the GM's latest list. */
   setControlled(tokenIds: readonly string[]): void {
     this.moves.setControlled(tokenIds);
@@ -254,7 +261,7 @@ export class MapView {
   }
 
   /** The GM refused a move of this token. */
-  moveRefused(tokenId: string, reason?: 'not-held' | 'limit' | 'full'): void {
+  moveRefused(tokenId: string, reason?: 'not-held' | 'limit' | 'full' | 'not-turn' | 'no-movement'): void {
     this.moves.refused(tokenId, reason);
   }
 
@@ -271,6 +278,7 @@ export class MapView {
   /** The camera follows the GM's again (the Follow GM button). */
   /** Brings a token into view: the camera glides to it. Nothing for a token players do not see. */
   private findToken(tokenId: string): void {
+    if (this.options.pickToken?.(tokenId)) return;
     const token = this.scene !== null && Object.hasOwn(this.scene.tokens, tokenId) ? this.scene.tokens[tokenId] : undefined;
     if (token) this.camera.lookAt({ x: token.x, y: token.y });
   }
@@ -626,6 +634,8 @@ export class MapView {
       if (this.tools.tool !== 'move' || (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > CLICK_TOLERANCE)) return;
       const rect = canvas.getBoundingClientRect();
       const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      const aimed = this.scene && this.options.pickToken ? tokenAt(this.scene, this.moves.overlay().positions, this.camera.toWorld(point)) : null;
+      if (aimed !== null && this.options.pickToken?.(aimed)) return;
       // A readable pin opens its note when no token is there: tokens win, as in Atlas.
       if (!this.openPinAt(point)) this.select(point);
     }, { signal });
