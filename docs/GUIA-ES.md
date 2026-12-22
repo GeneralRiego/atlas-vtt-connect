@@ -10,7 +10,7 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
    - **Conjuros y usos:** una casilla por cada espacio de conjuro o uso. Márcala al gastarlo y desmárcala al recuperarlo. Debajo están tus conjuros y rasgos, y sus dados también se pulsan.
    - **Inventario:** monedas y objetos.
    - **Notas:** especie, clase, nivel, trasfondo y texto libre.
-3. **Ventaja y desventaja:** arriba en la ficha hay dos interruptores. Con uno activado, todas las tiradas de d20 salen así hasta que lo apagues. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja), o usa el clic derecho.
+3. **Ventaja y desventaja:** junto a la clase de armadura, y también encima de los conjuros, hay dos interruptores. Con uno activado, todas las tiradas de d20 salen así hasta que lo apagues. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja), o usa el clic derecho.
 4. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
 5. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
 

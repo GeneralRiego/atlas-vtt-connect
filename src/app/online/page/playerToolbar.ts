@@ -110,14 +110,16 @@ export function laserSwatches(selected: string): LaserSwatch[] {
   });
 }
 
-/** The Measure button shows the shape in use, as Atlas's does. */
-export function measureIcon(shape: MeasureChoice): ToolIconName {
-  return MEASURE_SHAPE_OPTIONS.find((option) => option.shape === shape)?.icon ?? 'ruler';
+/**
+ * What the tooltips of Measure and Template say: the tool and its shape. Their icons stay the tool's own, unlike Atlas's
+ * Measure: a Template set to a line would show the ruler, and a Measure set to a circle the template's.
+ */
+export function measureLabel(shape: MeasureChoice): string {
+  return `Medir: ${MEASURE_SHAPE_OPTIONS.find((option) => option.shape === shape)!.label}`;
 }
 
-/** The Template button shows its shape. */
-export function templateIcon(shape: TemplateShape): ToolIconName {
-  return TEMPLATE_SHAPE_OPTIONS.find((option) => option.shape === shape)?.icon ?? 'shapes';
+export function templateLabel(shape: TemplateShape): string {
+  return `Plantilla: ${TEMPLATE_SHAPE_OPTIONS.find((option) => option.shape === shape)!.label}`;
 }
 
 export function isControlActive(id: ToolbarControlId, state: ToolbarState): boolean {

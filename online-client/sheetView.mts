@@ -19,8 +19,8 @@ export interface SheetViewOptions {
   body: HTMLElement;
   /** One button per token, shown with more than one. */
   tabs: HTMLElement;
-  /** Holds the switches that give every click advantage or disadvantage; without it only Shift, Alt and the menu do. */
-  sides?: HTMLElement;
+  /** The sheet has the switches that give every click advantage or disadvantage; without them only Shift, Alt and the menu do. */
+  sides?: boolean;
   closeButton: HTMLButtonElement;
   toggleButton: HTMLButtonElement;
   /** Asks the GM to roll on the sheet of `tokenId`; false when it could not be sent. */
@@ -84,18 +84,6 @@ export class SheetView {
     (options.doc ?? document).addEventListener('pointerdown', (event) => {
       if (this.menu && !this.menu.element.contains(event.target as Node)) this.closeMenu(false);
     }, { capture: true, signal });
-    const switches = options.sides ? ADVANTAGE_SIDES.map((side) => {
-      const button = this.el('button', `sheet-side is-${side}`, SIDE_NAMES[side]);
-      button.type = 'button';
-      button.setAttribute('role', 'switch');
-      button.setAttribute('aria-checked', 'false');
-      button.addEventListener('click', () => {
-        this.side = this.side === side ? null : side;
-        for (const [index, other] of switches.entries()) other.setAttribute('aria-checked', String(ADVANTAGE_SIDES[index] === this.side));
-      });
-      return button;
-    }) : [];
-    options.sides?.replaceChildren(...switches);
     options.panel.addEventListener('scroll', () => this.closeMenu(false), { capture: true, passive: true, signal });
   }
 
@@ -134,6 +122,27 @@ export class SheetView {
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
+  }
+
+  /** The two switches, one side at a time. Every pair in the drawer shows the same side. */
+  sideSwitches(): HTMLElement {
+    const group = this.el('div', 'sheet-sides');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Ventaja y desventaja');
+    for (const side of ADVANTAGE_SIDES) {
+      const button = this.el('button', `sheet-side is-${side}`, SIDE_NAMES[side]);
+      button.type = 'button';
+      button.setAttribute('role', 'switch');
+      button.setAttribute('aria-checked', String(this.side === side));
+      button.addEventListener('click', () => {
+        this.side = this.side === side ? null : side;
+        for (const other of this.options.panel.querySelectorAll('.sheet-side')) {
+          other.setAttribute('aria-checked', String(this.side !== null && other.classList.contains(`is-${this.side}`)));
+        }
+      });
+      group.append(button);
+    }
+    return group;
   }
 
   /** A button that asks the GM to roll `roll` on the sheet of `tokenId`, with its sides and its menu. */
@@ -231,6 +240,7 @@ export class SheetView {
       body.ownerDocument,
       (roll, label, title, advantage) => this.rollButton(entry.tokenId, roll, label, title, advantage),
       (link, roll, title, advantage) => this.wireRoll(link, entry.tokenId, roll, title, advantage),
+      this.options.sides ? this.sideSwitches() : undefined,
     ) : []));
     if (this.open) this.options.onShow?.(this.picked);
   }
@@ -244,9 +254,9 @@ export type RollBinder = (link: HTMLElement, roll: SheetRollRef, title: string, 
 /**
  * A token's sheet as elements: its name, its resources as Atlas's stat block gauges (`TrackView`: a thin track filled in
  * the accent, with "current / max"), and its stat block, the rolls in it made by `roll`. The drawer and the Ctrl+hover
- * preview draw it alike.
+ * preview draw it alike; the drawer adds its switches (`sides`), beside the armour class.
  */
-export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, bindRoll?: RollBinder): HTMLElement[] {
+export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, bindRoll?: RollBinder, sides?: HTMLElement): HTMLElement[] {
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] => {
     const element = doc.createElement(tag);
     if (className) element.className = className;
@@ -295,13 +305,20 @@ export function sheetContent(entry: TokenSheet, doc: Document, roll: RollMaker, 
     }
     parts.push(numbers);
   }
-  if (card) return parts;
+  if (card) return sides ? [sides, ...parts] : parts;
   if (!sheet) {
     parts.push(el('p', 'sheet-empty', 'Este token no tiene ninguna ficha enlazada.'));
     return parts;
   }
   const basics = [['Clase de armadura', sheet.ac], ['PG máximos', sheet.hp], ['Velocidad', sheet.speed]] as const;
-  for (const [label, value] of basics) if (value) parts.push(line(label, value));
+  const lines = basics.flatMap(([label, value]) => (value ? [line(label, value)] : []));
+  if (sides) {
+    const row = el('div', 'sheet-basics');
+    const column = el('div', 'sheet-basics-lines');
+    column.append(...lines);
+    row.append(column, sides);
+    parts.push(row);
+  } else parts.push(...lines);
   if (sheet.stats) {
     const stats = el('div', 'sheet-stats');
     sheet.stats.forEach((score, index) => {

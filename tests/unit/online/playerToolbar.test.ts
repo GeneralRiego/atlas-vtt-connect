@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  hiddenControls, isControlActive, isControlPinned, measureIcon, moveIcon, TOOLBAR_CONTROLS, type ToolbarControlId, type ToolbarState,
+  hiddenControls, isControlActive, isControlPinned, measureLabel, moveIcon, templateLabel, TOOLBAR_CONTROLS, type ToolbarControlId, type ToolbarState,
 } from '../../../src/app/online/page/playerToolbar';
 import type { ToolbarFitLayout } from '../../../src/app/packages/components/toolbar/toolbarFit';
 
@@ -40,7 +40,7 @@ describe('the join page toolbar', () => {
     expect([moveIcon('move'), moveIcon('laser'), moveIcon('ping')]).toEqual(['hand', 'flashlight', 'radar']);
   });
 
-  it('shows the measure shape in use on the Measure button, as Atlas does', () => {
-    expect([measureIcon('line'), measureIcon('circle'), measureIcon('cone')]).toEqual(['ruler', 'circle', 'triangle']);
+  it('names the shape in use of Measure and Template', () => {
+    expect([measureLabel('line'), measureLabel('cone'), templateLabel('square')]).toEqual(['Medir: Línea', 'Medir: Cono', 'Plantilla: Cuadrado/Cubo']);
   });
 });

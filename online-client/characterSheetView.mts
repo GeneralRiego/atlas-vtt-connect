@@ -24,6 +24,8 @@ export interface CharacterSheetViewOptions {
   onEdit(tokenId: string, sheet: CharacterSheet): boolean;
   /** A button that asks the GM for a roll on the sheet of `tokenId`. */
   rollButton(tokenId: string, ...roll: Parameters<RollMaker>): HTMLElement;
+  /** The advantage switches, shown over the spells too: their attacks roll with the same side. */
+  sideSwitches?(): HTMLElement;
   /** How long typing must stop before an edit goes. */
   delayMs?: number;
 }
@@ -231,7 +233,7 @@ export class CharacterSheetView {
     body.hidden = section === 'rolls';
     body.replaceChildren(...(sheet && this.picked ? {
       rolls: () => [],
-      spells: () => [this.usesSection(sheet), this.featuresSection(sheet, this.picked!)],
+      spells: () => [...(this.options.sideSwitches ? [this.options.sideSwitches()] : []), this.usesSection(sheet), this.featuresSection(sheet, this.picked!)],
       items: () => [this.coinsSection(sheet), this.inventorySection(sheet)],
       notes: () => [this.detailsSection(sheet), this.notesSection(sheet)],
     }[section]() : []));

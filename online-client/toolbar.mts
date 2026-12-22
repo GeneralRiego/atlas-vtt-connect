@@ -6,7 +6,7 @@
  */
 import {
   CLEAR_OWN_TEMPLATES_LABEL, hiddenControls, isControlActive, isMoveGroupTool, LASER_COLOR_HINT, LASER_SIZE_MAX, LASER_SIZE_MIN, laserSwatches, MEASURE_OPTIONS_LABEL,
-  MEASURE_SHAPE_OPTIONS, measureIcon, MORE_TOOLS_LABEL, MOVE_OPTIONS_LABEL, MOVE_TOOL_OPTIONS, moveIcon, TEMPLATE_OPTIONS_LABEL, TEMPLATE_SHAPE_OPTIONS, templateIcon, TOOLBAR_CONTROLS,
+  MEASURE_SHAPE_OPTIONS, measureLabel, MORE_TOOLS_LABEL, MOVE_OPTIONS_LABEL, MOVE_TOOL_OPTIONS, moveIcon, TEMPLATE_OPTIONS_LABEL, TEMPLATE_SHAPE_OPTIONS, templateLabel, TOOLBAR_CONTROLS,
   type ToolbarControlId, type ToolbarState,
 } from '../src/app/online/page/playerToolbar';
 import { toolIconUrl, type ToolIconName } from '../src/app/online/page/toolIcons';
@@ -367,16 +367,8 @@ export class PageToolbar {
     const size = Math.round(this.state.laserSize ?? 16);
     if (this.sizeInput && this.sizeInput.ownerDocument.activeElement !== this.sizeInput) this.sizeInput.value = String(size);
     if (this.sizeValue) this.sizeValue.textContent = size + 'px';
-    const measure = this.controls.get('measure')!;
-    const icon = toolIconUrl(measureIcon(this.state.shape));
-    setIcon(measure.button, icon);
-    setIcon(measure.entry, icon);
-    if (this.templateFlyout) {
-      const template = this.controls.get('template')!;
-      const shapeIcon = toolIconUrl(templateIcon(this.state.templateShape));
-      setIcon(template.button, shapeIcon);
-      setIcon(template.entry, shapeIcon);
-    }
+    this.controls.get('measure')!.button.dataset.label = measureLabel(this.state.shape);
+    if (this.templateFlyout) this.controls.get('template')!.button.dataset.label = templateLabel(this.state.templateShape);
     if (this.clearTemplatesEntry) this.clearTemplatesEntry.disabled = !this.state.ownTemplates;
     const current = this.state.laserColor.toLowerCase();
     for (const [value, button] of this.swatchButtons) {
