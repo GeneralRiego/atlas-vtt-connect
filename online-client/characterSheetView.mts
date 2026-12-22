@@ -51,8 +51,15 @@ export class CharacterSheetView {
   /** A sheet came while the player typed: drawn once they leave it. */
   private stale = false;
   private readonly listeners = new AbortController();
+  /** Made once: a redraw between a press and its release on a tab would lose the click. */
+  private readonly tabs: ReadonlyArray<readonly [Section, HTMLButtonElement]>;
 
   constructor(private readonly options: CharacterSheetViewOptions) {
+    this.tabs = SECTIONS.map(([id, label]) => [id, this.button(label, label, () => {
+      this.section = id;
+      this.render();
+    }, 'sheet-tab')] as const);
+    options.nav.replaceChildren(...this.tabs.map(([, tab]) => tab));
     options.body.addEventListener('focusout', (event) => {
       if (this.stale && !options.body.contains(event.relatedTarget as Node | null)) this.render();
     }, { signal: this.listeners.signal });
@@ -219,16 +226,7 @@ export class CharacterSheetView {
     // A token without a character sheet has its rolls alone.
     const section = sheet ? this.section : 'rolls';
     nav.hidden = !sheet;
-    nav.replaceChildren(...SECTIONS.map(([id, label]) => {
-      const tab = this.el('button', 'sheet-tab', label);
-      tab.type = 'button';
-      tab.setAttribute('aria-pressed', String(id === section));
-      tab.addEventListener('click', () => {
-        this.section = id;
-        this.render();
-      });
-      return tab;
-    }));
+    for (const [id, tab] of this.tabs) tab.setAttribute('aria-pressed', String(id === section));
     rolls.hidden = section !== 'rolls';
     body.hidden = section === 'rolls';
     body.replaceChildren(...(sheet && this.picked ? {

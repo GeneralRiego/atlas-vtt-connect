@@ -23,6 +23,7 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
    - **Ojo:** el plugin tiene el mismo id que el Connect original. Si actualizas Connect desde *Community plugins*, el fork se sobrescribe.
    - Los menús de Atlas siguen el idioma de Obsidian: ponlo en *Settings → General → Language → Español*.
    - La página y el plugin van juntos: con un plugin anterior a la 0.15.1, la página nueva no recibe la parte editable de la ficha.
+3. **Elegir D&D 5e en cada colección o campaña nueva de Atlas:** *Gestor de recursos → los tres puntos → Ajustes de la colección → Sistema de juego → D&D 5e → Guardar*. Sin esto, la ventaja y la desventaja tiran un solo dado.
 
 ### En la partida
 

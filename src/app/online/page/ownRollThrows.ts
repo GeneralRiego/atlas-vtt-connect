@@ -10,11 +10,12 @@ import { diceSceneToShow, throwStyle, type DiceDisplay, type DiceScene, type Thr
 import type { DiceRollResult } from '@atlas-vtt/shared/rules';
 import { diceLogResult } from '../obsidian/onlineDice';
 import type { DiceLogEntry } from '../tools/toolMessages';
+import { entryRolls } from './diceLogModel';
 
 /** What the lazy chunk offers (`online-client/dice3d/diceThrows.mts`). */
 export interface DiceThrowModule {
   /** False when there is no WebGL: nothing was thrown. */
-  throwRoll(container: HTMLElement, roll: { result: DiceRollResult; scene: DiceScene; style: ThrowStyle; reduced: boolean }): boolean;
+  throwRoll(container: HTMLElement, roll: { result: DiceRollResult; counted: DiceRollResult['rolls']; scene: DiceScene; style: ThrowStyle; reduced: boolean }): boolean;
 }
 
 export interface OwnRollThrowsOptions {
@@ -39,7 +40,8 @@ export class OwnRollThrows {
     const result = diceLogResult(entry);
     const scene = diceSceneToShow(result, display);
     if (!scene) return false;
-    const roll = { result, scene, style: throwStyle(display), reduced: this.options.reducedMotion() };
+    const counted = entryRolls({ dice: entry.dice.filter((die) => !die.dropped && !die.rerolled) });
+    const roll = { result, counted, scene, style: throwStyle(display), reduced: this.options.reducedMotion() };
     this.loading ??= this.options.load();
     this.loading.then((dice) => {
       if (dice.throwRoll(this.options.container, roll)) return;

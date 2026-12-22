@@ -36,6 +36,15 @@ describe("the join page's own rolls", () => {
     expect(t.fallback).not.toHaveBeenCalled();
   });
 
+  it('throws both dice of an advantage roll and counts the one kept', async () => {
+    const t = setup();
+    t.throws.handle(own('a', { dice: [{ die: 'd20', value: 8 }, { die: 'd20', value: 5, dropped: true }], total: 10 }));
+    await flush();
+    const [, roll] = t.throwRoll.mock.calls[0]!;
+    expect(roll.scene.faces).toEqual([8, 5]);
+    expect(roll.counted.map((die) => die.value)).toEqual([8]);
+  });
+
   it('throws fast dice at double speed', async () => {
     const t = setup('fast');
     t.throws.handle(own('a'));

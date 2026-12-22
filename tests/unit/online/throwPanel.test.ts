@@ -11,7 +11,7 @@ import type { DiceRollResult } from '@atlas-vtt/shared/rules';
 const result: DiceRollResult = {
   id: 'roll_1', timestamp: 0, formula: '1d20 + 2', rolls: [{ die: 'd20', value: 20, max: 20 }], modifiers: 2, total: 22, crit: 'high',
 };
-const roll = (reduced: boolean): PageThrow => ({ result, scene: sceneFromRolls(result.rolls)!, style: throwStyle('full'), reduced });
+const roll = (reduced: boolean): PageThrow => ({ result, counted: result.rolls, scene: sceneFromRolls(result.rolls)!, style: throwStyle('full'), reduced });
 
 describe("the join page's thrown roll", () => {
   beforeEach(() => {
@@ -43,6 +43,15 @@ describe("the join page's thrown roll", () => {
     vi.advanceTimersByTime(LINGER_MS);
     expect(gone).toHaveBeenCalledTimes(1);
     expect(document.querySelector('.dice-throw')).toBeNull();
+  });
+
+  it('leaves the die advantage dropped out of the breakdown', () => {
+    const advantage: DiceRollResult = {
+      ...result, formula: '1d20 + 5', rolls: [{ die: 'd20', value: 8, max: 20 }, { die: 'd20', value: 5, max: 20 }], modifiers: 5, total: 13, crit: null,
+    };
+    const thrown = { ...roll(true), result: advantage, counted: advantage.rolls.slice(0, 1), scene: sceneFromRolls(advantage.rolls)! };
+    new ThrowPanel(document.body, { canvas: document.createElement('canvas'), renderer: null }, thrown, () => {});
+    expect(document.querySelector('.dice-throw-breakdown')?.textContent).toBe('8 + 5');
   });
 
   it('counts the modifier in a beat after the dice, and a tap on the landed roll hides it', () => {

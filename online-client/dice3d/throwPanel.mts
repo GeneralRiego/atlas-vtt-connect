@@ -20,6 +20,8 @@ import { StageClock } from './stageClock.mts';
 
 export interface PageThrow {
   result: DiceRollResult;
+  /** The dice the total adds up: not one advantage dropped, nor one rolled again. */
+  counted: DiceRollResult['rolls'];
   scene: DiceScene;
   style: ThrowStyle;
   /** The player asked for reduced motion: the dice lie on their faces at once. */
@@ -128,7 +130,7 @@ export class ThrowPanel {
     this.slot.replaceChildren(total);
     const reveal = (): void => {
       total.textContent = String(result.total);
-      const breakdown = rollBreakdown(result, scene);
+      const breakdown = rollBreakdown({ ...result, rolls: this.roll.counted }, scene);
       if (breakdown !== null) this.slot.append(element('span', 'dice-throw-breakdown', spanishBreakdown(breakdown)));
       this.holder.setAttribute('aria-label', `Resultado: ${result.total}`);
     };

@@ -142,6 +142,21 @@ describe('the one character sheet', () => {
     expect(notesField(t.body).value).toBe('mine');
   });
 
+  it('takes the first click on another section after an edit the GM sent back', () => {
+    const t = setup();
+    t.receive([entry('hero', 'Anna')]);
+    t.open('Notas');
+    type(notesField(t.body), 'mine');
+    vi.advanceTimersByTime(500);
+    t.receive([entry('hero', 'Anna', { notes: 'mine' })]);
+    // Pressing the tab takes the focus off the field, which draws the waiting sheet, before the click lands.
+    const tab = t.button('Inventario');
+    tab.focus();
+    expect(tab.isConnected).toBe(true);
+    tab.click();
+    expect(t.button('+ Añadir objeto')).toBeDefined();
+  });
+
   it('adds and removes inventory rows, and sends the edit', () => {
     const t = setup();
     t.receive([entry('hero', 'Anna')]);
