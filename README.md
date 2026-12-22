@@ -148,7 +148,7 @@ Players who join from Obsidian have the stat block only, not the parts they writ
 
 **Combat log.** The log panel on the web join page has two halves, *Tiradas* (rolls) and *Combate*: rounds, turns, rolls, damage, healing, conditions and who falls, no more than the player already sees. The GM gets all of it, hidden combatants and private rolls too, as one note per fight in `Historial de combate/`. It is kept while a session is hosted.
 
-**Turns in a fight.** While a fight runs, the join page shows each player what their token has left, after Baldur's Gate 3: action, bonus action, reaction and metres to move. Players roll their own initiative, move on their turn as far as their speed allows, dash and end their turn. An attack from the sheet asks for a target: it is compared with the target's armour class on the GM's side, a hit rolls its damage, and the GM applies it with one click. Players never see the armour class, and only the GM changes hit points.
+**Turns in a fight.** While a fight runs, the join page shows each player what their token has left, after Baldur's Gate 3: action, bonus action, reaction and metres to move. Players roll their own initiative, move on their turn as far as their speed allows, dash and end their turn. An attack from the sheet asks for a target: it is compared with the target's armour class on the GM's side, a hit rolls its damage, and only the GM is told, to narrate it and apply it with one click; the player sees their damage dice then. Players never see the outcome or the armour class, and only the GM changes hit points.
 
 Connect follows Obsidian's light or dark theme:
 

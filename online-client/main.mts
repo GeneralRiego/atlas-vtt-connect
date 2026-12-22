@@ -259,19 +259,6 @@ function rollSheet(tokenId: string, roll: SheetRollRef, pool?: TurnPool): boolea
   });
   return true;
 }
-const attackNotice = element('attack-notice');
-/** The player's own dice are still rolling when the outcome arrives: it waits for them. */
-const DICE_ROLL_MS = 2000;
-let attackTimer = 0;
-function showAttack(text: string, outcome: string): void {
-  window.clearTimeout(attackTimer);
-  attackTimer = window.setTimeout(() => {
-    attackNotice.textContent = text;
-    attackNotice.className = `move-notice attack-notice is-${outcome}`;
-    attackNotice.hidden = false;
-    attackTimer = window.setTimeout(() => { attackNotice.hidden = true; }, 7000);
-  }, DICE_ROLL_MS);
-}
 const sheets = new SheetView({
   panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: true,
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
@@ -561,7 +548,6 @@ if (!target) {
         diceLog.receive(entries, replay);
       },
       onTurnState: receiveTurn,
-      onAttackResult: ({ text, outcome }) => showAttack(text, outcome),
       onCombatLog: (entries, replay) => combatLog.receive(entries, replay),
       // Not logged: lasers arrive up to twenty times a second per person.
       onLaser: (laser) => map.receiveLaser(laser),

@@ -2,6 +2,7 @@ import type { ResourceDefinition } from '@atlas-vtt/api-types';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stockFightApi } from '../../../src/connect/stockFight';
 import type { SheetRollRef } from '../../../packages/atlas-host/src/sheets/sheets';
+import type { DiceHost } from '../../../src/app/online/tools/DiceHost';
 import { SheetHost } from '../../../src/app/online/tools/SheetHost';
 import { TurnHost } from '../../../src/app/online/tools/TurnHost';
 import { aimOfRoll, armorClass, criticalFormula, criticalFrom, damageAfter, isAimable, isTurnState, metresPerCell, speedMetres, type TurnToken } from '../../../src/app/online/tools/turnRules';
@@ -57,11 +58,15 @@ function world(acOf: (name: string) => number | undefined = () => 12) {
   const w = toolsWorld();
   const asked: ConfirmNoticeOptions[] = [];
   const told: string[] = [];
+  const logged: Array<[string, boolean]> = [];
+  const dice = w.dice as unknown as DiceHost;
   const readStatblock = (token: { name: string }): object => ({ ...STATBLOCK, name: token.name, ac: acOf(token.name) });
   const turns = new TurnHost({
     session: w.gm, projection: w.broadcaster, control: w.control, fight: stockFightApi({ view: () => ({ atlasStore: w.store }) }),
     resources: () => [HP], initiativeRoll: () => '1d20', readStatblock,
-    roll: (player, formula, extras) => (w.dice as unknown as { rollNow: ConstructorParameters<typeof TurnHost>[0]['roll'] }).rollNow(player, formula, extras),
+    roll: (player, formula, extras, held) => dice.rollNow(player, formula, extras, held),
+    release: (result) => dice.release(result),
+    onTold: (_mapPath, line, shared) => logged.push([line, shared]),
     ask: (question) => { asked.push(question); return { hide: () => undefined }; },
     tell: (line) => told.push(line),
   });
@@ -92,7 +97,7 @@ function world(acOf: (name: string) => number | undefined = () => 12) {
     },
   } as never);
   return {
-    ...w, asked, told, settle, nextTurn,
+    ...w, asked, told, lines: logged, settle, nextTurn,
     async fight(isActive = true, entries: object = {}): Promise<void> {
       w.store.setState({
         initiativeTrackerOpen: true,
@@ -111,7 +116,8 @@ function world(acOf: (name: string) => number | undefined = () => 12) {
     },
     scene: w.sceneId,
     stateOf: (player: ControlPlayer): TurnToken | undefined => player.received.flatMap((message) => (message.type === 'turn-state' ? [message] : [])).at(-1)?.tokens[0],
-    results: (player: ControlPlayer): string[] => player.received.flatMap((message) => (message.type === 'attack-result' ? [message.text] : [])),
+    /** The names of the rolls a player was shown, in order. */
+    rollsOf: (player: ControlPlayer): string[] => w.logs(player).filter((log) => !log.replay).flatMap((log) => log.entries.map((entry) => entry.name)),
     hpOf: (id: string): number | undefined => (w.token(id) as unknown as { resources?: { hp: { current: number } } }).resources?.hp.current,
   };
 }
@@ -199,15 +205,17 @@ describe('players’ turns in a fight', () => {
     await w.fight();
     ana.session.sendSheetRoll('hero', text(0, 0), 'ally');
     await w.settle();
-    expect(w.results(ana)).toEqual(['Hero · Espada → Ally: ¡impacta!']);
+    // The player sees the attack's dice and no more: a damage roll would tell that it hit.
+    expect(w.rollsOf(ana)).toEqual(['Ana: Espada → Ally']);
+    expect(w.lines).toEqual([['Hero · Espada → Ally: 16 contra CA 12, ¡impacta!', false]]);
     expect(w.stateOf(ana)?.action).toBe(0);
     expect(w.hpOf('ally')).toBe(20);
     // d8 rolls 5, plus 3.
-    expect(w.told).toEqual([]);
     expect(w.asked).toHaveLength(1);
     expect(w.asked[0]!.answers.map((answer) => answer.label)).toEqual(['Quitar 8 PG', 'Mitad (4)', 'No aplicar']);
     w.asked[0]!.answers[0]!.run();
     expect(w.hpOf('ally')).toBe(12);
+    expect(w.rollsOf(ana)).toEqual(['Ana: Espada → Ally', 'Ana: Daño de Espada → Ally']);
     // A bonus action that is no attack may heal, up to the maximum.
     ana.session.sendSheetRoll('hero', text(1, 0), 'ally');
     await w.settle();
@@ -223,15 +231,16 @@ describe('players’ turns in a fight', () => {
     await w.fight();
     ana.session.sendSheetRoll('hero', text(0, 0), 'ally');
     await w.settle();
-    expect(w.results(ana)).toEqual(['Hero · Espada → Ally: falla']);
-    expect(w.told[0]).toContain('CA 19');
-    expect(w.asked).toEqual([]);
+    expect(w.rollsOf(ana)).toEqual(['Ana: Espada → Ally']);
+    expect(JSON.stringify(ana.received)).not.toMatch(/falla|CA 19/);
+    expect(w.lines).toEqual([['Hero · Espada → Ally: 16 contra CA 19, falla', false]]);
+    expect(w.asked[0]!.answers.map((answer) => answer.label)).toEqual(['Vale']);
     ac = undefined;
     ana.session.sendSheetRoll('hero', text(0, 0), 'ally');
     await w.settle();
-    expect(w.asked[0]!.answers.map((answer) => answer.label)).toEqual(['Impacta', 'Falla']);
-    w.asked[0]!.answers[0]!.run();
-    expect(w.asked[1]!.answers[0]!.label).toBe('Quitar 8 PG');
+    expect(w.asked[1]!.answers.map((answer) => answer.label)).toEqual(['Impacta', 'Falla']);
+    w.asked[1]!.answers[0]!.run();
+    expect(w.asked[2]!.answers[0]!.label).toBe('Quitar 8 PG');
     w.finish();
   });
 
@@ -244,7 +253,7 @@ describe('players’ turns in a fight', () => {
     ana.session.sendSheetRoll('hero', text(0, 0), 'ally');
     await w.settle();
     expect(w.logged).toHaveLength(2);
-    expect(w.results(ana)).toEqual([]);
+    expect(w.asked).toEqual([]);
     ana.move('hero', 140 + 14 * 70, 140);
     await w.settle();
     expect(ana.refusals()).toEqual([]);

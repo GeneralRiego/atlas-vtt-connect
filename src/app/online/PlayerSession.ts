@@ -12,7 +12,7 @@ import type { SceneCamera } from './scene/sceneCamera';
 import type { PlayerScene, ScenePoint } from './scene/sceneTypes';
 import type { DiceLogEntry, OfferedDiceRules, PhysicalRoll, PlayerLaser } from './tools/toolMessages';
 import type { CombatLogEntry } from './tools/combatLog';
-import type { AttackOutcome, TurnAct, TurnState } from './tools/turnRules';
+import type { TurnAct, TurnState } from './tools/turnRules';
 import type { AdvantageSide, SheetRollRef, TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
 import type { CharacterSheet, CharacterSheetEntry } from './tools/characterSheets';
 import type { PinNoteAnswer } from './tools/pinNotes';
@@ -87,8 +87,6 @@ export interface PlayerSessionOptions {
   onCombatLog?(entries: readonly CombatLogEntry[], replay: boolean): void;
   /** What this player's tokens can still do in the fight of their scene. */
   onTurnState?(state: TurnState): void;
-  /** How an attack at a target went. */
-  onAttackResult?(result: { sceneId: string; text: string; outcome: AttackOutcome }): void;
   /** Someone else's laser: its new points, for the scene `sceneId`. */
   onLaser?(laser: PlayerLaser): void;
   /** The sheets of the tokens this player controls (`token-sheets`): their exact numbers and stat blocks. */
@@ -440,9 +438,6 @@ export class PlayerSession {
         break;
       case 'turn-state':
         this.options.onTurnState?.(message);
-        break;
-      case 'attack-result':
-        this.options.onAttackResult?.(message);
         break;
       case 'combat-log':
         this.options.onCombatLog?.(message.entries, message.replay);

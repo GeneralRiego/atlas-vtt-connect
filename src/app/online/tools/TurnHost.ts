@@ -3,8 +3,9 @@
  * keeps what each token has left (an action, a bonus action, a reaction, its metres), renewed as its turn begins, and
  * tells each player of their own tokens (`turn-state`). Players roll their initiative and end their turn from the page
  * (`turn-act`), move only on their turn and as far as their speed takes them (`MoveTurns`), and aim rolls of their sheet
- * at a token (`aim`): an attack is compared with the target's armour class and a hit rolls its damage. Hit points stay
- * the GM's: the damage waits on a notice for the GM's click. The armour class never reaches players.
+ * at a token (`aim`): an attack is compared with the target's armour class and a hit rolls its damage. Only the GM learns
+ * how it went, to tell it in their own words: players get neither the outcome nor the armour class, and the damage roll
+ * reaches them when the GM's click on the notice takes the hit points.
  *
  * shortcut: what is spent lives in this session only, so ending the online session mid-fight renews it.
  */
@@ -26,7 +27,7 @@ import type { SlotProjection, SlotView } from '../scene/slotViews';
 import type { ConfirmNoticeOptions } from '../ui/confirmNotice';
 import { toolGridOf } from '../view/tools/toolGrid';
 import type { SheetRollExtras } from './DiceHost';
-import { armorClass, criticalFormula, MAX_POOL, metres, metresPerCell, speedMetres, type AimedRoll, type AttackOutcome, type TurnPool, type TurnState, type TurnToken } from './turnRules';
+import { armorClass, criticalFormula, MAX_POOL, metres, metresPerCell, speedMetres, type AimedRoll, type TurnPool, type TurnState, type TurnToken } from './turnRules';
 
 const ACTS_PER_SECOND = 5;
 const NAMELESS = 'el objetivo';
@@ -43,13 +44,15 @@ export interface TurnHostOptions {
   initiativeRoll(mapPath: string | null): string;
   readStatblock(token: Character): unknown;
   /** Rolls as the player's roll; null when it could not be rolled. */
-  roll(player: SessionPlayer, formula: string, extras: SheetRollExtras): DiceRollResult | null;
+  roll(player: SessionPlayer, formula: string, extras: SheetRollExtras, held?: boolean): DiceRollResult | null;
+  /** Shows players a roll made `held`, which only the GM had. */
+  release(result: DiceRollResult): void;
   /** Asks the GM, until answered. */
   ask(question: ConfirmNoticeOptions): { hide(): void };
   /** Tells the GM something in passing. */
   tell(text: string): void;
-  /** The outcome of an attack, for the combat log. */
-  onOutcome?(mapPath: string, text: string): void;
+  /** What happened, for the combat log; the players' too where `shared`. */
+  onTold?(mapPath: string, text: string, shared: boolean): void;
 }
 
 interface Purse extends Record<TurnPool, number> { speed: number; dashes: number; moved: number }
@@ -124,7 +127,7 @@ export class TurnHost implements SessionHandler, MoveTurns {
       purse[message.pool] -= 1;
       const text = `${nameOf(table.scene, message.tokenId) ?? player.name}: ${message.name}`;
       this.options.tell(text);
-      this.options.onOutcome?.(slot.mapPath, text);
+      this.options.onTold?.(slot.mapPath, text, true);
     } else if (message.act === 'spend' || message.act === 'gain') {
       // Out of turn what is spent is the reaction, as `aim` has it.
       const pool = message.act === 'spend' && !token.turn ? 'reaction' : message.pool;
@@ -179,28 +182,27 @@ export class TurnHost implements SessionHandler, MoveTurns {
     purse[pool] = Math.max(0, purse[pool] - 1);
     this.sendAll();
     if (!attack) {
-      this.offer({ slot, targetId, text: `${attacker} · ${what}: ${result.total}.`, amount: result.total, heals: true });
+      this.offer({ slot, targetId, text: `${attacker} · ${what}: ${result.total}.`, amount: result.total, held: null });
       return true;
     }
     const natural = result.rolls.find((die) => die.die === 'd20' && (die as { dropped?: unknown }).dropped !== true)?.value ?? 0;
     const critical = natural >= roll.criticalFrom;
     const ac = armorClass(this.sheet(target)?.ac);
-    const strike = (outcome: AttackOutcome, against: string): void => {
+    const strike = (outcome: 'hit' | 'crit' | 'miss', against: string): void => {
       const said = outcome === 'crit' ? '¡crítico!' : outcome === 'hit' ? '¡impacta!' : 'falla';
-      this.announce(slot, `${attacker} · ${what}: ${said}`, outcome);
       const text = `${attacker} · ${what}: ${result.total} contra ${against}, ${said}`;
+      this.options.onTold?.(slot.mapPath, text, false);
       if (outcome === 'miss') {
-        this.options.tell(text);
+        this.inform(text);
         return;
       }
-      const damage = roll.damage ? this.options.roll(player, critical ? criticalFormula(roll.damage) : roll.damage, { abilityName: `Daño de ${what}` }) : null;
-      if (damage) this.offer({ slot, targetId, text: `${text} Daño: ${damage.total}.`, amount: damage.total, heals: false });
-      else this.options.tell(`${text} Falta tirar el daño.`);
+      const damage = roll.damage ? this.options.roll(player, critical ? criticalFormula(roll.damage) : roll.damage, { abilityName: `Daño de ${what}` }, true) : null;
+      if (damage) this.offer({ slot, targetId, text: `${text} Daño: ${damage.total}.`, amount: damage.total, held: damage });
+      else this.inform(`${text} Falta tirar el daño.`);
     };
     if (natural === 1) strike('miss', ac === null ? 'su CA' : `CA ${ac}`);
     else if (critical || ac !== null) strike(critical ? 'crit' : result.total >= ac! ? 'hit' : 'miss', ac === null ? 'su CA' : `CA ${ac}`);
     else {
-      this.announce(slot, `${attacker} · ${what}: el máster decide`, 'unknown');
       this.ask({
         text: (line) => line.appendText(`${attacker} · ${what}: ${result.total}. ${targetName} no tiene CA en su ficha: ¿impacta?`),
         answers: [{ label: 'Impacta', cta: true, run: () => strike('hit', 'su CA') }, { label: 'Falla', run: () => strike('miss', 'su CA') }],
@@ -209,17 +211,24 @@ export class TurnHost implements SessionHandler, MoveTurns {
     return true;
   }
 
-  /** Puts damage (or healing) before the GM, who alone writes hit points. */
-  private offer(offer: { slot: SlotView; targetId: string; text: string; amount: number; heals: boolean }, warning: string | null = null): void {
-    const { slot, targetId, amount, heals } = offer;
+  /** Tells the GM what they are to narrate, until they have read it. */
+  private inform(text: string, run: () => void = () => undefined): void {
+    this.ask({ text: (line) => line.appendText(text), answers: [{ label: 'Vale', cta: true, run }] });
+  }
+
+  /** Puts damage (or healing) before the GM, who alone writes hit points. `held`: the roll players get once it is applied. */
+  private offer(offer: { slot: SlotView; targetId: string; text: string; amount: number; held: DiceRollResult | null }, warning: string | null = null): void {
+    const { slot, targetId, amount, held } = offer;
+    const release = (): void => { if (held) this.options.release(held); };
     const target = this.options.projection.shownSnapshot(slot.sceneId)?.objects.tokens[targetId];
     if (amount <= 0 || (target && !hitPoints(target))) {
-      this.options.tell(`${offer.text}${target && !hitPoints(target) ? ' No tiene PG en Atlas: aplícalo a mano.' : ''}`);
+      this.inform(`${offer.text}${target && !hitPoints(target) ? ' No tiene PG en Atlas: aplícalo a mano.' : ''}`, release);
       return;
     }
     const write = (change: number) => (): void => {
       // Atlas may be on another map by now: the damage waits.
       if (!this.options.fight.hurt(slot.tab.viewId, slot.mapPath, targetId, change)) this.offer(offer, 'No se ha podido aplicar: vuelve a la escena del combate e inténtalo otra vez.');
+      else release();
     };
     const half = Math.floor(amount / 2);
     this.ask({
@@ -227,7 +236,7 @@ export class TurnHost implements SessionHandler, MoveTurns {
       answers: [
         { label: `Quitar ${amount} PG`, cta: true, run: write(amount) },
         { label: `Mitad (${half})`, run: write(half) },
-        ...(heals ? [{ label: `Curar ${amount} PG`, run: write(-amount) }] : []),
+        ...(!held ? [{ label: `Curar ${amount} PG`, run: write(-amount) }] : []),
         { label: 'No aplicar', run: () => undefined },
       ],
     });
@@ -239,11 +248,6 @@ export class TurnHost implements SessionHandler, MoveTurns {
       answers: question.answers.map((answer) => ({ ...answer, run: () => { this.asked.delete(notice); answer.run(); } })),
     });
     this.asked.add(notice);
-  }
-
-  private announce(slot: SlotView, text: string, outcome: AttackOutcome): void {
-    for (const playerId of this.options.projection.audience(slot.sceneId)) this.options.session.send(playerId, { v: 1, type: 'attack-result', sceneId: slot.sceneId, text: text.slice(0, 400), outcome });
-    this.options.onOutcome?.(slot.mapPath, text);
   }
 
   // ── The fight ─────────────────────────────────────────────────────────

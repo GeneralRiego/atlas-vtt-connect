@@ -137,7 +137,9 @@ export class DiceHost implements SessionHandler {
   /** The latest rolls, newest first. */
   private readonly history: LoggedRoll[] = [];
   /** The player whose roll Atlas is rolling now: the feed hears it before `roll` returns, so before its id is known. */
-  private rolling: { playerId: string; name: string } | null = null;
+  private rolling: { playerId: string; name: string; held: boolean } | null = null;
+  /** Rolls players do not have yet (`release`), by the roll's id: Atlas hands out copies. */
+  private readonly held = new Map<string, LoggedRoll>();
   private readonly stops: Array<() => void> = [];
   private sheets: SheetRollLabels | null = null;
   private listener: ((roll: LoggedRollInfo) => void) | null = null;
@@ -161,6 +163,7 @@ export class DiceHost implements SessionHandler {
 
   stop(): void {
     this.stops.splice(0).forEach((stop) => stop());
+    this.held.clear();
   }
 
   /** Every admission, a reconnect or a new tab included, replaces the player's log, worked out for their scene. */
@@ -197,10 +200,13 @@ export class DiceHost implements SessionHandler {
     return this.limit.allow(player.playerId, Date.now()) && this.rollNow(player, formula, extras) !== null;
   }
 
-  /** `rollFor` with what came out, for the GM's side to go on with; not counted against the player's rolls a second. */
-  rollNow(player: SessionPlayer, formula: string, extras: SheetRollExtras = {}): DiceRollResult | null {
+  /**
+   * `rollFor` with what came out, for the GM's side to go on with; not counted against the player's rolls a second.
+   * `held`: only the GM has it, until `release`.
+   */
+  rollNow(player: SessionPlayer, formula: string, extras: SheetRollExtras = {}, held = false): DiceRollResult | null {
     const label = player.name.slice(0, MAX_ROLLED_BY);
-    this.rolling = { playerId: player.playerId, name: label };
+    this.rolling = { playerId: player.playerId, name: label, held };
     try {
       // The map of the player's own scene: what they see, live or parked; none while they have no scene.
       return this.options.roll({ formula, mapPath: this.options.projection.slotOf(player.playerId)?.mapPath || null, rolledBy: label, ...extras });
@@ -221,7 +227,7 @@ export class DiceHost implements SessionHandler {
     const { rules } = this.options;
     if (!rules || !this.limit.allow(player.playerId, Date.now())) return;
     const label = player.name.slice(0, MAX_ROLLED_BY);
-    this.rolling = { playerId: player.playerId, name: label };
+    this.rolling = { playerId: player.playerId, name: label, held: false };
     try {
       let ability: string | undefined;
       // The rerolls the roll may hold are those of the sheet roll on the GM's copy; a free roll from the tray holds none.
@@ -249,8 +255,10 @@ export class DiceHost implements SessionHandler {
 
   private rolled(result: DiceRollResult): void {
     // The GM's own rolls are private unless the GM shares them; a roll made for a player is always the table's.
-    const shared = !!result.rolledBy || (this.options.gmRollsShared?.() ?? true);
-    if (!shared && !this.listener) return;
+    // Whatever Atlas logs during a held roll is that roll, however its name was written: in doubt it stays hidden.
+    const held = this.rolling?.held === true;
+    const shared = !held && (!!result.rolledBy || (this.options.gmRollsShared?.() ?? true));
+    if (!shared && !held && !this.listener) return;
     // A roll from a player's sheet reads "Anna: Dagger" in the players' log, as Atlas's toast names its ability.
     const ability = result.rolledBy ? result.source?.abilityName?.trim() : undefined;
     const roller = result.rolledBy ? playerName(result.rolledBy) : GM_ROLLER_NAME;
@@ -266,8 +274,19 @@ export class DiceHost implements SessionHandler {
       entry: token ? { ...base, name: token.name } : base, shared, tokenId: result.rolledBy ? null : result.source?.tokenId ?? null,
       mapPath: (rolledBy !== null ? projection.slotOf(rolledBy) : projection.shownSlot())?.mapPath || null,
     });
-    if (!shared) return;
     const roll: LoggedRoll = { entry: scene ? { ...base, scene } : base, rolledBy, token };
+    if (held) this.held.set(result.id, roll);
+    if (shared) this.share(roll);
+  }
+
+  /** Players get a held roll now, as if it were just rolled. */
+  release(result: DiceRollResult): void {
+    const roll = this.held.get(result.id);
+    this.held.delete(result.id);
+    if (roll) this.share(roll);
+  }
+
+  private share(roll: LoggedRoll): void {
     this.history.unshift(roll);
     if (this.history.length > DICE_LIMITS.logEntries) this.history.length = DICE_LIMITS.logEntries;
     const { session } = this.options;

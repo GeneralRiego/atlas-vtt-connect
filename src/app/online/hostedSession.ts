@@ -88,7 +88,8 @@ export interface OptionalParts {
   dice?: (context: HostedContext) => HostedPart & {
     rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean;
     /** A roll of the player's with what came out (`TurnHost`). */
-    rollNow?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => DiceRollResult | null;
+    rollNow?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras, held?: boolean) => DiceRollResult | null;
+    release?: (result: DiceRollResult) => void;
     /** Names players' physical sheet rolls from the sheets part. */
     useSheets?: (sheets: SheetRollLabels | null) => void;
     /** Tells the combat log of every roll. */
@@ -110,9 +111,9 @@ export interface OptionalParts {
   /** The notes of readable pins, sent to a player who opens one. Without it opening a pin shows nothing. */
   notes?: (context: HostedContext) => HostedPart;
   /** What happens in each fight, for its players and in a note of the GM's. Without it no combat log is kept. */
-  combatLog?: (context: HostedContext) => HostedPart & { rolled(roll: LoggedRollInfo): void; told?(mapPath: string, text: string): void };
+  combatLog?: (context: HostedContext) => HostedPart & { rolled(roll: LoggedRollInfo): void; told?(mapPath: string, text: string, shared: boolean): void };
   /** Players' turns in a fight: what they have left, their initiative and their aimed attacks. Needs token control and dice. */
-  turns?: (context: HostedContext & { control: TokenControl; roll: TurnHostOptions['roll']; onOutcome(mapPath: string, text: string): void }) => HostedPart & MoveTurns & Pick<TurnHost, 'aim'>;
+  turns?: (context: HostedContext & { control: TokenControl; roll: TurnHostOptions['roll']; release: TurnHostOptions['release']; onTold(mapPath: string, text: string, shared: boolean): void }) => HostedPart & MoveTurns & Pick<TurnHost, 'aim'>;
   /** Players' character sheets, which they edit and the GM keeps. Needs token control; without it no character sheet is sent. */
   characterSheets?: (context: SheetContext) => HostedPart;
 }
@@ -281,8 +282,9 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
   const combatLog = env.combatLog?.(context) ?? null;
   const turns = tokenControl && dice?.rollNow && env.turns ? env.turns({
     ...context, control: tokenControl.control,
-    roll: (player, formula, extras) => dice.rollNow?.(player, formula, extras) ?? null,
-    onOutcome: (mapPath, text) => combatLog?.told?.(mapPath, text),
+    roll: (player, formula, extras, held) => dice.rollNow?.(player, formula, extras, held) ?? null,
+    release: (result) => dice.release?.(result),
+    onTold: (mapPath, text, shared) => combatLog?.told?.(mapPath, text, shared),
   }) : null;
   tokenControl?.useTurns?.(turns);
   const sheetContext = tokenControl ? {

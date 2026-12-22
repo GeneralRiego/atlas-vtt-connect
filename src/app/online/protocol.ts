@@ -16,7 +16,7 @@ import { isPingPoint } from './tools/pings';
 import { isCharacterSheet, isCharacterSheetEntries, type CharacterSheet, type CharacterSheetEntry } from './tools/characterSheets';
 import { isArPose, type ArPose } from './tools/arViews';
 import { isArTable, type ArSurvey } from './tools/arTable';
-import { ATTACK_OUTCOMES, isTurnAct, isTurnState, type AttackOutcome, type TurnAct, type TurnState } from './tools/turnRules';
+import { isTurnAct, isTurnState, type TurnAct, type TurnState } from './tools/turnRules';
 import { isPinNote, type PinNote } from './tools/pinNotes';
 import { isTemplateDraft, isTemplateId, type TemplateShape } from './tools/templates';
 import { isAskRulesList, isCastName, isSpellAbout, isMapSpells, isSpell, isSpellId, isSpellRequests, isSpellRules, isSpellWordsList, type AskRules, type SpellRules, type MapSpell, type Spell, type SpellRequest, type SpellWords, type SpellAbout } from './tools/spells';
@@ -138,8 +138,6 @@ export type ControlMessage =
   | ({ v: 1; type: 'turn-state' } & TurnState)
   /** Player to GM: roll a token's initiative, end its turn, dash, or set its actions right. */
   | ({ v: 1; type: 'turn-act'; sceneId: string; tokenId: string } & TurnAct)
-  /** GM to a scene's players: how an attack at a target went. */
-  | { v: 1; type: 'attack-result'; sceneId: string; text: string; outcome: AttackOutcome }
   /** GM to one player: the character sheets of the tokens they control (`tools/characterSheets.ts`); never to anyone else. */
   | { v: 1; type: 'character-sheets'; entries: CharacterSheetEntry[] }
   /** Player to GM: the whole character sheet of a token they control, as they edited it; the GM keeps it and sends it back. */
@@ -270,7 +268,6 @@ const VALIDATORS: Record<ControlMessage['type'], (m: Fields) => boolean> = {
   'sheet-roll': (m) => isSceneId(m.tokenId) && isSheetRollRef(m.roll) && (m.target === undefined || isSceneId(m.target)),
   'turn-state': (m) => isTurnState(m),
   'turn-act': (m) => isSceneId(m.sceneId) && isSceneId(m.tokenId) && isTurnAct(m),
-  'attack-result': (m) => isSceneId(m.sceneId) && isString(m.text, 400) && (ATTACK_OUTCOMES as readonly unknown[]).includes(m.outcome),
   'character-sheets': (m) => isCharacterSheetEntries(m.entries),
   'character-sheet-edit': (m) => isSceneId(m.tokenId) && isCharacterSheet(m.sheet),
   'map-template': (m) => isSceneId(m.sceneId) && [m.add, m.remove, m.clear].filter((part) => part !== undefined).length === 1

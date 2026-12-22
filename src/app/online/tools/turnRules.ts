@@ -38,9 +38,6 @@ export type TurnAct =
   /** Something done that is no roll of the sheet: Dodge, a potion. The table reads its name. */
   | { act: 'use'; pool: TurnPool; name: string };
 
-export const ATTACK_OUTCOMES = ['hit', 'crit', 'miss', 'unknown'] as const;
-export type AttackOutcome = typeof ATTACK_OUTCOMES[number];
-
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isAmount = (value: unknown, max: number): boolean => typeof value === 'number' && value >= 0 && value <= max;
 const isId = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 200;
