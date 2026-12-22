@@ -146,6 +146,8 @@ On the web join page the scroll button opens one **character sheet** in four par
 
 Players who join from Obsidian have the stat block only, not the parts they write in. The page needs the GM's Connect at 0.15.1 or later to show those.
 
+**Combat log.** The log panel on the web join page has two halves, *Tiradas* (rolls) and *Combate*: rounds, turns, rolls, damage, healing, conditions and who falls, no more than the player already sees. The GM gets all of it, hidden combatants and private rolls too, as one note per fight in `Historial de combate/`. It is kept while a session is hosted.
+
 Connect follows Obsidian's light or dark theme:
 
 ![Light and dark](https://raw.githubusercontent.com/evolJoaoBento/atlas-vtt-connect/main/docs/media/37-theme.gif)

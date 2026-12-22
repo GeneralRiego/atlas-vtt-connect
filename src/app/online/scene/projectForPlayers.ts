@@ -518,14 +518,14 @@ function withTokenLooks(tokens: Record<string, PlayerToken>, state: ProjectionIn
 }
 
 /** The nameplate text `TokenUIRenderer` shows: the name, the statblock's name, or a placeholder for a statblock. */
-function displayName(token: Character): string | null {
+export function displayName(token: Character): string | null {
   return textOrNull(token.name) ?? (token.statblockPath ? textOrNull(token.statblockName) ?? 'Criatura desconocida' : null);
 }
 
 /** A condition's colour as players may receive it. */
 const CONDITION_COLOR = /^#[0-9a-f]{6}$/i;
 
-function projectConditions(token: TokenEntity, definitions: readonly ConditionDefinition[]): PlayerCondition[] {
+export function projectConditions(token: TokenEntity, definitions: readonly ConditionDefinition[]): PlayerCondition[] {
   const ids: unknown[] = Array.isArray(token.conditions) ? token.conditions : [];
   const values: Record<string, unknown> = typeof token.conditionValues === 'object' && token.conditionValues !== null
     ? token.conditionValues

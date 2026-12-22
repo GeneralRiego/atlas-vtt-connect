@@ -84,6 +84,18 @@ export interface SheetRollLabels {
   rollFormula?(player: SessionPlayer, tokenId: string, roll: SheetRollRef): string | null;
 }
 
+/** A roll Atlas logged, for the combat log. */
+export interface LoggedRollInfo {
+  /** As the players of its map read it. */
+  entry: DiceLogEntry;
+  /** The map it was rolled on: the roller's, or the one the GM's view shows. */
+  mapPath: string | null;
+  /** The token it is named after, which players may not know. */
+  tokenId: string | null;
+  /** Whether players get it: a GM's own roll may be private. */
+  shared: boolean;
+}
+
 /** Longest name Atlas takes for who rolled (`DiceRollRequest.rolledBy`). */
 const MAX_ROLLED_BY = 40;
 
@@ -128,12 +140,18 @@ export class DiceHost implements SessionHandler {
   private rolling: { playerId: string; name: string } | null = null;
   private readonly stops: Array<() => void> = [];
   private sheets: SheetRollLabels | null = null;
+  private listener: ((roll: LoggedRollInfo) => void) | null = null;
 
   constructor(private readonly options: DiceHostOptions) {}
 
   /** The sheets players' physical sheet rolls are named from; without them such a roll is ignored. */
   useSheets(sheets: SheetRollLabels | null): void {
     this.sheets = sheets;
+  }
+
+  /** Tells `listener` of every roll Atlas logs, the GM's private ones too (`shared` false). */
+  onLogged(listener: ((roll: LoggedRollInfo) => void) | null): void {
+    this.listener = listener;
   }
 
   start(): void {
@@ -228,7 +246,8 @@ export class DiceHost implements SessionHandler {
 
   private rolled(result: DiceRollResult): void {
     // The GM's own rolls are private unless the GM shares them; a roll made for a player is always the table's.
-    if (!result.rolledBy && !(this.options.gmRollsShared?.() ?? true)) return;
+    const shared = !!result.rolledBy || (this.options.gmRollsShared?.() ?? true);
+    if (!shared && !this.listener) return;
     // A roll from a player's sheet reads "Anna: Dagger" in the players' log, as Atlas's toast names its ability.
     const ability = result.rolledBy ? result.source?.abilityName?.trim() : undefined;
     const roller = result.rolledBy ? playerName(result.rolledBy) : GM_ROLLER_NAME;
@@ -239,7 +258,13 @@ export class DiceHost implements SessionHandler {
     const { projection } = this.options;
     // D7: a player's roll names the roller's scene while more than one is in use; a GM roll never does.
     const scene = rolledBy !== null && projection.scenesInUse() > 1 ? cleanSceneLabel(projection.slotOf(rolledBy)?.name) : undefined;
-    const roll: LoggedRoll = { entry: scene ? { ...base, scene } : base, rolledBy, token: result.rolledBy ? null : this.tokenOf(result) };
+    const token = result.rolledBy ? null : this.tokenOf(result);
+    this.listener?.({
+      entry: token ? { ...base, name: token.name } : base, shared, tokenId: result.rolledBy ? null : result.source?.tokenId ?? null,
+      mapPath: (rolledBy !== null ? projection.slotOf(rolledBy) : projection.shownSlot())?.mapPath || null,
+    });
+    if (!shared) return;
+    const roll: LoggedRoll = { entry: scene ? { ...base, scene } : base, rolledBy, token };
     this.history.unshift(roll);
     if (this.history.length > DICE_LIMITS.logEntries) this.history.length = DICE_LIMITS.logEntries;
     const { session } = this.options;

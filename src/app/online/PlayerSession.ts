@@ -11,6 +11,7 @@ import { CutsceneExtrasInbox, mergeBoardExtras } from './scene/cutsceneExtrasInb
 import type { SceneCamera } from './scene/sceneCamera';
 import type { PlayerScene, ScenePoint } from './scene/sceneTypes';
 import type { DiceLogEntry, OfferedDiceRules, PhysicalRoll, PlayerLaser } from './tools/toolMessages';
+import type { CombatLogEntry } from './tools/combatLog';
 import type { AdvantageSide, SheetRollRef, TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
 import type { CharacterSheet, CharacterSheetEntry } from './tools/characterSheets';
 import type { PinNoteAnswer } from './tools/pinNotes';
@@ -81,6 +82,8 @@ export interface PlayerSessionOptions {
   onDiceLook?(look: string | null): void;
   /** Dice log entries from the GM, newest first; `replay` replaces the log (sent on every admission). */
   onDiceLog?(entries: readonly DiceLogEntry[], replay: boolean): void;
+  /** Lines of the combat log of the player's map, newest first; `replay` replaces the log. */
+  onCombatLog?(entries: readonly CombatLogEntry[], replay: boolean): void;
   /** Someone else's laser: its new points, for the scene `sceneId`. */
   onLaser?(laser: PlayerLaser): void;
   /** The sheets of the tokens this player controls (`token-sheets`): their exact numbers and stat blocks. */
@@ -422,6 +425,9 @@ export class PlayerSession {
         break;
       case 'token-sheets':
         this.options.onSheets?.(message.entries);
+        break;
+      case 'combat-log':
+        this.options.onCombatLog?.(message.entries, message.replay);
         break;
       case 'character-sheets':
         this.options.onCharacterSheets?.(message.entries);
