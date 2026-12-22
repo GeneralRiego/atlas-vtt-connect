@@ -7,9 +7,9 @@ import { mergedText, type ConflictChoice } from '../mergeResult';
 import type { MergeAnswer } from '../noteUpdate';
 
 const CONFLICT_DEFAULTS: readonly DropdownOption[] = [
-  { value: 'both', label: 'Keep both' },
-  { value: 'mine', label: 'Keep mine' },
-  { value: 'theirs', label: 'Take theirs' },
+  { value: 'both', label: 'Conservar las dos' },
+  { value: 'mine', label: 'Conservar la mía' },
+  { value: 'theirs', label: 'Usar la suya' },
 ];
 
 interface MergeViewProps {
@@ -22,8 +22,8 @@ interface MergeViewProps {
   onEdited?: (edited: boolean) => void;
 }
 
-const CHOICE_LABEL: Record<ConflictChoice, string> = { mine: 'Keep mine', theirs: 'Take theirs', both: 'Keep both' };
-const TAKEN: Record<'mine' | 'theirs' | 'both', string> = { mine: 'Kept from mine', theirs: 'Taken from theirs', both: 'Changed alike on both sides' };
+const CHOICE_LABEL: Record<ConflictChoice, string> = { mine: 'Conservar la mía', theirs: 'Usar la suya', both: 'Conservar las dos' };
+const TAKEN: Record<'mine' | 'theirs' | 'both', string> = { mine: 'De la mía', theirs: 'De la suya', both: 'El mismo cambio en las dos' };
 
 function Lines({ lines }: { lines: readonly string[] }): React.ReactElement {
   return <pre className="atlas-merge__lines">{lines.join('\n') || ' '}</pre>;
@@ -61,11 +61,11 @@ export function MergeView({ chunks, preview, conflictDefault, onSave, onCancel, 
             setEdited(null);
           };
           return (
-            <div key={index} className="atlas-merge__conflict" role="group" aria-label={`Conflict ${at + 1}`}>
+            <div key={index} className="atlas-merge__conflict" role="group" aria-label={`Conflicto ${at + 1}`}>
               <div className="atlas-merge__sides">
-                <div className="atlas-merge__side"><span className="atlas-merge__label">Mine</span><Lines lines={chunk.mine} /></div>
-                <div className="atlas-merge__side"><span className="atlas-merge__label">Base</span><Lines lines={chunk.base} /></div>
-                <div className="atlas-merge__side"><span className="atlas-merge__label">Theirs</span><Lines lines={chunk.theirs} /></div>
+                <div className="atlas-merge__side"><span className="atlas-merge__label">La mía</span><Lines lines={chunk.mine} /></div>
+                <div className="atlas-merge__side"><span className="atlas-merge__label">Original</span><Lines lines={chunk.base} /></div>
+                <div className="atlas-merge__side"><span className="atlas-merge__label">La suya</span><Lines lines={chunk.theirs} /></div>
               </div>
               <div className="atlas-merge__choices">
                 {(['mine', 'theirs', 'both'] as const).map((choice) => (
@@ -79,22 +79,22 @@ export function MergeView({ chunks, preview, conflictDefault, onSave, onCancel, 
         })}
       </div>
       <label className="atlas-merge__result">
-        <span className="atlas-merge__label">Result</span>
-        <textarea aria-label="Result" value={result} onChange={(event) => setEdited(event.target.value)} rows={12} />
+        <span className="atlas-merge__label">Resultado</span>
+        <textarea aria-label="Resultado" value={result} onChange={(event) => setEdited(event.target.value)} rows={12} />
       </label>
       {byHand && (
         <div className="atlas-merge__edited">
-          <span>You edited the result, so the conflict buttons are off.</span>
-          <Button size="sm" variant="default" onClick={() => setEdited(null)}>Discard my edits</Button>
+          <span>Has editado el resultado, así que los botones de conflicto están desactivados.</span>
+          <Button size="sm" variant="default" onClick={() => setEdited(null)}>Descartar mis cambios</Button>
         </div>
       )}
       <div className="atlas-merge__default">
-        <span>For conflicts next time</span>
-        <Dropdown aria-label="For conflicts next time" value={nextDefault} options={CONFLICT_DEFAULTS} onChange={(value) => setNextDefault(value as ConflictDefault)} />
+        <span>En los próximos conflictos</span>
+        <Dropdown aria-label="En los próximos conflictos" value={nextDefault} options={CONFLICT_DEFAULTS} onChange={(value) => setNextDefault(value as ConflictDefault)} />
       </div>
       <div className="modal-button-container">
-        <Button variant="default" onClick={onCancel}>Cancel</Button>
-        <Button variant="cta" onClick={() => onSave({ text: result, conflictDefault: nextDefault })}>Save merge</Button>
+        <Button variant="default" onClick={onCancel}>Cancelar</Button>
+        <Button variant="cta" onClick={() => onSave({ text: result, conflictDefault: nextDefault })}>Guardar la combinación</Button>
       </div>
     </div>
   );

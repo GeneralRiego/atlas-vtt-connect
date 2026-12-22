@@ -36,7 +36,7 @@ export const shareable = (file: TAbstractFile | null, maps = true): file is TFil
 /** Registers the sending commands; returns the catalogue of what this Atlas shares, which sessions answer from. */
 export function registerShareCommands(plugin: SharingScope, { people, items, atlas, ownTableId, sections, vaultChanges, maps = true }: ShareCommandServices): SenderCatalogue {
   plugin.addCommand({
-    id: 'people', name: 'People…',
+    id: 'people', name: 'Personas…',
     callback: () => openPeopleModal(plugin.app, people, ownTableId()),
   });
   void items.ready();
@@ -48,7 +48,7 @@ export function registerShareCommands(plugin: SharingScope, { people, items, atl
   };
   const share = (file: TFile): void => openShareWithModal(plugin.app, file, { people, catalogue, scenes: atlas.scenes, selfAt, sections });
   plugin.addCommand({
-    id: 'share-with', name: 'Share with…',
+    id: 'share-with', name: 'Compartir con…',
     checkCallback: (checking) => {
       const file = plugin.app.workspace.getActiveFile();
       if (!shareable(file, maps)) return false;
@@ -58,7 +58,7 @@ export function registerShareCommands(plugin: SharingScope, { people, items, atl
   });
   plugin.registerEvent(plugin.app.workspace.on('file-menu', (menu, file) => {
     if (!shareable(file, maps)) return;
-    menu.addItem((item) => item.setTitle('Share with…').setIcon('share-2').onClick(() => share(file)));
+    menu.addItem((item) => item.setTitle('Compartir con…').setIcon('share-2').onClick(() => share(file)));
   }));
   // Note item ids and ticked map notes follow the vault, so a renamed note keeps its updates and its place on a map, and no path is ever sent.
   let following: Promise<void> = Promise.resolve();

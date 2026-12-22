@@ -136,7 +136,7 @@ describe('pulling a map', () => {
     const { files, pulled, scenes, images, notify, deps } = await setup({ older: true });
     await pullMap(deps({}), input(playerSafe));
     expect(await pullMap(deps({}), newer(playerSafe))).toEqual({ kind: 'updated', path: `${SCENES}/Inn (2).atlasmap` });
-    expect(notify).toHaveBeenCalledWith(`The new version of Inn is a new scene, ${SCENES}/Inn (2).atlasmap: Atlas VTT cannot replace a scene yet.`);
+    expect(notify).toHaveBeenCalledWith(`La nueva versión de Inn es una escena nueva, ${SCENES}/Inn (2).atlasmap: Atlas VTT aún no puede sustituir una escena.`);
     expect(images).toHaveBeenCalledTimes(1);
     expect(scenes.addToCollection.mock.calls[1]![0].images).toEqual([]);
     expect(mapState(files.get(`${SCENES}/Inn (2).atlasmap`)).background).toBe(IMAGE);

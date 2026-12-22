@@ -61,7 +61,7 @@ describe('the rules of a stock Atlas map', () => {
   });
 
   it("reads the sides a collection names (Atlas 0.10), checked, and none where it names only the two built-in ones", () => {
-    const sides = [{ id: 'opponents' }, { id: 'goblins', name: ' Goblins ' }, { id: 'goblins', name: 'Dup' }, { id: 'nameless' }, { id: 7 }, { id: 'players', name: 'Mine' }];
+    const sides = [{ id: 'opponents' }, { id: 'goblins', name: ' Goblins ' }, { id: 'goblins', name: 'Dup' }, { id: 'nameless' }, { id: 7 }, { id: 'players', name: 'La mía' }];
     const named = view('atlas-vtt/collections/Main/scenes/a.atlasmap', { assets: assets({ initiative: { mode: 'sides', roll: '1d20', firstSide: 'opponents', sides } }) });
     const rules = stockMapRules([named], 'atlas-vtt/collections/Main/scenes/a.atlasmap', DEFAULTS).initiative as unknown as { sides: unknown[] };
     expect(rules.sides).toEqual([{ id: 'opponents' }, { id: 'goblins', name: 'Goblins' }, { id: 'players' }]);
@@ -146,9 +146,9 @@ describe("how a stock Atlas map measures (the collection's grid defaults)", () =
   });
 
   it('reads metres, range bands and a diagonal rule the collection sets, and 90 degrees where it sets no cone', () => {
-    const rules = rulesOf({ unitType: 'meters', unitDistance: 1.5, measurementMode: 'abstract', diagonalRule: 'alternating', abstractRangeBands: [{ name: 'Close', maxSquares: 2 }, { name: 'Far', maxSquares: 12 }] });
+    const rules = rulesOf({ unitType: 'meters', unitDistance: 1.5, measurementMode: 'abstract', diagonalRule: 'alternating', abstractRangeBands: [{ name: 'Cerrar', maxSquares: 2 }, { name: 'Far', maxSquares: 12 }] });
     expect(rules.measurement).toMatchObject({ mode: 'abstract', unitType: 'meters', diagonalRule: 'alternating', coneAngle: 90 });
-    expect(rules.measurement.rangeBands).toEqual([{ name: 'Close', maxSquares: 2 }, { name: 'Far', maxSquares: 12 }]);
+    expect(rules.measurement.rangeBands).toEqual([{ name: 'Cerrar', maxSquares: 2 }, { name: 'Far', maxSquares: 12 }]);
     expect(rules.gridDefaults?.coneAngle).toBeUndefined();
   });
 

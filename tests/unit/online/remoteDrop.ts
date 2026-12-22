@@ -11,7 +11,7 @@ import { playerToken } from './sceneFixtures';
 
 export async function remoteDropPoint(scene: PlayerScene, point: Point, size: number): Promise<Point | null> {
   const atlas = new FakeAtlas({ capabilities: ['views', 'remote-view'] });
-  const view = await atlas.connect(connectingPlugin('atlas-vtt-connect')).remoteViews!.open({ title: 'Online scene' });
+  const view = await atlas.connect(connectingPlugin('atlas-vtt-connect')).remoteViews!.open({ title: 'Escena en línea' });
   view.setScene(new RemoteSceneMemo().input({ ...scene, tokens: { dragged: playerToken({ size }) } }, { background: () => null, token: () => null }));
   view.setPlayer(remotePlayerState(scene, ['dragged']));
   let landed: Point | null = null;

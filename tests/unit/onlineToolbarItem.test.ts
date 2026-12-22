@@ -15,9 +15,9 @@ afterEach(() => {
 const online = (): ReturnType<GmUiHarness['ui']['drawToolbar']>[number] => harness.ui.drawToolbar(harness.scene.view).find((item) => item.id === 'online')!;
 
 describe('online toolbar item', () => {
-  it('is one toolbar button, "Online session", with the network icon at priority 60', () => {
+  it('is one toolbar button, "Sesión en línea", with the network icon at priority 60', () => {
     expect(harness.ui.counts().toolbar).toBe(1);
-    expect(online()).toMatchObject({ id: 'online', icon: 'network', label: 'Online session', priority: 60 });
+    expect(online()).toMatchObject({ id: 'online', icon: 'network', label: 'Sesión en línea', priority: 60 });
   });
 
   it('shows no mark while no session runs', () => {

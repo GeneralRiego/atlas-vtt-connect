@@ -34,7 +34,7 @@ export interface RemoteSceneSetupOptions {
 export async function remoteSceneSetup(options: RemoteSceneSetupOptions = {}) {
   const atlas = new FakeAtlas({ capabilities: options.capabilities ?? REMOTE_CAPABILITIES, before115: options.before115 === true });
   const extension: AtlasExtension = atlas.connect(connectingPlugin('atlas-vtt-connect'));
-  const view = await extension.remoteViews!.open({ title: 'Online scene', icon: 'network', reuse: true, maxDice: 20 });
+  const view = await extension.remoteViews!.open({ title: 'Escena en línea', icon: 'network', reuse: true, maxDice: 20 });
   const handle: FakeRemoteHandle = atlas.remoteViews.latest();
   let sink: OnlineSceneSink | null = null;
   const detach = vi.fn();

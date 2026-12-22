@@ -54,7 +54,7 @@ describe('main.ts wiring', () => {
   it('offers New table key from load on, whether or not Atlas is bound', async () => {
     const plugin = loadedPlugin();
     await plugin.onload();
-    expect((plugin as unknown as { commands: Record<string, { name: string }> }).commands['new-table-key']?.name).toBe('New table key…');
+    expect((plugin as unknown as { commands: Record<string, { name: string }> }).commands['new-table-key']?.name).toBe('Nueva clave de mesa…');
   });
 
   it('saves a setting written during teardown, after the cleanups Obsidian runs past onunload (final review M11)', async () => {

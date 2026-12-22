@@ -46,10 +46,10 @@ interface ShareWithFormProps {
 }
 
 /** A ticked note goes whole, as the fork's did: the fog over its pin or token holds back the pin, not the note. */
-export const TICKED_NOTES_HINT = 'A ticked note is sent whole, even when its pin or token is under fog.';
+export const TICKED_NOTES_HINT = 'Una nota marcada se envía entera, aunque su marcador o token esté bajo la niebla.';
 
 const toggled = (list: readonly string[], key: string): string[] => (list.includes(key) ? list.filter((item) => item !== key) : [...list, key]);
-const MODE_LABELS: Record<MapShareMode, string> = { 'player-safe': 'Player-safe', full: 'Full' };
+const MODE_LABELS: Record<MapShareMode, string> = { 'player-safe': 'Para jugadores', full: 'Completo' };
 
 export function ShareWithForm({ rows, initial, map, preview, hint, error, warnings, onSave, onCancel }: ShareWithFormProps): React.ReactElement {
   const [everyone, setEveryone] = useState(initial.everyone);
@@ -71,12 +71,12 @@ export function ShareWithForm({ rows, initial, map, preview, hint, error, warnin
     <div className="atlas-share">
       {error && <p className="atlas-share__error" role="alert">{error}</p>}
       <section className="atlas-share__section">
-        <LabelledCheck label="Everyone in my sessions" checked={everyone} onChange={() => setEveryone(!everyone)} />
+        <LabelledCheck label="Todos los de mis sesiones" checked={everyone} onChange={() => setEveryone(!everyone)} />
         <ul className="atlas-share__people">
           {(everyone ? rows.filter((row) => row.known || except.includes(row.key)) : rows).map((row) => (
             <li key={row.key} className="atlas-share__person">
               {everyone
-                ? <LabelledCheck label={`Except ${row.name}`} checked={except.includes(row.key)} onChange={() => setExcept(toggled(except, row.key))} />
+                ? <LabelledCheck label={`Menos ${row.name}`} checked={except.includes(row.key)} onChange={() => setExcept(toggled(except, row.key))} />
                 : <LabelledCheck label={row.name} checked={people.includes(row.key)} onChange={() => setPeople(toggled(people, row.key))} />}
               {row.placeholder && <span className="atlas-share__not-met">{NOT_MET_TEXT}</span>}
             </li>
@@ -85,21 +85,21 @@ export function ShareWithForm({ rows, initial, map, preview, hint, error, warnin
         {warnings.map((warning) => <p key={warning} className="atlas-share__warning" role="note">{warning}</p>)}
       </section>
       {map && (
-        <section className="atlas-share__section" aria-label="Map">
-          <div className="atlas-share__modes" role="radiogroup" aria-label="What to share">
+        <section className="atlas-share__section" aria-label="Mapa">
+          <div className="atlas-share__modes" role="radiogroup" aria-label="Qué compartir">
             {(['player-safe', 'full'] as const).map((value) => (
               <LabelledCheck key={value} radio="atlas-share-mode" label={MODE_LABELS[value]} checked={mode === value}
                 disabled={value === 'player-safe' && Boolean(refused)} onChange={() => setMode(value)} />
             ))}
           </div>
           {refused && <p className="atlas-share__warning" role="note">{refused}</p>}
-          {offered.length > 0 && <h3 className="atlas-share__heading">Linked notes</h3>}
+          {offered.length > 0 && <h3 className="atlas-share__heading">Notas enlazadas</h3>}
           {offered.length > 0 && mode === 'player-safe' && <p className="atlas-share__hint">{TICKED_NOTES_HINT}</p>}
           <ul className="atlas-share__people">
             {offered.map((note) => (
               <li key={note.path} className="atlas-share__note">
                 <LabelledCheck label={note.label} checked={notes.includes(note.path)} disabled={note.private} onChange={() => setNotes(toggled(notes, note.path))} />
-                {note.private && <span className="atlas-share__private">Private</span>}
+                {note.private && <span className="atlas-share__private">Privado</span>}
               </li>
             ))}
           </ul>
@@ -108,8 +108,8 @@ export function ShareWithForm({ rows, initial, map, preview, hint, error, warnin
       {preview && (
         <section className="atlas-share__section">
           <div className="atlas-share__preview-label">
-            <span>Preview as</span>
-            <Dropdown aria-label="Preview as" placeholder="Pick a person" value={previewAs}
+            <span>Ver como</span>
+            <Dropdown aria-label="Ver como" placeholder="Elige a una persona" value={previewAs}
               options={known.map((row) => ({ value: row.key, label: row.placeholder ? `${row.name} (${NOT_MET_TEXT.toLowerCase()})` : row.name }))}
               onChange={(key) => { setPreviewAs(key); void preview(key).then(setPreviewText); }} />
           </div>
@@ -118,8 +118,8 @@ export function ShareWithForm({ rows, initial, map, preview, hint, error, warnin
         </section>
       )}
       <div className="modal-button-container">
-        <Button onClick={onCancel}>Cancel</Button>
-        <Button variant="cta" onClick={save}>Save</Button>
+        <Button onClick={onCancel}>Cancelar</Button>
+        <Button variant="cta" onClick={save}>Guardar</Button>
       </div>
     </div>
   );

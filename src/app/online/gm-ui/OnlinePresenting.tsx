@@ -32,9 +32,9 @@ export function OnlinePresenting({ env, ctx, actions }: OnlinePresentingProps): 
   const view = useSplitView(env);
   const { present, stop } = presentingActions(env, ctx);
   const assigned = session.assignedCount;
-  const status = tabId ? `Players see ${name ?? 'a scene'}.${assigned > 0 ? ` ${splitStatus(assigned)}` : ''}` : 'Players see no scene.';
+  const status = tabId ? `Los jugadores ven ${name ?? 'una escena'}.${assigned > 0 ? ` ${splitStatus(assigned)}` : ''}` : 'Los jugadores no ven ninguna escena.';
   return (
-    <section className="atlas-connect-panel__section" aria-label="Presented scene">
+    <section className="atlas-connect-panel__section" aria-label="Escena mostrada">
       <p className="atlas-connect-panel__help">{status}</p>
       {session.split === 'unsupported' && <p className="atlas-connect-panel__help">{UPDATE_ATLAS_NOTE}</p>}
       {session.split === 'on' && session.scenesInUse >= SPLIT_LIMITS.scenesInUse && <p className="atlas-connect-panel__help">{capPanelNote()}</p>}

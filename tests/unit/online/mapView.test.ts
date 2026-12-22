@@ -13,8 +13,8 @@ function pointer(target: EventTarget, type: string, x: number, y: number): void 
 function setup(extra: Partial<MapViewOptions> = {}) {
   document.body.innerHTML = [
     '<section><canvas id="map"></canvas>',
-    '<div id="view-buttons" hidden><button id="follow-gm" type="button">Follow GM</button>',
-    '<button id="fit-map" type="button">Fit map</button></div>',
+    '<div id="view-buttons" hidden><button id="follow-gm" type="button">Seguir al máster</button>',
+    '<button id="fit-map" type="button">Ajustar mapa</button></div>',
     '<p id="move-notice" hidden></p>',
     '<button id="menu-button" type="button">Menu</button></section>',
   ].join('');

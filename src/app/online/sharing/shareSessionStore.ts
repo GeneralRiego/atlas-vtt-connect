@@ -3,7 +3,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { ShareNode } from './transport/ShareNode';
 
 /** Shown when sharing needs a session and there is none (Ask to pull, and Shared with me). */
-export const NO_SHARE_SESSION_TEXT = 'Join or host an online session to see what people share with you.';
+export const NO_SHARE_SESSION_TEXT = 'Entra en una sesión o abre la tuya para ver lo que comparten contigo.';
 
 export interface SessionPerson {
   personId: string;

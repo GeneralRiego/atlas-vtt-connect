@@ -107,7 +107,7 @@ describe('BoardSessionHub', () => {
 });
 
 
-describe('BoardSessionHub: "Controlled by" on Tabletop\'s board', () => {
+describe('BoardSessionHub: "Controlado por" on Tabletop\'s board', () => {
   it('lists the admitted players with whether each controls the token, and ticks and unticks one', () => {
     const w = world();
     const control = new TokenControl();
@@ -156,12 +156,12 @@ describe('BoardSessionHub split party and resource shows (Tabletop\'s scene tabs
     const s = split();
     w.hub.useSplit(s.source);
     const menu = w.hub.presentTo('v', 'cellar');
-    expect(menu?.heading).toBe('Present to');
+    expect(menu?.heading).toBe('Mostrar a');
     expect(menu?.rows).toEqual([
       { playerId: 'anna', label: 'anna · on Hall', checked: false, disabled: false },
       { playerId: 'ben', label: 'ben · on Hall', checked: false, disabled: false },
     ]);
-    expect(menu?.everyoneBack).toEqual({ label: 'Everyone back to the presented scene', disabled: true });
+    expect(menu?.everyoneBack).toEqual({ label: 'Todos de vuelta a la escena mostrada', disabled: true });
     w.hub.choosePresentTo('v', 'cellar', 'anna');
     await Promise.resolve();
     expect(s.calls).toEqual(['assign anna cellar']);
@@ -193,14 +193,14 @@ describe('BoardSessionHub split party and resource shows (Tabletop\'s scene tabs
   it('hands out a token\'s Players see choices and saves one choice at a time', () => {
     const w = world();
     const saved: Array<Array<[string, string]>> = [];
-    const options = [{ value: '', label: 'Same as every Goblin' }, { value: 'bar', label: 'Bar only' }, { value: 'hidden', label: 'Hidden' }];
+    const options = [{ value: '', label: 'Same as every Goblin' }, { value: 'bar', label: 'Solo la barra' }, { value: 'hidden', label: 'Hidden' }];
     w.hub.useResourceShows((mapPath, tokenId) => (mapPath === 'maps/a.atlasmap' && tokenId === 'gob' ? {
-      title: 'Players see', columns: ['This token', 'Every Goblin'],
+      title: 'Los jugadores ven', columns: ['Este token', 'Every Goblin'],
       rows: [{ label: 'HP', choices: [{ id: 'token:hp', label: 'HP, this token', value: '', options }, { id: 'statblock:hp', label: 'HP, every goblin', value: 'bar', options }] }],
       save: (values) => { saved.push([...values]); },
     } : null));
     const shows = w.hub.resourceShows('maps/a.atlasmap', 'gob');
-    expect(shows?.columns).toEqual(['This token', 'Every Goblin']);
+    expect(shows?.columns).toEqual(['Este token', 'Every Goblin']);
     expect(shows?.rows[0]?.choices.map((choice) => [choice.id, choice.value])).toEqual([['token:hp', ''], ['statblock:hp', 'bar']]);
     expect(w.hub.resourceShows('maps/a.atlasmap', 'nobody')).toBeNull();
     w.hub.setResourceShow('maps/a.atlasmap', 'gob', 'token:hp', 'hidden');

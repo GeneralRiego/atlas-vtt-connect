@@ -25,7 +25,7 @@ describe('hosting through the Atlas API', () => {
     await vi.advanceTimersByTimeAsync(60);
     const snapshot = player.received.find((message) => message.type === 'scene-snapshot');
     expect(snapshot?.type === 'scene-snapshot' && Object.keys(snapshot.scene.tokens)).toEqual(['a']);
-    expect(connect.statusBar.textContent).toBe('Online · 1 player');
+    expect(connect.statusBar.textContent).toBe('En línea · 1 jugador');
 
     atlas.unload(); // startConnect's disposer runs, through AtlasLink on api-unload
     expect(onlineSessionStore.getState().status).toBe('idle');
@@ -61,7 +61,7 @@ describe('hosting through the Atlas API', () => {
   it('registers the session commands, not Atlas\'s own present commands, beside the join command', async () => {
     const { connect } = connected();
     await vi.advanceTimersByTimeAsync(0);
-    expect([...connect.commands.entries()].filter(([id]) => !SHARE_COMMANDS.includes(id)).map(([, command]) => command.name)).toEqual(['Join online session…', 'Online session…', 'Start online session', 'Stop online session', 'Hide the map from players', "Clear players' templates", 'Show image to players…', 'Stop showing image to players']);
+    expect([...connect.commands.entries()].filter(([id]) => !SHARE_COMMANDS.includes(id)).map(([, command]) => command.name)).toEqual(['Entrar en una sesión…', 'Sesión en línea…', 'Empezar sesión en línea', 'Terminar sesión en línea', 'Hide the map from players', "Borrar las plantillas de los jugadores", 'Mostrar una imagen a los jugadores…', 'Dejar de mostrar la imagen']);
     expect(connect.statusBar.children).toHaveLength(1);
     expect((connect.statusBar.children[0] as HTMLElement).style.display).toBe('none');
   });

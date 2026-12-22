@@ -21,12 +21,12 @@ async function setup(hosting: () => boolean = () => false, answer = true): Promi
   return { run, store, local, plugin, confirm, notices };
 }
 
-describe('New table key', () => {
+describe('Nueva clave de mesa', () => {
   it('asks first, saying every player must be approved again, then keeps a new key on this device only', async () => {
     const { run, store, local, plugin, confirm, notices } = await setup();
     expect(await run()).toBe('made');
     expect(confirm).toHaveBeenCalledWith(NEW_TABLE_KEY_CONFIRM);
-    expect(NEW_TABLE_KEY_CONFIRM.message.join(' ')).toMatch(/Every player must be approved again/);
+    expect(NEW_TABLE_KEY_CONFIRM.message.join(' ')).toMatch(/dar paso otra vez a cada jugador/);
     const made = store.get().table!;
     expect(made.id).not.toBe(TABLE.id);
     expect(local.get(TABLE_KEY_STORAGE)).toEqual(made);

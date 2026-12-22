@@ -123,7 +123,7 @@ describe('a split party in the risky windows', () => {
     const types = typesOf(cy, from.cyReceived).filter((type) => type !== 'scene-state');
     expect(types.slice(0, 2)).toEqual(['scene-clear', 'scene-snapshot']);
     expect(lastSceneId(cy)).toBe(a);
-    expect(w.notices).toContain('cy went back to the presented scene: Cave was closed.');
+    expect(w.notices).toContain('De vuelta en la escena mostrada: cy. Se ha cerrado Cave.');
     const successor = w.atlas.views.tabsOf(VIEW)!.activeTabId as 'a' | 'b' | 'd';
     // Unless the next tab is Ambush, where Cy now is, nothing of it reaches Cy.
     if (successor !== 'a') expectNothingOf(cy, cy.frames.slice(from.cy), secretsOf(successor, []), 'Cy, the next tab');

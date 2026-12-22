@@ -16,7 +16,7 @@ afterEach(() => {
 const rightClickLabels = (tokenId: string, tokenKind: 'token' | 'character', viewId = harness.scene.view): string[] =>
   harness.ui.tokenMenu(viewId, tokenId, tokenKind).map((item) => item.label);
 
-describe('"Controlled by" in the token context menu', () => {
+describe('"Controlado por" in the token context menu', () => {
   it('shows for a character token in the GM view while hosting', () => {
     harness.host([anna, ben]);
     expect(rightClickLabels('hero', 'character')).toContain(CONTROLLED_BY_LABEL);

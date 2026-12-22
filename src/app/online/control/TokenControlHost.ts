@@ -27,7 +27,7 @@ export interface TokenControlHostOptions {
 }
 
 /** What the GM reads when this Atlas cannot land players' moves (no `tokens` capability): nobody can drag. */
-export const TOKENS_UNAVAILABLE_NOTICE = 'Update Atlas VTT to let players move tokens.';
+export const TOKENS_UNAVAILABLE_NOTICE = 'Actualiza Atlas VTT para que los jugadores puedan mover tokens.';
 
 export class TokenControlHost {
   readonly control = new TokenControl();

@@ -15,7 +15,7 @@ import { tabNameIn, type PresentingEnv } from './presentingHere';
 import { sceneChip } from '../split/splitCopy';
 import { useInJoinedSession, useOnlineSession, useViewTabsKey } from './useOnlineState';
 
-export const START_HELP = 'Start a session to get a link your players can open in a browser. You approve each player who joins.';
+export const START_HELP = 'Empieza una sesión para obtener un enlace que tus jugadores abren en el navegador. Tú das paso a cada jugador.';
 
 export type PanelService = Pick<OnlineSessionService, 'start' | 'stop' | 'allow' | 'deny' | 'kick' | 'link' | 'linkPlaceholder'
   | 'assign' | 'unassign' | 'everyoneBack' | 'wouldExceedCap'>;
@@ -23,7 +23,7 @@ export type PanelService = Pick<OnlineSessionService, 'start' | 'stop' | 'allow'
 /** What the panel needs besides the view it is open in. */
 export interface PanelEnv extends PresentingEnv {
   service: PanelService;
-  /** Opens "Join online session…"; without it the panel offers no join. */
+  /** Opens "Entrar en una sesión…"; without it the panel offers no join. */
   joinSession?: () => void;
 }
 
@@ -53,7 +53,7 @@ function StartView({ session, env }: { session: OnlineSessionState; env: PanelEn
       <div className="atlas-connect-panel__footer">
         {env.joinSession && <Button disabled={starting || joined} onClick={env.joinSession}>{JOIN_SESSION_LABEL}</Button>}
         <Button variant="cta" disabled={starting} onClick={() => { void env.service.start(); }}>
-          {starting ? 'Starting…' : START_SESSION_LABEL}
+          {starting ? 'Empezando…' : START_SESSION_LABEL}
         </Button>
       </div>
     </section>
@@ -68,10 +68,10 @@ function HostingView({ session, env, ctx }: { session: OnlineSessionState; env: 
   const chips = Object.fromEntries(Object.entries(session.assignments).map(([playerId, tab]) => [playerId, sceneChip(tabNameIn(env.views, tab))]));
   return (
     <>
-      <section className="atlas-connect-panel__section" aria-label="Session status">
+      <section className="atlas-connect-panel__section" aria-label="Estado de la sesión">
         <p className="atlas-connect-panel__status">
           <span className="atlas-connect-panel__dot" aria-hidden="true" />
-          <span className="atlas-connect-panel__status-text">Connected</span>
+          <span className="atlas-connect-panel__status-text">Conectado</span>
           <LabelTooltip label={STOP_SESSION_LABEL}>
             <Button variant="ghost" size="sm" aria-label={STOP_SESSION_LABEL} onClick={() => env.service.stop()}>
               <Square />
@@ -82,14 +82,14 @@ function HostingView({ session, env, ctx }: { session: OnlineSessionState; env: 
         {session.tokenControl === null && <p className="atlas-connect-panel__help" role="note">{TOKENS_UNAVAILABLE_NOTICE}</p>}
         {url && (
           <div className="atlas-connect-panel__link">
-            <input type="text" readOnly value={url} aria-label="Join link" onFocus={(event) => event.currentTarget.select()} />
-            <LabelTooltip label="Copy link">
-              <Button variant="ghost" size="sm" aria-label="Copy link" onClick={() => copyJoinLink(url)}>
+            <input type="text" readOnly value={url} aria-label="Enlace para entrar" onFocus={(event) => event.currentTarget.select()} />
+            <LabelTooltip label="Copiar enlace">
+              <Button variant="ghost" size="sm" aria-label="Copiar enlace" onClick={() => copyJoinLink(url)}>
                 <Copy />
               </Button>
             </LabelTooltip>
-            <LabelTooltip label={qr ? 'Hide QR code' : 'Show QR code'}>
-              <Button variant="ghost" size="sm" aria-label={qr ? 'Hide QR code' : 'Show QR code'} aria-pressed={qr} onClick={() => setQr(!qr)}>
+            <LabelTooltip label={qr ? 'Ocultar código QR' : 'Mostrar código QR'}>
+              <Button variant="ghost" size="sm" aria-label={qr ? 'Ocultar código QR' : 'Mostrar código QR'} aria-pressed={qr} onClick={() => setQr(!qr)}>
                 <QrCode />
               </Button>
             </LabelTooltip>
@@ -105,7 +105,7 @@ function HostingView({ session, env, ctx }: { session: OnlineSessionState; env: 
 
 function copyJoinLink(url: string): void {
   void navigator.clipboard.writeText(url).then(
-    () => new Notice('Join link copied'),
-    () => new Notice('Could not copy the join link'),
+    () => new Notice('Enlace copiado'),
+    () => new Notice('No se ha podido copiar el enlace'),
   );
 }

@@ -91,7 +91,7 @@ describe('CanvasSceneView', () => {
     expect(w.surface.calls.find((call) => call.op === 'begin')).toMatchObject({ width: 800, height: 600 });
     expect(w.surface.calls.some((call) => call.op === 'rect' || call.op === 'circle' || call.op === 'roundRect')).toBe(true);
     expect(view.contentEl.querySelector('.session-name')?.textContent).toBe('Vault');
-    expect(view.contentEl.querySelector('.connection')?.textContent).toBe('Connected');
+    expect(view.contentEl.querySelector('.connection')?.textContent).toBe('Conectado');
     expect(leaf.detach).not.toHaveBeenCalled();
   });
 
@@ -185,8 +185,8 @@ describe('CanvasSceneView', () => {
     const { view } = w.open();
     await view.onOpen();
     const toolbar = view.contentEl.querySelector<HTMLElement>('.toolbar')!;
-    const follow = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Follow GM"]')!;
-    const fit = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Fit map"]')!;
+    const follow = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Seguir al máster"]')!;
+    const fit = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Ajustar mapa"]')!;
     // Icons, not words, and in the toolbar after the tools themselves.
     expect(follow.textContent).toBe('');
     expect(follow.querySelector('.tool-icon')).not.toBeNull();
@@ -194,7 +194,7 @@ describe('CanvasSceneView', () => {
     expect(toolbar.lastElementChild).toBe(follow.parentElement);
     expect(view.contentEl.querySelector('.top-stack ~ .view-buttons, .table > .view-buttons')).toBeNull();
     const header = view.contentEl.querySelector('.dice-log-header')!;
-    const close = header.querySelector<HTMLButtonElement>('button[aria-label="Close dice log"]')!;
+    const close = header.querySelector<HTMLButtonElement>('button[aria-label="Cerrar el historial"]')!;
     expect(header.firstElementChild).toBe(close);
     expect(close.textContent).toBe('');
     expect(close.querySelector('.tool-icon')).not.toBeNull();
@@ -270,7 +270,7 @@ describe('CanvasSceneView', () => {
     expect(w.sent.rolls).toEqual([[{ d20: 1 }, 2]]);
     vi.spyOn(w.service, 'sendDiceRoll').mockReturnValue(false);
     w.sinks[0]!.session({ ...admitted, status: 'waiting' });
-    expect(view.onlineControls()!.rollDice({ d20: 1 }, 0)).toBe("The GM hasn't let you in yet.");
+    expect(view.onlineControls()!.rollDice({ d20: 1 }, 0)).toBe("El máster aún no te ha dejado entrar.");
   });
 
   it('without the 3D board a GM that takes thrown dice still rolls the tray and the sheet', async () => {
@@ -309,7 +309,7 @@ describe('CanvasSceneView', () => {
     const { view } = w.open();
     await view.onOpen();
     const button = view.contentEl.querySelector<HTMLButtonElement>('button.secondary')!;
-    expect(button.textContent).toBe('Reconnect');
+    expect(button.textContent).toBe('Reconectar');
     expect(button.hidden).toBe(true);
     w.sinks[0]!.session({ ...admitted, status: 'lost', reason: 'connection-lost' });
     expect(button.hidden).toBe(false);
@@ -438,7 +438,7 @@ describe('CanvasSceneView', () => {
     const text = (selector: string): string | undefined => view.contentEl.querySelector(selector)?.textContent ?? undefined;
     const reconnect = view.contentEl.querySelector<HTMLButtonElement>('button.secondary')!;
     w.sinks[0]!.session({ ...admitted, status: 'lost', reason: 'ended' });
-    expect(text('.connection')).toBe('Disconnected');
+    expect(text('.connection')).toBe('Desconectado');
     expect(text('.scene-message')).toBe('La sesión ha terminado.');
     expect(reconnect.hidden).toBe(true);
     w.sinks[0]!.session({ ...admitted, status: 'denied', reason: 'kicked' });

@@ -40,7 +40,7 @@ export interface UpdatePolicyDeps {
   warn?(message: string): void;
 }
 
-export const TAGS_LOST_WARNING = 'The merged note lost part of a part tag (%%[!only|…]%% or %%[!end]%%), so text meant for fewer people may be shared on. Check the tags in the note.';
+export const TAGS_LOST_WARNING = 'La nota combinada ha perdido parte de una etiqueta (%%[!only|…]%% o %%[!end]%%), así que podría compartirse texto pensado para menos gente. Revisa las etiquetas de la nota.';
 
 export function createUpdatePolicy(deps: UpdatePolicyDeps): NoteUpdatePolicy {
   /** The result for a choice. Merges run on LF text and are written back in the receiver's line ending. */
@@ -71,7 +71,7 @@ export function createUpdatePolicy(deps: UpdatePolicyDeps): NoteUpdatePolicy {
       const answer = await deps.ask(context);
       if (!answer) return { kind: 'cancel' };
       const result = await decide(context, answer.choice, answer.silent);
-      // "Remember for this note" is kept only once the receiver confirmed, not when they cancelled the merge page.
+      // "Recordar para esta nota" is kept only once the receiver confirmed, not when they cancelled the merge page.
       if (answer.remember && result.kind !== 'cancel') {
         deps.pulled.update(record.key, { choice: answer.choice, ...(answer.silent ? { silent: true } : {}) });
       }

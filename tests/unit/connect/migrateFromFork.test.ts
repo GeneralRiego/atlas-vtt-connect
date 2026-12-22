@@ -91,10 +91,10 @@ describe('migrateFromFork', () => {
 
   it('decides on its own mark, not on stored settings: once done it never runs again', async () => {
     const { app } = createInMemoryApp({ files: { [FORK_SETTINGS]: JSON.stringify({ online: { playerName: 'Fork' } }) } });
-    const settings = await ConnectSettingsStore.load(fakeDataPlugin({ online: { playerName: 'Mine' }, forkSteps: ['settings'] }), memoryKeyValueStore());
+    const settings = await ConnectSettingsStore.load(fakeDataPlugin({ online: { playerName: 'La mía' }, forkSteps: ['settings'] }), memoryKeyValueStore());
     const run = deps(app, settings);
     expect((await migrateFromFork(run)).settings).toBe('skipped');
-    expect(settings.get().playerName).toBe('Mine');
+    expect(settings.get().playerName).toBe('La mía');
     expect(run.notices).toEqual([]);
   });
 
@@ -169,7 +169,7 @@ describe('migrateFromFork', () => {
     expect([...second.files.keys()].some((path) => path.endsWith('.migrating'))).toBe(false);
     expect(snapshot(second.files, FORK)).toEqual(forkSharing);
     expect(merged.notices).toEqual([KEPT_FORK_COPY_NOTICE, MIGRATED_NOTICE]);
-    expect(KEPT_FORK_COPY_NOTICE).toBe("Connect for Atlas VTT kept its sharing data and left the preview's copy in atlas-vtt/.atlas-data/sharing. Delete it once you've checked your people and shares.");
+    expect(KEPT_FORK_COPY_NOTICE).toBe("Connect for Atlas VTT ha conservado sus datos de compartir y ha dejado la copia de la versión preliminar en atlas-vtt/.atlas-data/sharing. Bórrala cuando hayas revisado tus personas y lo que compartes.");
   });
 
   it('copies unreadable data files byte for byte: Connect keeps its own broken copy when it first reads them', async () => {

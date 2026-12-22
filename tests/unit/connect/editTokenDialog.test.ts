@@ -8,16 +8,16 @@ function atlasDialog(): { container: HTMLElement; modal: HTMLElement; cancel: HT
   const container = document.createElement('div');
   container.innerHTML = `<div class="atlas-modal-overlay"><div class="atlas-modal atlas-edit-token-modal">
     <div class="atlas-modal-body atlas-edit-token__body"><div class="atlas-edit-token__column"><section class="atlas-edit-token__section">Name</section></div></div>
-    <div class="atlas-modal-footer"><button>Cancel</button><button>Save</button></div></div></div>`;
+    <div class="atlas-modal-footer"><button>Cancel</button><button>Guardar</button></div></div></div>`;
   document.body.appendChild(container);
   const [cancel, save] = [...container.querySelectorAll('button')];
   return { container, modal: container.querySelector<HTMLElement>('.atlas-edit-token-modal')!, cancel: cancel!, save: save! };
 }
 
 function spec(saved: Array<ReadonlyMap<string, string>>): EditTokenSectionSpec {
-  const options = [{ value: '', label: 'Map default' }, { value: 'bar', label: 'Bar only' }];
+  const options = [{ value: '', label: 'Map default' }, { value: 'bar', label: 'Solo la barra' }];
   return {
-    title: 'Players see', columns: ['This token'],
+    title: 'Los jugadores ven', columns: ['Este token'],
     rows: [{ label: 'HP', choices: [{ id: 'token:hp', label: 'HP, this token', options, value: '' }] }],
     save: (values) => saved.push(values),
   };
@@ -34,7 +34,7 @@ describe("Connect's section in Atlas's Edit Token dialog", () => {
     const { modal } = atlasDialog();
     await flush();
     const section = modal.querySelector('.atlas-edit-token__column > .atlas-connect-edit-section')!;
-    expect(section.querySelector('.atlas-edit-token__section-label')?.textContent).toBe('Players see');
+    expect(section.querySelector('.atlas-edit-token__section-label')?.textContent).toBe('Los jugadores ven');
     // An in-page dropdown, not a native select: its list shows in screen recordings.
     expect(section.querySelector('select')).toBeNull();
     expect(section.querySelector('button.dropdown')?.getAttribute('aria-label')).toBe('HP, this token');
@@ -45,7 +45,7 @@ describe("Connect's section in Atlas's Edit Token dialog", () => {
     awaitEditTokenDialog(document, () => [spec(saved)]);
     let dialog = atlasDialog();
     await flush();
-    pickOption(dialog.modal.querySelector<HTMLElement>('button.dropdown')!, 'Bar only');
+    pickOption(dialog.modal.querySelector<HTMLElement>('button.dropdown')!, 'Solo la barra');
     dialog.cancel.click();
     dialog.container.remove();
     await flush();
@@ -55,9 +55,9 @@ describe("Connect's section in Atlas's Edit Token dialog", () => {
     dialog = atlasDialog();
     await flush();
     const again = dialog.modal.querySelector<HTMLElement>('button.dropdown')!;
-    pickOption(again, 'Bar only');
+    pickOption(again, 'Solo la barra');
     // Its list is inside the dialog, so choosing in it is no click beside the dialog.
-    expect(again.textContent).toBe('Bar only');
+    expect(again.textContent).toBe('Solo la barra');
     dialog.save.click();
     dialog.container.remove();
     await flush();

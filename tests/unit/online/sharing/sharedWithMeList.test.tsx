@@ -18,16 +18,16 @@ function renderList(pullPushed: () => Promise<{ kind: 'created'; path: string }>
 describe('Shared with me list push requests', () => {
   it('Allow dismisses the request and reports where it landed', async () => {
     const props = renderList(async () => ({ kind: 'created', path: 'Shared/Ana/Cave.md' }));
-    expect(screen.getByText('Ana is sending you a note: Cave')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
+    expect(screen.getByText('Ana te envía una nota: Cave')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Permitir' }));
     await waitFor(() => expect(props.onPulled).toHaveBeenCalledWith('Shared/Ana/Cave.md', 'note'));
     expect(props.dismissPush).toHaveBeenCalledWith(PUSH);
   });
 
   it('Allow that fails tells the receiver why instead of failing silently', async () => {
     const props = renderList(async () => { throw new ShareError('not-shared'); });
-    fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
-    await waitFor(() => expect(props.onProblem).toHaveBeenCalledWith('That is not shared with you any more.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Permitir' }));
+    await waitFor(() => expect(props.onProblem).toHaveBeenCalledWith('Eso ya no se comparte contigo.'));
     expect(props.onPulled).not.toHaveBeenCalled();
   });
 
@@ -35,8 +35,8 @@ describe('Shared with me list push requests', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const cause = new TypeError('vault.create is not a function');
     const props = renderList(async () => { throw cause; });
-    fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
-    await waitFor(() => expect(props.onProblem).toHaveBeenCalledWith('Could not pull that item.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Permitir' }));
+    await waitFor(() => expect(props.onProblem).toHaveBeenCalledWith('No se ha podido traer.'));
     expect(logged).toHaveBeenCalledWith('[Atlas VTT Connect] Pull failed:', cause);
     logged.mockRestore();
   });
@@ -47,8 +47,8 @@ describe('Shared with me list push requests', () => {
     const item = { item: 'n'.repeat(22), kind: 'note' as const, title: 'Cave', version: 'v'.repeat(43), size: 1, state: 'new' as const };
     const service = { refresh: vi.fn(async () => ({ personId: 'ana', items: [item] })), pull: vi.fn(async () => { throw cause; }), pullPushed: vi.fn() };
     render(<SharedWithMeList service={service as never} people={[{ personId: 'ana', name: 'Ana' }]} pushes={[]} dismissPush={vi.fn()} onPulled={vi.fn()} onProblem={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Pull' }));
-    expect((await screen.findByRole('alert')).textContent).toBe('Could not pull that item.');
+    fireEvent.click(await screen.findByRole('button', { name: 'Traer' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('No se ha podido traer.');
     expect(logged).toHaveBeenCalledWith('[Atlas VTT Connect] Pull failed:', cause);
     logged.mockRestore();
   });
@@ -56,7 +56,7 @@ describe('Shared with me list push requests', () => {
   it('Decline only dismisses', () => {
     const pullPushed = vi.fn(async () => ({ kind: 'created' as const, path: 'x' }));
     const props = renderList(pullPushed);
-    fireEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rechazar' }));
     expect(props.dismissPush).toHaveBeenCalledWith(PUSH);
     expect(pullPushed).not.toHaveBeenCalled();
   });

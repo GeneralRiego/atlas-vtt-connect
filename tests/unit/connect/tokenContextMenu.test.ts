@@ -25,7 +25,7 @@ function setup(options: { token?: DockToken | null; items?: () => MenuItem[] } =
   };
   const players = new Set<string>();
   const items = options.items ?? ((): MenuItem[] => [{
-    label: 'Controlled by', icon: 'users',
+    label: 'Controlado por', icon: 'users',
     submenu: ['Ana', 'Bea'].map((name): MenuItem => ({ label: name, checked: players.has(name), keepOpen: true, onClick: () => { if (!players.delete(name)) players.add(name); } })),
   }]);
   const stop = watchTokenContextMenu(view, { items, setIcon: (element, name) => { element.dataset.icon = name; } });
@@ -38,14 +38,14 @@ describe("Connect in Atlas's right-click menu of a token", () => {
   beforeEach(() => { document.body.replaceChildren(); vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it('adds "Controlled by" before Delete when the menu opens over a token', async () => {
+  it('adds "Controlado por" before Delete when the menu opens over a token', async () => {
     const t = setup();
     t.rightPress();
     const menu = atlasMenu();
     await vi.advanceTimersByTimeAsync(0);
     expect(menu.lastElementChild?.textContent).toBe('Delete');
     const row = t.rows()[0]!;
-    expect(row.textContent).toBe('Controlled by');
+    expect(row.textContent).toBe('Controlado por');
     expect(row.nextElementSibling?.previousElementSibling).toBe(row);
     expect(menu.children[1]?.classList.contains('atlas-connect-ctx')).toBe(true);
   });

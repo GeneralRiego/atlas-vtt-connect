@@ -10,7 +10,7 @@ describe('tagDisplayOf: labels, highlights and hidden end tags', () => {
   it('inline: a label over the start tag, the covered text highlighted, the end tag hidden', () => {
     const text = 'A %%[!only|Ana, Ben]%%for two%%[!end]%% B';
     const display = tagDisplayOf(text, 'inline-only');
-    expect(display.labels).toEqual([{ from: 2, to: at(text, 'for'), tone: 'only', text: 'Only Ana, Ben' }]);
+    expect(display.labels).toEqual([{ from: 2, to: at(text, 'for'), tone: 'only', text: 'Solo Ana, Ben' }]);
     expect(display.highlights).toEqual([{ from: at(text, 'for'), to: at(text, '%%[!end'), tone: 'only', depth: 0 }]);
     expect(display.hidden).toEqual([{ from: at(text, '%%[!end'), to: text.lastIndexOf(' B') }]);
   });
@@ -18,7 +18,7 @@ describe('tagDisplayOf: labels, highlights and hidden end tags', () => {
   it('labels each kind in sentence case with its own tone', () => {
     const text = '%%[!private]%%a%%[!end]%%%%[!public]%%b%%[!end]%%%%[! EXCEPT | Cara ]%%c%%[!end]%%';
     expect(tagDisplayOf(text, 'inline-only').labels.map(({ tone, text: label }) => [tone, label]))
-      .toEqual([['private', 'Private'], ['public', 'Public'], ['except', 'Except Cara']]);
+      .toEqual([['private', 'Privado'], ['public', 'Público'], ['except', 'Menos Cara']]);
   });
 
   it('block: tags on their own lines cover the lines between', () => {
@@ -45,7 +45,7 @@ describe('tagDisplayOf: labels, highlights and hidden end tags', () => {
     expect(display).toEqual({ labels: [], highlights: [], hidden: [{ from: 2, to: 12 }] });
   });
 
-  it('malformed: an "Unreadable tag" label in the private colour, highlighting to its end', () => {
+  it('malformed: an "Etiqueta ilegible" label in the private colour, highlighting to its end', () => {
     const text = '%%[!secret]%%x%%[!end]%%';
     const display = tagDisplayOf(text, 'inline-only');
     expect(display.labels[0]).toMatchObject({ tone: 'private', text: UNREADABLE_TAG_LABEL });

@@ -63,8 +63,8 @@ describe("migration from the fork's 0.6 plugin data", () => {
     expect(step).toEqual({ result: 'none', done: false, unreadable: DATA });
     expect(store.forkStepDone('settings')).toBe(false);
     expect(store.get().playerName).toBe('');
-    expect(failureNotice('settings', step.unreadable)).toContain(`Check that ${DATA} is whole`);
-    expect(failureNotice('settings')).toContain(`Check that ${FORK_SETTINGS_FILE} is whole`);
+    expect(failureNotice('settings', step.unreadable)).toContain(`Comprueba que ${DATA} está completo`);
+    expect(failureNotice('settings')).toContain(`Comprueba que ${FORK_SETTINGS_FILE} está completo`);
   });
 
   it('the whole migration reports which file was not whole', async () => {

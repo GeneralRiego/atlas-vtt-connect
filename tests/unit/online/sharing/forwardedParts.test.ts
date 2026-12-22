@@ -65,7 +65,7 @@ describe('restricted parts the recipient gets arrive marked (sender side)', () =
     note.text = 'Open.\n%%[!end]%%\nRest.';
     expect(await notes.list(as('ana'), 'gm')).toEqual([]);
     expect(await notes.open(as('ana'), item!.item, 'gm')).toBeNull();
-    expect(await notes.previewNote(as('ana'), 'Lore/Note.md', 'gm')).toContain('line 2');
+    expect(await notes.previewNote(as('ana'), 'Lore/Note.md', 'gm')).toContain('línea 2');
   });
 
   it('the preview shows the tags with the sender’s names', async () => {

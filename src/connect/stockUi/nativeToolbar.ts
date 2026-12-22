@@ -180,7 +180,7 @@ export class NativeToolbar implements PanelHost {
     const head = make('div', 'atlas-connect-tray__head');
     head.appendChild(make('span', 'atlas-connect-tray__title', spec.title));
     const close = make('button', 'btn btn--ghost btn--icon btn--sm');
-    close.setAttribute('aria-label', `Close ${spec.title}`);
+    close.setAttribute('aria-label', `Cerrar ${spec.title}`);
     this.env.setIcon(close, 'x');
     close.addEventListener('click', () => this.closePanel(bar, spec.id));
     head.appendChild(close);
@@ -233,7 +233,7 @@ export class NativeToolbar implements PanelHost {
     const tabMenu = (event: MouseEvent): void => {
       const hit = this.tabAt(bar.view, event.target);
       if (!hit) return;
-      // Each section is a list under its heading ("Present to" › the players), as under the scene in the Scenes menu.
+      // Each section is a list under its heading ("Mostrar a" › the players), as under the scene in the Scenes menu.
       const items = (): MenuItem[] => {
         const live = (this.env.view(bar.view.viewId) ?? bar.view).tabs().find((candidate) => candidate.tabId === hit.tab.tabId);
         return live ? this.tabSections(bar.view, live).map(({ heading, items: rows }): MenuItem => ({ label: heading, icon: 'users', submenu: rows })) : [];
@@ -333,7 +333,7 @@ export class NativeToolbar implements PanelHost {
     }
     if (this.records.sceneTabSections.size > 0 && bar.view.tabs().length > 0 && this.sceneItems(bar.view).length > 0) {
       keep.add('menu:scenes');
-      this.draw(bar, 'menu:scenes', order++, { icon: 'layout-list', label: 'Scenes', active: bar.menu?.name === 'scenes', badge: null, onClick: () => this.toggleMenu(bar, 'scenes', () => this.sceneItems(this.env.view(bar.view.viewId) ?? bar.view)) });
+      this.draw(bar, 'menu:scenes', order++, { icon: 'layout-list', label: 'Escenas', active: bar.menu?.name === 'scenes', badge: null, onClick: () => this.toggleMenu(bar, 'scenes', () => this.sceneItems(this.env.view(bar.view.viewId) ?? bar.view)) });
     }
     for (const [key, element] of [...bar.items]) {
       if (keep.has(key)) continue;

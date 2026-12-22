@@ -55,7 +55,7 @@ const GM_GRID: GridState = {
   unitType: 'meters', unitDistance: 1.5, measurementType: 'units', scale: 1, mapScale: 1, autoDetect: false,
 };
 const COLLECTION: CollectionGridDefaults = {
-  unitType: 'yards', unitDistance: 2, measurementMode: 'abstract', abstractRangeBands: [{ name: 'Close', maxSquares: 2 }], diagonalRule: 'alternating', coneAngle: 53.13,
+  unitType: 'yards', unitDistance: 2, measurementMode: 'abstract', abstractRangeBands: [{ name: 'Cerrar', maxSquares: 2 }], diagonalRule: 'alternating', coneAngle: 53.13,
 };
 const WIDGETS: Record<string, AnyWidget> = {
   torches: { id: 'torches', type: 'counter', label: 'Torches', icon: 'flame', visible: true, visibleToPlayers: true, value: 0, order: 0 },

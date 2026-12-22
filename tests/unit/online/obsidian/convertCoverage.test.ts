@@ -49,7 +49,7 @@ const TOKEN_CHECKS: Checks<KeysOfUnion<TokenEntity>> = {
   },
   name: field('hero', 'name', 'Anna'),
   statblockPath: (t) => {
-    expect(tokenOf(t.full, 'imp').name).toBe('Unknown Creature');
+    expect(tokenOf(t.full, 'imp').name).toBe('Criatura desconocida');
     for (const token of Object.values(t.full.input.objects.tokens)) expect(token).not.toHaveProperty('statblockPath');
   },
   statblockName: field('goblin', 'name', 'Goblin'),
@@ -169,7 +169,7 @@ const MEASUREMENT_CHECKS: Checks<keyof CollectionGridDefaults> = {
   unitType: (t) => expect(t.full.player.measurement.unitType).toBe('yards'),
   unitDistance: (t) => expect(t.full.player.measurement.unitDistance).toBe(2),
   measurementMode: (t) => expect(t.full.player.measurement.mode).toBe('abstract'),
-  abstractRangeBands: (t) => expect(t.full.player.measurement.rangeBands).toEqual([{ name: 'Close', maxSquares: 2 }]),
+  abstractRangeBands: (t) => expect(t.full.player.measurement.rangeBands).toEqual([{ name: 'Cerrar', maxSquares: 2 }]),
   diagonalRule: (t) => expect(t.full.player.measurement.diagonalRule).toBe('alternating'),
   coneAngle: (t) => expect(t.full.player.measurement.coneAngle).toBe(53.13),
 };

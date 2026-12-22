@@ -24,10 +24,10 @@ export const STOCK_WATCH_MS = 1_000;
 export const LAYOUT_READY_FALLBACK_MS = 5_000;
 
 /** Every notice about a missing or wrong Atlas ends here: the README names the Atlas build to install. */
-const SEE_README = "See Connect's README for the Atlas build to install.";
-export const MISSING_ATLAS_NOTICE = `Connect for Atlas VTT: Install or enable Atlas VTT. ${SEE_README}`;
-export const NO_API_NOTICE = `Connect for Atlas VTT: this Atlas VTT has no extension API yet. ${SEE_README}`;
-export const oldApiNotice = (found: string): string => `Connect for Atlas VTT needs extension API ${SUPPORTED_MAJOR}.x (found ${found}). ${SEE_README}`;
+const SEE_README = "Mira en el README de Connect qué versión de Atlas instalar.";
+export const MISSING_ATLAS_NOTICE = `Connect for Atlas VTT: instala o activa Atlas VTT. ${SEE_README}`;
+export const NO_API_NOTICE = `Connect for Atlas VTT: este Atlas VTT aún no tiene la API de extensiones. ${SEE_README}`;
+export const oldApiNotice = (found: string): string => `Connect for Atlas VTT necesita la API de extensiones ${SUPPORTED_MAJOR}.x (tienes ${found}). ${SEE_README}`;
 
 function isAtlasApi(value: unknown): value is AtlasApi {
   const api = value as Partial<AtlasApi> | null;
@@ -204,7 +204,7 @@ export class AtlasLink {
       // `connect` may have succeeded before `startWith` threw: take its registrations off Atlas again.
       release.run();
       console.error('Connect for Atlas VTT could not start on this Atlas:', error);
-      this.notify(`Connect for Atlas VTT could not start: ${error instanceof Error ? error.message : String(error)}`);
+      this.notify(`Connect for Atlas VTT no ha podido arrancar: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 

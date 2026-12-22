@@ -75,7 +75,7 @@ describe('a split party end to end', () => {
     });
     expect(after.slice(0, 2).map((message) => message.type)).toEqual(['scene-clear', 'scene-snapshot']);
     expect(after[1]?.type === 'scene-snapshot' && after[1].scene.sceneId).toBe(a);
-    expect(w.notices).toContain('ben went back to the presented scene: Bridge was closed.');
+    expect(w.notices).toContain('De vuelta en la escena mostrada: ben. Se ha cerrado Bridge.');
     // An older page given Ben's frames follows every move with no gap in its sequence, and ends on Ambush as sent.
     expect(olderReplay(ben.frames)).toEqual({ scene: w.hub.slotOf(ben.playerId)!.lastSent, resyncs: 0 });
   });

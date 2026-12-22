@@ -39,9 +39,9 @@ describe("the Edit Token dialog's section of what players see", () => {
     expect(spec.columns).toEqual([THIS_TOKEN_LABEL, everyTokenLabel('Goblin')]);
     expect(spec.rows.map((row) => row.label)).toEqual(['HP', 'Mana']);
     const [own, every] = spec.rows[0]!.choices;
-    expect(own!.options.map((option) => option.label)).toEqual([sameAsStatblockLabel('Goblin'), 'Bar and numbers', 'Bar only', 'Number only', 'Hidden']);
-    expect(every!.options[0]!.label).toBe('Map default (shown)');
-    expect(collectionDefaultLabel(DEFINITIONS[1]!)).toBe('Map default (hidden)');
+    expect(own!.options.map((option) => option.label)).toEqual([sameAsStatblockLabel('Goblin'), 'Barra y números', 'Solo la barra', 'Solo el número', 'Oculto']);
+    expect(every!.options[0]!.label).toBe('Lo normal del mapa (se ve)');
+    expect(collectionDefaultLabel(DEFINITIONS[1]!)).toBe('Lo normal del mapa (oculto)');
     expect([own!.value, every!.value]).toEqual(['', '']);
   });
 
@@ -60,7 +60,7 @@ describe("the Edit Token dialog's section of what players see", () => {
   it('offers only the token level, defaulting to the map, for a token without a statblock', () => {
     const spec = setup({}).section()!;
     expect(spec.columns).toEqual([THIS_TOKEN_LABEL]);
-    expect(spec.rows[1]!.choices.map((choice) => choice.options[0]!.label)).toEqual(['Map default (hidden)']);
+    expect(spec.rows[1]!.choices.map((choice) => choice.options[0]!.label)).toEqual(['Lo normal del mapa (oculto)']);
   });
 
   it("is the GM's only: nothing for a plain token, a player's view, a remote one, or a token without resources", () => {

@@ -40,9 +40,9 @@ class AnswerModal<T> extends Modal {
     if (this.asking) return;
     this.asking = true;
     void confirmAction({
-      title: 'Close without saving?',
-      message: ['You edited the result. Closing now discards your edits and changes nothing in the note.'],
-      confirmLabel: 'Close', destructive: true,
+      title: '¿Cerrar sin guardar?',
+      message: ['Has editado el resultado. Si cierras ahora, se pierden tus cambios y la nota queda como estaba.'],
+      confirmLabel: 'Cerrar', destructive: true,
     }).then((yes) => {
       this.asking = false;
       if (yes) super.close();
@@ -59,14 +59,14 @@ class AnswerModal<T> extends Modal {
 
 export function askUpdateChoice(app: App, context: UpdateContext): Promise<AskResult | null> {
   return new Promise((resolve) => {
-    new AnswerModal<AskResult>(app, 'Shared note changed', 'atlas-merge-choice-modal',
+    new AnswerModal<AskResult>(app, 'Ha cambiado una nota compartida', 'atlas-merge-choice-modal',
       (answer) => <UpdateChoiceForm title={context.title} personName={context.personName} onAnswer={answer} />, resolve).open();
   });
 }
 
 export function openMergePage(app: App, request: MergeRequest): Promise<MergeAnswer | null> {
   return new Promise((resolve) => {
-    new AnswerModal<MergeAnswer>(app, `Merge · ${request.context.title}`, 'atlas-merge-modal',
+    new AnswerModal<MergeAnswer>(app, `Combinar · ${request.context.title}`, 'atlas-merge-modal',
       (answer, setDirty) => (
         <MergeView onEdited={setDirty} chunks={request.chunks} preview={request.preview} conflictDefault={request.conflictDefault}
           onSave={answer} onCancel={() => answer(null)} />

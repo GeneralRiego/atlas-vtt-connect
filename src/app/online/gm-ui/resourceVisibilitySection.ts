@@ -11,22 +11,22 @@ import { statblockKey, statblockLabel, RESOURCE_SHOWS, type ResourceShow, type R
 import type { EditTokenChoice, EditTokenSectionProvider, EditTokenSectionSpec } from './editTokenSection';
 
 export const RESOURCE_SHOW_LABELS: Readonly<Record<ResourceShow, string>> = {
-  both: 'Bar and numbers',
-  bar: 'Bar only',
-  numbers: 'Number only',
-  hidden: 'Hidden',
+  both: 'Barra y números',
+  bar: 'Solo la barra',
+  numbers: 'Solo el número',
+  hidden: 'Oculto',
 };
-export const PLAYERS_SEE_TITLE = 'Players see';
-export const THIS_TOKEN_LABEL = 'This token';
+export const PLAYERS_SEE_TITLE = 'Los jugadores ven';
+export const THIS_TOKEN_LABEL = 'Este token';
 
 /** The heading over a statblock's choices. */
-export const everyTokenLabel = (statblock: string): string => `Every ${statblock}`;
+export const everyTokenLabel = (statblock: string): string => `Todos los ${statblock}`;
 /** The choice that leaves it to the collection, saying what that shows. */
-export const collectionDefaultLabel = (definition: ResourceDefinition): string => `Map default (${AUDIENCE_LABELS[playerAudience(definition)]})`;
+export const collectionDefaultLabel = (definition: ResourceDefinition): string => `Lo normal del mapa (${AUDIENCE_LABELS[playerAudience(definition)]})`;
 /** What the collection's own choice (Atlas 0.20's player audience) reads as for the GM. */
-const AUDIENCE_LABELS = { everyone: 'shown', party: 'party only', opponents: 'enemies only', hidden: 'hidden' } as const;
+const AUDIENCE_LABELS = { everyone: 'se ve', party: 'solo el grupo', opponents: 'solo los enemigos', hidden: 'oculto' } as const;
 /** A token's choice that leaves it to its statblock. */
-export const sameAsStatblockLabel = (statblock: string): string => `Same as every ${statblock}`;
+export const sameAsStatblockLabel = (statblock: string): string => `Igual que todos los ${statblock}`;
 
 export interface ResourceVisibilityMenuDeps {
   views: Pick<AtlasExtension['views'], 'list' | 'snapshot'>;

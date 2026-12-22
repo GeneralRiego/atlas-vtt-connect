@@ -16,35 +16,35 @@ const commands = (): PaletteCommand[] => harness.ui.palette(harness.scene.view).
 const command = (label: string): PaletteCommand | undefined => commands().find((entry) => entry.label === label);
 
 describe('Online play in the command palette', () => {
-  it('is the section "Online play", which always offers the online session panel', () => {
-    expect(harness.ui.palette(harness.scene.view).map((section) => section.title)).toEqual(['Online play']);
-    expect(command('Stop online session')).toBeUndefined();
-    expect(command('Stop presenting')).toBeUndefined();
-    expect(command('Online session')).toMatchObject({ icon: 'network', keywords: ['online', 'players', 'join', 'link', 'host'] });
-    command('Online session')!.run();
+  it('is the section "Juego en línea", which always offers the online session panel', () => {
+    expect(harness.ui.palette(harness.scene.view).map((section) => section.title)).toEqual(['Juego en línea']);
+    expect(command('Terminar sesión en línea')).toBeUndefined();
+    expect(command('Dejar de mostrar')).toBeUndefined();
+    expect(command('Sesión en línea')).toMatchObject({ icon: 'network', keywords: ['online', 'players', 'join', 'link', 'host'] });
+    command('Sesión en línea')!.run();
     expect(harness.ui.panelContainer('online', harness.scene.view)).not.toBeNull();
   });
 
   it('offers Present to players for an open scene not presented, and Stop presenting while one is', async () => {
     expect(commands().map((entry) => entry.id)).toEqual(['online-session', 'present-to-players']);
-    await act(async () => { command('Present to players')!.run(); });
+    await act(async () => { command('Mostrar a los jugadores')!.run(); });
     expect(harness.atlas.presentation.current()).toMatchObject({ tabId: 'tavern' });
-    expect(command('Present to players')).toBeUndefined();
-    command('Stop presenting')!.run();
+    expect(command('Mostrar a los jugadores')).toBeUndefined();
+    command('Dejar de mostrar')!.run();
     expect(harness.atlas.presentation.current()).toBeNull();
   });
 
   it('offers to present again once the view shows another tab', () => {
     harness.present(harness.scene.view, harness.scene.tavern);
-    expect(command('Present to players')).toBeUndefined();
+    expect(command('Mostrar a los jugadores')).toBeUndefined();
     harness.scene.tabs.getState().setActiveTab(harness.scene.dungeon);
-    expect(command('Present to players')).toBeDefined();
-    expect(command('Stop presenting')).toBeDefined();
+    expect(command('Mostrar a los jugadores')).toBeDefined();
+    expect(command('Dejar de mostrar')).toBeDefined();
   });
 
   it('offers Stop online session while hosting', () => {
     harness.host();
-    command('Stop online session')!.run();
+    command('Terminar sesión en línea')!.run();
     expect(harness.service.stop).toHaveBeenCalledOnce();
   });
 
@@ -55,9 +55,9 @@ describe('Online play in the command palette', () => {
 
   it('is read again, not stale: a session that starts or a scene presented shows in the next draw', () => {
     onlineSessionStore.setState({ status: 'hosting' });
-    expect(command('Stop online session')).toBeDefined();
+    expect(command('Terminar sesión en línea')).toBeDefined();
     onlineSessionStore.setState({ status: 'idle' });
-    expect(command('Stop online session')).toBeUndefined();
+    expect(command('Terminar sesión en línea')).toBeUndefined();
   });
 });
 
@@ -65,7 +65,7 @@ describe('Online play in the map\'s More options menu', () => {
   const items = (): string[] => harness.ui.viewMenu(harness.scene.view).map((item) => item.label);
 
   it('offers "Online session…", which opens the panel, and Present to players', () => {
-    expect(items()).toEqual(['Online session…', 'Present to players']);
+    expect(items()).toEqual(['Sesión en línea…', 'Mostrar a los jugadores']);
     harness.ui.viewMenu(harness.scene.view)[0]!.onClick!();
     expect(harness.ui.panelContainer('online', harness.scene.view)).not.toBeNull();
   });
@@ -73,7 +73,7 @@ describe('Online play in the map\'s More options menu', () => {
   it('offers Stop presenting while a scene is presented, and Present to players runs the presentation', async () => {
     await act(async () => { harness.ui.viewMenu(harness.scene.view)[1]!.onClick!(); });
     expect(harness.atlas.presentation.current()).toMatchObject({ tabId: 'tavern' });
-    expect(items()).toEqual(['Online session…', 'Stop presenting']);
+    expect(items()).toEqual(['Sesión en línea…', 'Dejar de mostrar']);
     harness.ui.viewMenu(harness.scene.view)[1]!.onClick!();
     expect(harness.atlas.presentation.current()).toBeNull();
   });

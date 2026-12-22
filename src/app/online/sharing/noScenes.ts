@@ -4,7 +4,7 @@
  */
 import type { ScenesApi } from '@atlas-vtt/api-types';
 
-export const MAPS_NEED_ATLAS_TEXT = 'Sharing maps needs an Atlas VTT with the extension API. Notes share as usual.';
+export const MAPS_NEED_ATLAS_TEXT = 'Para compartir mapas hace falta un Atlas VTT con la API de extensiones. Las notas se comparten como siempre.';
 
 const refuse = (): Promise<never> => Promise.reject(new Error(MAPS_NEED_ATLAS_TEXT));
 

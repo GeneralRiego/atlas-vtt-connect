@@ -67,7 +67,7 @@ describe('a re-pull where Atlas can replace the received map', () => {
     expect(await pullMap(withViews, newer(changedArt))).toEqual({ kind: 'cancelled' });
     // Nothing is pulled for a scene that cannot be replaced now.
     expect(images).not.toHaveBeenCalled();
-    expect(notify).toHaveBeenCalledWith(`Inn is open in a map view. ${CLOSE_TO_UPDATE}`);
+    expect(notify).toHaveBeenCalledWith(`Inn está abierto en una vista de mapa. ${CLOSE_TO_UPDATE}`);
     expect(files.get(MAP)).toBe(before);
     expect(scenes.replaceMap).not.toHaveBeenCalled();
     expect(pulled.get(TABLE_ID, 'ana', ITEM)!.version).toBe('V'.repeat(43));
@@ -86,14 +86,14 @@ describe('a re-pull where Atlas can replace the received map', () => {
   it('a scene received before Atlas could replace one (the fork made it) gets the new version as a new scene that later pulls follow, and the honest question', async () => {
     const { files, atlas, pulled, scenes, confirmUpdate, notify, deps } = await setup();
     // The fork's preview received this map: Connect did not add its scene, so its record is not marked replaceable.
-    const sceneId = atlas.scenes.addScene({ name: 'Inn', collectionId: 'Shared with me', mapPath: MAP });
+    const sceneId = atlas.scenes.addScene({ name: 'Inn', collectionId: 'Compartido conmigo', mapPath: MAP });
     atlas.scenes.setMap(MAP, { background: null, grid: null, objects: { tokens: {}, texts: {}, drawings: {}, fog: {} } });
     const record = pulled.put({ tableId: TABLE_ID, from: 'ana', item: ITEM, kind: 'map', path: MAP, version: 'V'.repeat(43), pulledAt: 1, sceneId });
     await pulled.writeBase(record, files.get(MAP)!);
     const outcome = await pullMap(deps({}), newer(playerSafe));
     expect(outcome).toEqual({ kind: 'updated', path: `${SCENES}/Inn (2).atlasmap` });
     expect(scenes.replaceMap).not.toHaveBeenCalled();
-    expect(notify).toHaveBeenCalledWith(`The new version of Inn is a new scene, ${SCENES}/Inn (2).atlasmap: your copy came in before Atlas VTT could replace a received map.`);
+    expect(notify).toHaveBeenCalledWith(`La nueva versión de Inn es una escena nueva, ${SCENES}/Inn (2).atlasmap: tu copia llegó antes de que Atlas VTT pudiera sustituir un mapa recibido.`);
     expect(pulled.get(TABLE_ID, 'ana', ITEM)).toMatchObject({ path: `${SCENES}/Inn (2).atlasmap`, version: 'W'.repeat(43), replaceable: true });
     // Changed here, the question says both answers add a scene: Connect knows it cannot replace this copy.
     files.set(MAP, `${files.get(MAP)!} `);
@@ -123,7 +123,7 @@ describe('a re-pull where Atlas can replace the received map', () => {
     await pullMap(deps({}), input(playerSafe));
     scenes.replaceMap!.mockRejectedValueOnce(new Error('[Atlas API] replaceMap: only a scene this extension added with addToCollection can be replaced.'));
     expect(await pullMap(deps({}), newer(playerSafe))).toEqual({ kind: 'updated', path: `${SCENES}/Inn (2).atlasmap` });
-    expect(notify).toHaveBeenCalledWith(`The new version of Inn is a new scene, ${SCENES}/Inn (2).atlasmap: Atlas VTT did not replace your copy.`);
+    expect(notify).toHaveBeenCalledWith(`La nueva versión de Inn es una escena nueva, ${SCENES}/Inn (2).atlasmap: Atlas VTT no ha sustituido tu copia.`);
     expect(pulled.get(TABLE_ID, 'ana', ITEM)).toMatchObject({ path: `${SCENES}/Inn (2).atlasmap`, version: 'W'.repeat(43) });
   });
 });
@@ -158,15 +158,15 @@ describe('whether a received map is open', () => {
 describe('the question for a received map changed here', () => {
   it('says that both answers add a scene and neither replaces the receiver’s copy, with no warning style', () => {
     const dialog = mapUpdateDialog('Inn');
-    expect(dialog.title).toBe('Inn changed here and was shared again');
-    expect(dialog.message).toEqual(['Both answers add the new version as a new scene; your copy stays as it is. Take theirs makes later pulls follow the new scene; Keep both keeps them on yours.']);
-    expect(dialog.choices).toEqual([{ label: 'Keep both', value: 'both' }, { label: 'Take theirs', value: 'theirs' }]);
+    expect(dialog.title).toBe('Inn ha cambiado aquí y se ha vuelto a compartir');
+    expect(dialog.message).toEqual(['Las dos opciones añaden la nueva versión como una escena nueva y tu copia queda igual. Con Usar la suya, los próximos cambios irán a la escena nueva. Con Conservar las dos, a la tuya.']);
+    expect(dialog.choices).toEqual([{ label: 'Conservar las dos', value: 'both' }, { label: 'Usar la suya', value: 'theirs' }]);
   });
 
   it('where Atlas replaces the scene, is the fork’s: Take theirs replaces the copy, with the warning style', () => {
     const dialog = mapUpdateDialog('Inn', true);
-    expect(dialog.title).toBe('Inn changed here and was shared again');
-    expect(dialog.message).toEqual(['Keep both saves the new version as a second scene. Take theirs replaces your copy.']);
-    expect(dialog.choices).toEqual([{ label: 'Keep both', value: 'both' }, { label: 'Take theirs', value: 'theirs', style: 'warning' }]);
+    expect(dialog.title).toBe('Inn ha cambiado aquí y se ha vuelto a compartir');
+    expect(dialog.message).toEqual(['Conservar las dos guarda la nueva versión como una segunda escena. Usar la suya sustituye tu copia.']);
+    expect(dialog.choices).toEqual([{ label: 'Conservar las dos', value: 'both' }, { label: 'Usar la suya', value: 'theirs', style: 'warning' }]);
   });
 });

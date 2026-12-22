@@ -23,7 +23,7 @@ describe('the Share with… preview shows tags as labels', () => {
   });
 
   it('inline end tags leave the rest of the line; text without tags is unchanged', () => {
-    expect(piecesOf('x %%[!private]%%y%%[!end]%% z').map((piece) => piece.text)).toEqual(['x ', 'Private', 'y', ' z']);
+    expect(piecesOf('x %%[!private]%%y%%[!end]%% z').map((piece) => piece.text)).toEqual(['x ', 'Privado', 'y', ' z']);
     expect(piecesOf('plain\ntext')).toEqual([{ kind: 'text', text: 'plain\ntext', highlights: [] }]);
   });
 });

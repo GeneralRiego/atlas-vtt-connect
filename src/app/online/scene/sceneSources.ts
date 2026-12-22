@@ -156,8 +156,8 @@ export function sameSlice(a: Slice, b: Slice): boolean {
 /** Changes are batched and sent at most this often. */
 export const SCENE_TICK_MS = 50;
 
-export const SCENE_TOO_LARGE_NOTICE = 'This scene is too large to send to online players.';
-export const FOG_TRUNCATED_NOTICE = 'This scene has too much fog to show to online players.';
+export const SCENE_TOO_LARGE_NOTICE = 'Esta escena es demasiado grande para enviarla a los jugadores.';
+export const FOG_TRUNCATED_NOTICE = 'Esta escena tiene demasiada niebla para mostrarla a los jugadores.';
 
 /** What players cannot see under the fog; a lit scene's texts and drawings are checked by the raster itself (`LightingFrame.shows`). */
 export interface FogCoverages {

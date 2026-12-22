@@ -19,11 +19,11 @@ afterEach(() => {
 });
 
 describe('joining from Obsidian, through startConnect', () => {
-  it('registers "Join online session…" for every Atlas, with or without hosting or ui, and removes it on unload', async () => {
+  it('registers "Entrar en una sesión…" for every Atlas, with or without hosting or ui, and removes it on unload', async () => {
     const { atlas, connect } = connected([]);
     await vi.advanceTimersByTimeAsync(0);
     expect([...connect.commands.keys()]).toEqual(['join-online-session']);
-    expect(connect.commands.get('join-online-session')!.name).toBe('Join online session…');
+    expect(connect.commands.get('join-online-session')!.name).toBe('Entrar en una sesión…');
     const open = vi.spyOn(Modal.prototype, 'open');
     expect(connect.run('join-online-session')).toBe(true);
     expect(open).toHaveBeenCalledOnce();
@@ -56,7 +56,7 @@ describe('joining from Obsidian, through startConnect', () => {
     joinedSessionStore.setState({ session: { status: 'admitted', playerId: 'p', title: 'T', players: [], reason: null } });
     expect(connect.run('start-online-session')).toBe(true);
     await vi.advanceTimersByTimeAsync(0);
-    expect(onlineSessionStore.getState()).toMatchObject({ status: 'error', error: 'Leave the online session you joined before hosting one.' });
+    expect(onlineSessionStore.getState()).toMatchObject({ status: 'error', error: 'Sal de la sesión en la que has entrado antes de abrir la tuya.' });
     atlas.unload();
   });
 
@@ -68,7 +68,7 @@ describe('joining from Obsidian, through startConnect', () => {
     atlas.views.setActive('v1');
     await act(async () => { connect.run('online-session'); await Promise.resolve(); });
     const panel = atlas.ui!.panelContainer('online', 'v1')!;
-    const button = [...panel.querySelectorAll('button')].find((candidate) => candidate.textContent === 'Join online session…')!;
+    const button = [...panel.querySelectorAll('button')].find((candidate) => candidate.textContent === 'Entrar en una sesión…')!;
     act(() => { button.click(); });
     expect(open).toHaveBeenCalledOnce();
     atlas.unload();

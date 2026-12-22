@@ -55,35 +55,35 @@ function toolButton(parent: HTMLElement, label: string, name: ToolIconName): HTM
 }
 
 export function buildSceneDom(parent: HTMLElement): SceneDom {
-  const root = parent.createDiv({ cls: 'atlas-connect-scene table', attr: { role: 'region', 'aria-label': 'Scene' } });
-  const canvas = root.createEl('canvas', { cls: 'atlas-connect-scene__map', attr: { role: 'img', 'aria-label': 'Map' } });
+  const root = parent.createDiv({ cls: 'atlas-connect-scene table', attr: { role: 'region', 'aria-label': 'Escena' } });
+  const canvas = root.createEl('canvas', { cls: 'atlas-connect-scene__map', attr: { role: 'img', 'aria-label': 'Mapa' } });
   const bar = root.createEl('header', { cls: 'top-bar' });
   // Two floating pills over the map, as Atlas's own toolbar floats: what the session is, and the dice log.
   const info = bar.createDiv({ cls: 'top-pill top-info' });
   const connection = info.createSpan({ cls: 'connection', attr: { role: 'status' } });
   const sessionName = info.createSpan({ cls: 'session-name' });
   const message = info.createSpan({ cls: 'connection scene-message' });
-  const reconnect = info.createEl('button', { cls: 'secondary', text: 'Reconnect', attr: { type: 'button' } });
+  const reconnect = info.createEl('button', { cls: 'secondary', text: 'Reconectar', attr: { type: 'button' } });
   reconnect.hidden = true;
   const actions = bar.createDiv({ cls: 'top-pill top-actions' });
   const diceLogButton = actions.createEl('button', {
-    cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Dice log', 'aria-expanded': 'false' },
+    cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Historial de tiradas', 'aria-expanded': 'false' },
   });
   // Under the dice log's: the player's sheets, while they have any.
   const sheetButton = actions.createEl('button', {
-    cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Your sheets', 'aria-expanded': 'false' },
+    cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Tus fichas', 'aria-expanded': 'false' },
   });
   sheetButton.hidden = true;
   const handoutButton = actions.createEl('button', {
-    cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Shown image', 'aria-expanded': 'false' },
+    cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Imagen mostrada', 'aria-expanded': 'false' },
   });
   handoutButton.hidden = true;
   // Follow GM and Fit map are icon buttons of the toolbar: they start here and the scene moves them into it once the toolbar
   // has drawn its own controls (`CanvasScene`).
   const viewButtons = root.createDiv({ cls: 'toolbar-item view-buttons' });
   viewButtons.hidden = true;
-  const followButton = toolButton(viewButtons, 'Follow GM', 'locate-fixed');
-  const fitButton = toolButton(viewButtons, 'Fit map', 'maximize');
+  const followButton = toolButton(viewButtons, 'Seguir al máster', 'locate-fixed');
+  const fitButton = toolButton(viewButtons, 'Ajustar mapa', 'maximize');
   const stack = root.createDiv({ cls: 'top-stack' });
   const notes = stack.createDiv({ cls: 'top-notes' });
   const turnNotice = notes.createEl('p', { cls: 'turn-notice', attr: { role: 'status' } });
@@ -92,52 +92,52 @@ export function buildSceneDom(parent: HTMLElement): SceneDom {
   moveNotice.hidden = true;
   const diceToast = notes.createDiv({ cls: 'dice-toasts', attr: { 'aria-live': 'polite' } });
   diceToast.hidden = true;
-  const diceTray = root.createDiv({ cls: 'dice-tray', attr: { role: 'group', 'aria-label': 'Dice tray' } });
+  const diceTray = root.createDiv({ cls: 'dice-tray', attr: { role: 'group', 'aria-label': 'Bandeja de dados' } });
   diceTray.hidden = true;
-  const toolbar = root.createEl('nav', { cls: 'toolbar', attr: { 'aria-label': 'Tools' } });
+  const toolbar = root.createEl('nav', { cls: 'toolbar', attr: { 'aria-label': 'Herramientas' } });
   // The image the GM shows players (`HandoutView`).
-  const handout = root.createEl('section', { cls: 'handout', attr: { 'aria-label': 'Shown image' } });
+  const handout = root.createEl('section', { cls: 'handout', attr: { 'aria-label': 'Imagen mostrada' } });
   handout.hidden = true;
   const handoutHeader = handout.createDiv({ cls: 'handout-header' });
   const handoutTitle = handoutHeader.createEl('h2');
-  const handoutClose = handoutHeader.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Close image' } });
+  const handoutClose = handoutHeader.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Cerrar la imagen' } });
   icon(handoutClose, 'x');
-  const handoutStatus = handout.createEl('p', { cls: 'handout-status', text: 'Loading…' });
-  const handoutCanvas = handout.createEl('canvas', { cls: 'handout-canvas', attr: { role: 'img', 'aria-label': 'Shown image' } });
+  const handoutStatus = handout.createEl('p', { cls: 'handout-status', text: 'Cargando…' });
+  const handoutCanvas = handout.createEl('canvas', { cls: 'handout-canvas', attr: { role: 'img', 'aria-label': 'Imagen mostrada' } });
   // The token card under the mouse (`HoverCardView`), placed in the window's coordinates.
   const hoverCard = root.createDiv({ cls: 'hover-card' });
   hoverCard.hidden = true;
   // The fight's order, as Atlas's player window shows it, a row across the top (`InitiativeView`).
-  const initiative = root.createDiv({ cls: 'initiative-panel', attr: { role: 'region', 'aria-label': 'Initiative order' } });
+  const initiative = root.createDiv({ cls: 'initiative-panel', attr: { role: 'region', 'aria-label': 'Orden de iniciativa' } });
   initiative.hidden = true;
   // Atlas's Ctrl/Cmd+hover stat block preview of the player's tokens (`StatblockPreviewView`), in the window's coordinates.
   const statblockPreview = root.createDiv({ cls: 'statblock-preview' });
   statblockPreview.hidden = true;
-  const diceLog = root.createEl('aside', { cls: 'dice-log', attr: { 'aria-label': 'Dice log' } });
+  const diceLog = root.createEl('aside', { cls: 'dice-log', attr: { 'aria-label': 'Historial de tiradas' } });
   diceLog.hidden = true;
   const header = diceLog.createDiv({ cls: 'dice-log-header' });
   // A chevron on the pane's left edge, pointing the way the drawer goes.
-  const diceLogClose = header.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Close dice log' } });
+  const diceLogClose = header.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Cerrar el historial' } });
   icon(diceLogClose, 'chevron-right');
-  header.createEl('h2', { text: 'Dice log' });
-  const diceLogEmpty = diceLog.createEl('p', { cls: 'dice-log-empty', text: 'No rolls yet' });
-  const diceLogList = diceLog.createEl('ol', { cls: 'dice-log-list', attr: { 'aria-label': 'Rolls' } });
+  header.createEl('h2', { text: 'Historial de tiradas' });
+  const diceLogEmpty = diceLog.createEl('p', { cls: 'dice-log-empty', text: 'Aún no hay tiradas' });
+  const diceLogList = diceLog.createEl('ol', { cls: 'dice-log-list', attr: { 'aria-label': 'Tiradas' } });
   // The player's sheets (`SheetView`): the same drawer as the dice log.
-  const sheetPanel = root.createEl('aside', { cls: 'sheet-panel', attr: { 'aria-label': 'Your sheets' } });
+  const sheetPanel = root.createEl('aside', { cls: 'sheet-panel', attr: { 'aria-label': 'Tus fichas' } });
   sheetPanel.hidden = true;
   const sheetHeader = sheetPanel.createDiv({ cls: 'sheet-header' });
-  const sheetClose = sheetHeader.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Close sheets' } });
+  const sheetClose = sheetHeader.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Cerrar las fichas' } });
   icon(sheetClose, 'chevron-right');
-  sheetHeader.createEl('h2', { text: 'Your sheets' });
+  sheetHeader.createEl('h2', { text: 'Tus fichas' });
   const sheetTabs = sheetPanel.createDiv({ cls: 'sheet-tabs' });
   sheetTabs.hidden = true;
   const sheetBody = sheetPanel.createDiv({ cls: 'sheet-body' });
   // A readable pin's note (`NoteView`): the same drawer as the sheets.
-  const notePanel = root.createEl('aside', { cls: 'sheet-panel note-panel', attr: { 'aria-label': 'Note' } });
+  const notePanel = root.createEl('aside', { cls: 'sheet-panel note-panel', attr: { 'aria-label': 'Nota' } });
   notePanel.hidden = true;
   const noteHeader = notePanel.createDiv({ cls: 'sheet-header' });
-  const noteTitle = noteHeader.createEl('h2', { text: 'Note' });
-  const noteClose = noteHeader.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Close note' } });
+  const noteTitle = noteHeader.createEl('h2', { text: 'Nota' });
+  const noteClose = noteHeader.createEl('button', { cls: 'icon-button', attr: { type: 'button', 'aria-label': 'Cerrar la nota' } });
   const noteBody = notePanel.createDiv({ cls: 'note-body' });
   return {
     root, canvas, sessionName, connection, message, reconnect, diceLogButton, viewButtons, followButton, fitButton, moveNotice,

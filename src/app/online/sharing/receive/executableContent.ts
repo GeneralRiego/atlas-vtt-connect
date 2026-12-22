@@ -15,11 +15,11 @@ export type CodeKind = 'code-block' | 'dataview-inline' | 'templater' | 'html' |
 
 /** Each kind as the pull dialog names it, in this order. */
 export const CODE_KIND_LABELS: Readonly<Record<CodeKind, string>> = {
-  'code-block': 'code blocks other plugins run (such as Dataview, Datacore or JS Engine)',
-  'dataview-inline': 'inline Dataview JS (`$=`, anywhere in the note)',
-  templater: 'Templater commands',
-  html: 'embedded HTML (script, iframe, object or embed)',
-  remote: 'HTML that loads from the internet (style, img, link, audio, video or source), which can reveal your IP address',
+  'code-block': 'bloques de código que ejecutan otros plugins (como Dataview, Datacore o JS Engine)',
+  'dataview-inline': 'Dataview JS en línea (`$=`, en cualquier parte de la nota)',
+  templater: 'comandos de Templater',
+  html: 'HTML incrustado (script, iframe, object o embed)',
+  remote: 'HTML que carga cosas de internet (style, img, link, audio, video o source), que puede revelar tu dirección IP',
 };
 const KIND_ORDER = Object.keys(CODE_KIND_LABELS) as CodeKind[];
 
@@ -175,5 +175,5 @@ export function withoutCode(text: string): string {
 /** What the pull dialog says was found, as one sentence part: "Templater commands and embedded HTML (…)". */
 export function codeKindsText(kinds: readonly CodeKind[]): string {
   const labels = kinds.map((kind) => CODE_KIND_LABELS[kind]);
-  return labels.length <= 1 ? labels.join('') : `${labels.slice(0, -1).join('; ')}; and ${labels.at(-1)!}`;
+  return labels.length <= 1 ? labels.join('') : `${labels.slice(0, -1).join('; ')}; y ${labels.at(-1)!}`;
 }

@@ -14,7 +14,7 @@ import { shareable } from './registerShareCommands';
 import type { SharingScope } from './sharingScope';
 import { NO_SHARE_SESSION_TEXT, shareSessionStore, type SessionPerson } from './shareSessionStore';
 
-export const NOTE_NOT_SHARED_TEXT = 'Share this note with them first, then ask them to pull it.';
+export const NOTE_NOT_SHARED_TEXT = 'Comparte antes esta nota y luego pide que la traigan.';
 
 interface PushableItem {
   item: string;
@@ -61,7 +61,7 @@ export function registerAskToPull(plugin: SharingScope, { items, people, section
       return;
     }
     if (present.length === 0) {
-      new Notice('Nobody else in this session shares with Atlas in Obsidian.');
+      new Notice('Nadie más en esta sesión comparte con Atlas en Obsidian.');
       return;
     }
     const refused = file.extension === 'md'
@@ -79,18 +79,18 @@ export function registerAskToPull(plugin: SharingScope, { items, people, section
     }
     const item = await itemOf(file);
     if (!item) {
-      new Notice('Share this map first, then ask someone to pull it.');
+      new Notice('Comparte antes este mapa y luego pide que lo traigan.');
       return;
     }
     const person = await chooseAction({
-      title: `Ask to pull ${file.basename}`,
-      message: ['They get a prompt with Pull and Not now. They can pull it only if it is shared with them.'],
+      title: `Pedir que traigan ${file.basename}`,
+      message: ['Les sale un aviso con Traer y Ahora no. Solo pueden traerlo si lo compartes con ellos.'],
       choices: choices.map((candidate) => ({ label: candidate.name, value: candidate.personId })),
     });
     if (person) session.node.push(person, item.item, item.kind, file.basename);
   };
   plugin.addCommand({
-    id: 'ask-to-pull', name: 'Ask to pull…',
+    id: 'ask-to-pull', name: 'Pedir que lo traigan…',
     checkCallback: (checking) => {
       const file = plugin.app.workspace.getActiveFile();
       if (!shareable(file, maps) || !shareSessionStore.getState().session) return false;
@@ -100,6 +100,6 @@ export function registerAskToPull(plugin: SharingScope, { items, people, section
   });
   plugin.registerEvent(plugin.app.workspace.on('file-menu', (menu, file) => {
     if (!shareable(file, maps) || !shareSessionStore.getState().session) return;
-    menu.addItem((item) => item.setTitle('Ask to pull…').setIcon('send').onClick(() => { void askToPull(file); }));
+    menu.addItem((item) => item.setTitle('Pedir que lo traigan…').setIcon('send').onClick(() => { void askToPull(file); }));
   }));
 }

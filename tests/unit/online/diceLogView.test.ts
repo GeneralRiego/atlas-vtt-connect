@@ -9,7 +9,7 @@ function setup() {
   document.body.innerHTML = [
     '<button id="dice-log-button" aria-expanded="false"></button>',
     '<aside id="dice-log" hidden><button id="dice-log-close"></button>',
-    '<p id="dice-log-empty">No rolls yet</p><ol id="dice-log-list"></ol></aside>',
+    '<p id="dice-log-empty">Aún no hay tiradas</p><ol id="dice-log-list"></ol></aside>',
     '<button id="dice-toast" hidden></button>',
   ].join('');
   const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;

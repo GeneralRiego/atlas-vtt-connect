@@ -23,8 +23,8 @@ vi.mock('obsidian', async (importOriginal) => ({
   Notice: class { constructor(message: unknown) { seen.notices.push(message); } hide(): void {} },
 }));
 vi.mock('../../../../src/app/online/sharing/receive/ui/SharedWithMeModal', () => ({
-  SHARED_WITH_ME_LABEL: 'Shared with me',
-  NO_SHARE_SESSION_TEXT: 'Join or host an online session to see what people share with you.',
+  SHARED_WITH_ME_LABEL: 'Compartido conmigo',
+  NO_SHARE_SESSION_TEXT: 'Entra en una sesión o abre la tuya para ver lo que comparten contigo.',
   openSharedWithMeModal: (_app: unknown, service: unknown): void => { seen.opened.push(service); },
 }));
 vi.mock('../../../../src/app/ui/confirmDialog', () => ({
@@ -182,7 +182,7 @@ describe('pulling as the plugin wires it', () => {
     seen.choice = anaId;
     gm.run('ask-to-pull', 'Coin.md');
     await waitFor(() => seen.notices.some((notice) => typeof notice === 'string'), 'the notice');
-    expect(seen.notices.filter((notice) => typeof notice === 'string')).toEqual(['Share this note with them first, then ask them to pull it.']);
+    expect(seen.notices.filter((notice) => typeof notice === 'string')).toEqual(['Comparte antes esta nota y luego pide que la traigan.']);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(player.shareSessionStore.getState().pushes).toEqual([]);
     // No item id is handed out for a note nobody may have.

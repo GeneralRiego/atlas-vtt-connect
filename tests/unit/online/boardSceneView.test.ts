@@ -141,12 +141,12 @@ describe('the 3D board in the player tab', () => {
     const { view, sink } = await w.open();
     sink.session(admitted);
     sink.boardOffer?.(true);
-    const toggle = view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 2D map"]');
+    const toggle = view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el mapa en 2D"]');
     expect(toggle).not.toBeNull();
     toggle!.click();
     expect(w.board.disposed()).toBe(1);
-    expect(view.contentEl.querySelector('[aria-label="Show 3D board"]')).not.toBeNull();
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 3D board"]')!.click();
+    expect(view.contentEl.querySelector('[aria-label="Ver el tablero en 3D"]')).not.toBeNull();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el tablero en 3D"]')!.click();
     expect(w.board.calls.filter((call) => call.startsWith('create'))).toHaveLength(2);
   });
 
@@ -176,8 +176,8 @@ describe('the 3D board in the player tab', () => {
     sink.scene(playerScene());
     const buttons = view.contentEl.querySelector<HTMLElement>('.view-buttons')!;
     expect(buttons.hidden).toBe(false);
-    buttons.querySelector<HTMLButtonElement>('[aria-label="Fit map"]')!.click();
-    buttons.querySelector<HTMLButtonElement>('[aria-label="Follow GM"]')!.click();
+    buttons.querySelector<HTMLButtonElement>('[aria-label="Ajustar mapa"]')!.click();
+    buttons.querySelector<HTMLButtonElement>('[aria-label="Seguir al máster"]')!.click();
     expect(w.board.calls).toContain('fitMap');
     expect(w.board.calls.filter((call) => call === 'followGm')).toHaveLength(1);
   });
@@ -188,9 +188,9 @@ describe('the 3D board in the player tab', () => {
     sink.session(admitted);
     sink.boardOffer?.(true);
     sink.boardExtras?.({ sceneId: 's1' } as never);
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 2D map"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el mapa en 2D"]')!.click();
     w.board.calls.length = 0;
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 3D board"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el tablero en 3D"]')!.click();
     expect(w.board.calls.filter((call) => call.startsWith('setExtras'))).toEqual(['setExtras:null']);
   });
 });
@@ -249,7 +249,7 @@ describe("the player's dice on the 3D board", () => {
     const { view, sink } = await w.open();
     sink.session(admitted);
     sink.boardOffer?.(true, { rules: null });
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 2D map"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el mapa en 2D"]')!.click();
     rollD20Plus2(view.contentEl);
     expect(w.board.throws).toEqual([]);
     expect(w.rolls).toEqual([[{ d20: 1 }, 2]]);

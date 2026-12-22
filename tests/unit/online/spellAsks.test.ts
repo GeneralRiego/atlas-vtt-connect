@@ -172,7 +172,7 @@ describe('spell ask messages', () => {
     expect(message.askRules).toEqual([{ id: 'a1', rules }]);
     expect(joinAsks(message.asks, message.askWords, message.askRules)[0]!.ask.rules).toEqual(rules);
     // The cast for it takes the ask's rules and name, whatever the player sent.
-    w.send(ANA, { v: 1, type: 'map-spell', sceneId: 's1', add: { ...aimed, size: 10 }, request: 'a1', rules: { push: 99 }, name: 'Mine' });
+    w.send(ANA, { v: 1, type: 'map-spell', sceneId: 's1', add: { ...aimed, size: 10 }, request: 'a1', rules: { push: 99 }, name: 'La mía' });
     expect(spellsOf(w)[0]!.extra).toMatchObject({ rules, name: 'Fireball' });
     // A cast of the player's own takes theirs, with its name and words.
     w.send(BEN, { v: 1, type: 'map-spell', sceneId: 's1', add: { ...aimed, size: 10 }, rules: { teleport: 30 }, name: 'Misty Step', about: { line: 'Level 2 Conjuration', properties: [], text: 'You teleport.' } });

@@ -286,7 +286,7 @@ describe('OnlineJoinService', () => {
     expect(dispose).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps no name when "Remember this name" is off, and offers none next time', async () => {
+  it('keeps no name when "Recordar este nombre" is off, and offers none next time', async () => {
     const w = world();
     expect(w.service.remembersName()).toBe(true);
     expect(w.service.join(LINK, 'Ben', false)).toBeNull();

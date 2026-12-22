@@ -47,7 +47,7 @@ describe('AtlasLink', () => {
     new AtlasLink(fakeConnectPlugin(app), (atlas) => { started.push(atlas.id); return () => undefined; }, (m) => notices.push(m)).start();
     fire('atlas-vtt:api-ready', new FakeAtlas({ version: '2.0.0' }));
     fire('atlas-vtt:api-ready', new FakeAtlas({ version: '2.0.0' }));
-    expect(notices.filter((m) => m.includes('found'))).toEqual(["Connect for Atlas VTT needs extension API 1.x (found 2.0.0). See Connect's README for the Atlas build to install."]);
+    expect(notices.filter((m) => m.includes('tienes'))).toEqual(["Connect for Atlas VTT necesita la API de extensiones 1.x (tienes 2.0.0). Mira en el README de Connect qué versión de Atlas instalar."]);
     expect(notices).toHaveLength(1);
     expect(started).toEqual([]);
   });
@@ -62,7 +62,7 @@ describe('AtlasLink', () => {
       expect(notices).toEqual([]);
       vi.advanceTimersByTime(1);
       expect(notices).toEqual([MISSING_ATLAS_NOTICE]);
-      expect(MISSING_ATLAS_NOTICE).toBe("Connect for Atlas VTT: Install or enable Atlas VTT. See Connect's README for the Atlas build to install.");
+      expect(MISSING_ATLAS_NOTICE).toBe("Connect for Atlas VTT: instala o activa Atlas VTT. Mira en el README de Connect qué versión de Atlas instalar.");
     } finally {
       vi.useRealTimers();
     }
@@ -77,7 +77,7 @@ describe('AtlasLink', () => {
       new AtlasLink(fakeConnectPlugin(app), () => () => undefined, (m) => notices.push(m)).start();
       vi.advanceTimersByTime(ATLAS_GRACE_MS);
       expect(notices).toEqual([NO_API_NOTICE]);
-      expect(NO_API_NOTICE).toBe("Connect for Atlas VTT: this Atlas VTT has no extension API yet. See Connect's README for the Atlas build to install.");
+      expect(NO_API_NOTICE).toBe("Connect for Atlas VTT: este Atlas VTT aún no tiene la API de extensiones. Mira en el README de Connect qué versión de Atlas instalar.");
     } finally {
       vi.useRealTimers();
     }
@@ -121,7 +121,7 @@ describe('AtlasLink', () => {
     const link = new AtlasLink(fakeConnectPlugin(app), (atlas) => { started.push(atlas.id); return () => undefined; }, (m) => notices.push(m));
     link.start();
     fire('atlas-vtt:api-ready', new FakeAtlas({ version: '0.9.1' }));
-    expect(notices).toEqual(["Connect for Atlas VTT needs extension API 1.x (found 0.9.0). See Connect's README for the Atlas build to install."]);
+    expect(notices).toEqual(["Connect for Atlas VTT necesita la API de extensiones 1.x (tienes 0.9.0). Mira en el README de Connect qué versión de Atlas instalar."]);
     expect(started).toEqual([]);
     for (const version of ['1.0.0', '1.12.0', '1.15.0', '1.99.3']) {
       fire('atlas-vtt:api-ready', new FakeAtlas({ version }));
@@ -169,7 +169,7 @@ describe('AtlasLink', () => {
     const link = new AtlasLink(fakeConnectPlugin(app), () => () => undefined, (m) => notices.push(m));
     expect(() => link.start()).not.toThrow();
     expect(link.connected).toBeNull();
-    expect(notices).toEqual(['Connect for Atlas VTT could not start: boom']);
+    expect(notices).toEqual(['Connect for Atlas VTT no ha podido arrancar: boom']);
     expect(error).toHaveBeenCalled();
     error.mockRestore();
   });
@@ -186,7 +186,7 @@ describe('AtlasLink', () => {
     link.start();
     expect(() => fire('atlas-vtt:api-ready', new FakeAtlas())).not.toThrow();
     expect(link.connected).toBeNull();
-    expect(notices.at(-1)).toBe('Connect for Atlas VTT could not start: bad start');
+    expect(notices.at(-1)).toBe('Connect for Atlas VTT no ha podido arrancar: bad start');
     fail = false;
     fire('atlas-vtt:api-ready', new FakeAtlas());
     expect(link.connected?.id).toBe('atlas-vtt-connect');
@@ -236,10 +236,10 @@ describe('AtlasLink', () => {
         const { link, notices } = stockLink('0.14.0');
         vi.advanceTimersByTime(STOCK_GRACE_MS);
         expect(link.connected).toBeNull();
-        expect(notices).toEqual(['Connect needs Atlas VTT 0.15 or later (found 0.14.0)']);
+        expect(notices).toEqual(['Connect necesita Atlas VTT 0.15 o posterior (tienes 0.14.0)']);
         vi.advanceTimersByTime(STOCK_WATCH_MS * 3 + ATLAS_GRACE_MS);
         expect(link.connected).toBeNull();
-        expect(notices).toEqual(['Connect needs Atlas VTT 0.15 or later (found 0.14.0)']);
+        expect(notices).toEqual(['Connect necesita Atlas VTT 0.15 o posterior (tienes 0.14.0)']);
       } finally {
         vi.useRealTimers();
       }
@@ -256,7 +256,7 @@ describe('AtlasLink', () => {
         vi.advanceTimersByTime(STOCK_WATCH_MS);
         expect(link.connected).toBeNull();
         expect(stops).toEqual(['stop']);
-        expect(notices).toEqual(['Connect needs Atlas VTT 0.15 or later (found 0.14.0)']);
+        expect(notices).toEqual(['Connect necesita Atlas VTT 0.15 o posterior (tienes 0.14.0)']);
         plugins['atlas-vtt'] = { ...atlas, manifest: { version: '0.15.1' } } as never;
         vi.advanceTimersByTime(STOCK_WATCH_MS);
         expect(link.connected).not.toBeNull();
@@ -291,7 +291,7 @@ describe('AtlasLink', () => {
       const link = new AtlasLink(fakeConnectPlugin(app), () => () => undefined, (m) => notices.push(m));
       link.start();
       expect(link.connected).toBeNull();
-      expect(notices).toEqual(['Connect needs Atlas VTT 0.15 or later (found 0.14.2)']);
+      expect(notices).toEqual(['Connect necesita Atlas VTT 0.15 o posterior (tienes 0.14.2)']);
     });
   });
 });

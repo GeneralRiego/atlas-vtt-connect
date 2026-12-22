@@ -31,7 +31,7 @@ import { CHARACTER_SHEETS_FOLDER, vaultCharacterFiles } from './obsidian/charact
 
 export type { HostedSharingHooks } from './hostedSession';
 
-const HOSTING_WHILE_JOINED = 'Leave the online session you joined before hosting one.';
+const HOSTING_WHILE_JOINED = 'Sal de la sesión en la que has entrado antes de abrir la tuya.';
 
 /** Connect's own settings, as `ConnectSettingsStore` keeps them. */
 export interface SessionSettings {

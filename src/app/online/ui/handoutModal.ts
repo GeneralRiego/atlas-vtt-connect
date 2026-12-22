@@ -7,7 +7,7 @@ const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', '
 export class HandoutModal extends FuzzySuggestModal<TFile> {
   constructor(app: App, private readonly pick: (file: TFile) => void) {
     super(app);
-    this.setPlaceholder('Pick an image to show your players');
+    this.setPlaceholder('Elige una imagen para mostrar a tus jugadores');
   }
 
   getItems(): TFile[] {

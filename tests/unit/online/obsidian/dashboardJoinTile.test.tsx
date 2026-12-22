@@ -1,4 +1,4 @@
-/** The Atlas dashboard's "Join online session" tile opens the Join dialog, as the command does (API `ui`). */
+/** The Atlas dashboard's "Entrar en una sesión" tile opens the Join dialog, as the command does (API `ui`). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Modal } from 'obsidian';
 import { connected } from '../../connect/hostingFixtures';
@@ -15,7 +15,7 @@ describe('the dashboard join tile', () => {
     const { atlas, connect } = connected(['ui']);
     await vi.advanceTimersByTimeAsync(0);
     expect(atlas.ui!.dashboardTiles()).toEqual([
-      { id: 'join-online-session', icon: 'log-in', title: 'Join online session', description: "Paste a GM's link to play", onClick: expect.any(Function) },
+      { id: 'join-online-session', icon: 'log-in', title: 'Entrar en una sesión', description: "Pega el enlace de un máster para jugar", onClick: expect.any(Function) },
     ]);
     atlas.ui!.dashboardTiles()[0]!.onClick();
     expect(open).toHaveBeenCalledOnce();

@@ -36,7 +36,7 @@ describe('openSceneTab', () => {
     const t = world(WITH_REMOTE);
     await t.open();
     const handle = t.atlas.remoteViews.latest();
-    expect(handle.options).toEqual({ title: 'Online scene', icon: 'network', reuse: true, maxDice: 20 });
+    expect(handle.options).toEqual({ title: 'Escena en línea', icon: 'network', reuse: true, maxDice: 20 });
     expect(t.leaf.setViewState).not.toHaveBeenCalled();
     expect(t.sinks).toHaveLength(1);
     t.sinks[0]!.session(admitted());

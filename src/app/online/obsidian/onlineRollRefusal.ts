@@ -5,11 +5,11 @@
  */
 import type { PlayerSessionState } from '../PlayerSession';
 
-export const ROLL_NOT_SENT_TEXT = "Couldn't send the roll. Check your connection.";
-export const ROLL_WAITING_TEXT = "The GM hasn't let you in yet.";
-export const ROLL_RECONNECTING_TEXT = 'Reconnecting to your GM. Roll again once you are back in.';
-export const ROLL_CONNECTION_LOST_TEXT = 'Lost the connection to your GM. Reconnect, then roll again.';
-export const ROLL_SESSION_ENDED_TEXT = 'The session has ended. Join again to roll.';
+export const ROLL_NOT_SENT_TEXT = "No se ha podido enviar la tirada. Comprueba tu conexión.";
+export const ROLL_WAITING_TEXT = "El máster aún no te ha dejado entrar.";
+export const ROLL_RECONNECTING_TEXT = 'Reconectando con el máster. Vuelve a tirar cuando hayas entrado.';
+export const ROLL_CONNECTION_LOST_TEXT = 'Se ha perdido la conexión con el máster. Reconecta y vuelve a tirar.';
+export const ROLL_SESSION_ENDED_TEXT = 'La sesión ha terminado. Entra otra vez para tirar.';
 
 /** Why the session refused a roll, from its state at that moment. */
 export function rollRefusal(state: PlayerSessionState | null): string {

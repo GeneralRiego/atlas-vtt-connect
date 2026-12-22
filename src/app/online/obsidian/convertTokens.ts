@@ -11,7 +11,7 @@ import type { PlayerCondition, PlayerToken, ScenePoint } from '../scene/sceneTyp
 import { NEUTRAL_BADGE_COLOR } from '../view/layers/tokenUiDrawing';
 
 /** The name of every condition players see: they receive ids and values only. */
-export const REMOTE_CONDITION_NAME = 'Condition';
+export const REMOTE_CONDITION_NAME = 'Estado';
 
 function conditionFields(conditions: readonly PlayerCondition[]): Partial<Pick<BaseToken, 'conditions' | 'conditionValues'>> {
   if (conditions.length === 0) return {};

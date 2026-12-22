@@ -33,8 +33,8 @@ describe('notes sent with Send to…', () => {
   });
 
   it('are asked about as "Ana is sending you a note: Cave"', () => {
-    expect(pushPromptText({ kind: 'note', title: 'Cave' }, 'Ana')).toBe('Ana is sending you a note: Cave');
-    expect(pushPromptText({ kind: 'map', title: 'Inn' }, 'Ana')).toBe('Ana is sending you a map: Inn');
+    expect(pushPromptText({ kind: 'note', title: 'Cave' }, 'Ana')).toBe('Ana te envía una nota: Cave');
+    expect(pushPromptText({ kind: 'map', title: 'Inn' }, 'Ana')).toBe('Ana te envía un mapa: Inn');
   });
 });
 
@@ -79,7 +79,7 @@ function setup() {
   return { commands, active, grant, push, menuItems, inSession, run: () => commands.get('send-to')!.checkCallback(false) };
 }
 
-describe('Send to…', () => {
+describe('Enviar a…', () => {
   afterEach(() => {
     shareSessionStore.setState({ session: null, people: [], pushes: [] });
     notices.splice(0);
@@ -103,7 +103,7 @@ describe('Send to…', () => {
     await vi.waitFor(() => expect(t.push).toHaveBeenCalled());
     expect(t.grant).toHaveBeenCalledWith({ tableId: T, personId: 'ben' }, 'Cave.md');
     expect(t.push).toHaveBeenCalledWith('ben', 'id:Cave.md', 'note', 'Cave');
-    expect(notices).toEqual(['Sent Cave to Ben.']);
+    expect(notices).toEqual(['Cave enviado a Ben.']);
   });
 
   it('sends nothing when nobody else is there, the choice is cancelled, or they left meanwhile', async () => {

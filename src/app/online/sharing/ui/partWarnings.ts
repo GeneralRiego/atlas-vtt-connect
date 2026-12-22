@@ -4,8 +4,8 @@ import type { PartProblems } from '../model/privateParts';
 import { END_TAG } from '../model/privateTags';
 
 const MAX_UNREADABLE_WARNINGS = 3;
-export const OLD_CALLOUTS_WARNING = 'This note still uses the old > [!private] callouts; they are kept back. Use Mark as private on the selection instead.';
-export const TAG_IN_CODE_WARNING = 'A share tag inside code or a link is not used; the rest of the note is kept back.';
+export const OLD_CALLOUTS_WARNING = 'Esta nota aún usa los recuadros antiguos > [!private], que no se comparten. Usa Marcar la selección como privada en su lugar.';
+export const TAG_IN_CODE_WARNING = 'Una etiqueta dentro de código o de un enlace no funciona. El resto de la nota no se comparte.';
 export const UNCLOSED_COMMENT_WARNING = 'A %% comment is never closed before the next tag (a %% in code counts too), so everything after it is hidden from everyone.';
 
 export function partWarnings(problems: PartProblems): string[] {
@@ -14,11 +14,11 @@ export function partWarnings(problems: PartProblems): string[] {
     ...(problems.tagInCodeOrLink ? [TAG_IN_CODE_WARNING] : []),
     ...(strayText?.oldCallout ? [OLD_CALLOUTS_WARNING] : []),
     ...(strayText && !strayText.oldCallout
-      ? [`"${strayText.text}" reads like a part tag but is not one, so everything from there on is hidden from everyone. Use Share part on the selection to mark parts.`]
+      ? [`"${strayText.text}" parece una etiqueta, pero no lo es, así que lo que sigue queda oculto para todos. Usa Compartir parte sobre la selección para marcar partes.`]
       : []),
     ...[...new Set(problems.malformed)].slice(0, MAX_UNREADABLE_WARNINGS)
-      .map((start) => `Could not read the private part tag "${start}". What it marks is hidden from everyone.`),
-    ...(problems.unclosed ? [`A private part tag is never closed with ${END_TAG}, so everything after it is hidden from everyone.`] : []),
+      .map((start) => `No se ha podido leer la etiqueta privada "${start}". Lo que marca queda oculto para todos.`),
+    ...(problems.unclosed ? [`Una etiqueta privada no se cierra con ${END_TAG}, así que lo que sigue queda oculto para todos.`] : []),
     ...(problems.unclosedComment ? [UNCLOSED_COMMENT_WARNING] : []),
   ];
 }

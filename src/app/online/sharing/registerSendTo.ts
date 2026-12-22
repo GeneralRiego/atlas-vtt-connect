@@ -13,8 +13,8 @@ import { pushRefusal } from './registerAskToPull';
 import type { SharingScope } from './sharingScope';
 import { NO_SHARE_SESSION_TEXT, shareSessionStore } from './shareSessionStore';
 
-export const SEND_TO_LABEL = 'Send to…';
-export const NOBODY_TO_SEND_TO_TEXT = 'Nobody else in this session uses Atlas in Obsidian, so there is nobody to send a note to.';
+export const SEND_TO_LABEL = 'Enviar a…';
+export const NOBODY_TO_SEND_TO_TEXT = 'Nadie más en esta sesión usa Atlas en Obsidian, así que no hay a quién enviar una nota.';
 
 export interface SendToServices {
   items: Pick<ShareItems, 'idFor'>;
@@ -42,8 +42,8 @@ export function registerSendTo(plugin: SharingScope, { items, sections, catalogu
       return;
     }
     const personId = await chooseAction({
-      title: `Send ${file.basename}`,
-      message: ['They are asked to allow it. It lands in their vault only if they do.'],
+      title: `Enviar ${file.basename}`,
+      message: ['Se les pide permiso. Solo llega a su bóveda si aceptan.'],
       choices: people.map((person) => ({ label: person.name, value: person.personId })),
     });
     // The session may have ended, or the person left, while the dialog was open.
@@ -52,7 +52,7 @@ export function registerSendTo(plugin: SharingScope, { items, sections, catalogu
     if (!personId || !now.session || now.session.tableId !== session.tableId || !person) return;
     catalogue.sent.grant({ tableId: session.tableId, personId }, file.path);
     now.session.node.push(personId, items.idFor(file.path), 'note', file.basename);
-    new Notice(`Sent ${file.basename} to ${person.name}.`);
+    new Notice(`${file.basename} enviado a ${person.name}.`);
   };
   plugin.addCommand({
     id: 'send-to', name: SEND_TO_LABEL,

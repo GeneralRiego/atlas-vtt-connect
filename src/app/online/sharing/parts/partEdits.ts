@@ -150,7 +150,7 @@ function removals(text: string, tags: readonly PartTag[]): Removal[] {
 const openAt = (parts: readonly OpenPart[], at: number): OpenPart[] =>
   parts.filter((part) => part.tag.end <= at && (part.close === null || part.close.start >= at));
 
-export const UNCLOSED_BEFORE_SELECTION = 'A part that starts before the selection is never closed, so the selection cannot be shared on its own. Close that part with Share part first.';
+export const UNCLOSED_BEFORE_SELECTION = 'Una parte que empieza antes de la selección no está cerrada, así que la selección no se puede compartir por separado. Ciérrala antes con Compartir parte.';
 
 /**
  * Shares `[from, to)` with everyone the note is shared with (see the module comment); null when nothing

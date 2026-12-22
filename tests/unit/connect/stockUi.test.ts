@@ -251,10 +251,10 @@ describe('the stock stand-in\'s ui namespace', () => {
 
       document.body.replaceChildren();
       const many = setup({ selected: [{ id: 'k1', kind: 'character', label: 'Ana' }, { id: 'k2', kind: 'token', label: 'Orc' }] });
-      many.ui.addTokenMenuItems((ctx) => (ctx.tokenKind === 'character' ? [{ label: 'Controlled by', onClick: () => undefined }] : []));
+      many.ui.addTokenMenuItems((ctx) => (ctx.tokenKind === 'character' ? [{ label: 'Controlado por', onClick: () => undefined }] : []));
       many.buttons().find((entry) => entry.dataset.icon === 'user')!.click();
       expect(many.shown[0]!.menu.titles()).toEqual(['Ana (1)']);
-      expect(many.shown[0]!.menu.entries[0]!.submenu!.titles()).toEqual(['Controlled by']);
+      expect(many.shown[0]!.menu.entries[0]!.submenu!.titles()).toEqual(['Controlado por']);
     });
 
     it('has no token button without a selection, or when no provider offers anything', () => {
@@ -269,11 +269,11 @@ describe('the stock stand-in\'s ui namespace', () => {
 
     it('offers the scene tab menu sections for each tab', () => {
       const t = setup();
-      t.ui.addSceneTabMenuSection!({ heading: 'Present to', items: (ctx) => (ctx.active ? [{ label: `Show ${ctx.name}`, onClick: () => undefined }] : []) });
+      t.ui.addSceneTabMenuSection!({ heading: 'Mostrar a', items: (ctx) => (ctx.active ? [{ label: `Show ${ctx.name}`, onClick: () => undefined }] : []) });
       t.buttons().find((button) => button.dataset.icon === 'layout-list')!.click();
       const menu = t.shown[0]!.menu;
       expect(menu.titles()).toEqual(['One']);
-      expect(menu.entries[0]!.submenu!.titles()).toEqual(['Present to', 'Show One']);
+      expect(menu.entries[0]!.submenu!.titles()).toEqual(['Mostrar a', 'Show One']);
     });
   });
 
@@ -282,7 +282,7 @@ describe('the stock stand-in\'s ui namespace', () => {
       const t = setup();
       const log: string[] = [];
       const handle = t.ui.addPanel({
-        id: 'online', title: 'Online session',
+        id: 'online', title: 'Sesión en línea',
         mount: (container, ctx) => {
           log.push(`mount:${ctx.viewId}:${ctx.kind}`);
           container.textContent = 'hello';
@@ -296,7 +296,7 @@ describe('the stock stand-in\'s ui namespace', () => {
       expect(handle.isOpen('v1')).toBe(true);
       expect(handle.isOpen()).toBe(true);
       expect(document.querySelector('.atlas-connect-window__content')?.textContent).toBe('hello');
-      expect(document.querySelector('.atlas-connect-window__title')?.textContent).toBe('Online session');
+      expect(document.querySelector('.atlas-connect-window__title')?.textContent).toBe('Sesión en línea');
       expect(t.buttons()[0]!.classList.contains('is-active')).toBe(true);
       // Opening it again brings it forward, not a second window.
       handle.open('v1');

@@ -28,7 +28,7 @@ describe('the eye\'s Present to section (spec 3.3)', () => {
     harness.host([anna]);
     split({});
     expect(harness.ui.sceneTabSectionCount()).toBe(1);
-    expect(harness.ui.sceneTabMenuSections(harness.scene.view, 'dungeon').map((section) => section.heading)).toEqual(['Present to']);
+    expect(harness.ui.sceneTabMenuSections(harness.scene.view, 'dungeon').map((section) => section.heading)).toEqual(['Mostrar a']);
     act(() => { resetOnlineSessionStore(); });
     expect(harness.ui.sceneTabSectionCount()).toBe(0);
     expect(harness.ui.sceneTabMenu(harness.scene.view, 'dungeon')).toEqual([]);
@@ -46,9 +46,9 @@ describe('the eye\'s Present to section (spec 3.3)', () => {
     harness.host([anna, ben, dan]);
     harness.present(harness.scene.view, harness.scene.tavern);
     split({ p2: 'dungeon' });
-    expect(labels('tavern')).toEqual(['Anna', 'Ben · on Dungeon', 'Dan · disconnected', 'Everyone back to the presented scene']);
+    expect(labels('tavern')).toEqual(['Anna', 'Ben · on Dungeon', 'Dan · disconnected', 'Todos de vuelta a la escena mostrada']);
     const items = harness.ui.sceneTabMenu(harness.scene.view, 'dungeon');
-    expect(items.map((item) => item.label)).toEqual(['Anna · on Tavern', 'Ben', 'Dan · on Tavern · disconnected', 'Everyone back to the presented scene']);
+    expect(items.map((item) => item.label)).toEqual(['Anna · on Tavern', 'Ben', 'Dan · on Tavern · disconnected', 'Todos de vuelta a la escena mostrada']);
     expect(items.slice(0, 3).map((item) => [item.checked, item.disabled, item.keepOpen])).toEqual([[false, false, true], [true, false, true], [false, false, true]]);
     expect(items[3]).toMatchObject({ disabled: false });
     expect(items[3]!.keepOpen).toBeUndefined();
@@ -66,7 +66,7 @@ describe('the eye\'s Present to section (spec 3.3)', () => {
     expect(menu.choose('Ben')).toBe(true);
     expect(harness.service.unassign).toHaveBeenCalledWith('p2');
     expect(menu.isOpen).toBe(true);
-    expect(menu.choose('Everyone back to the presented scene')).toBe(true);
+    expect(menu.choose('Todos de vuelta a la escena mostrada')).toBe(true);
     expect(harness.service.everyoneBack).toHaveBeenCalledOnce();
     expect(menu.isOpen).toBe(false);
   });
@@ -77,12 +77,12 @@ describe('the eye\'s Present to section (spec 3.3)', () => {
     harness.present(harness.scene.view, harness.scene.tavern);
     split({}, 4);
     expect(harness.ui.sceneTabMenu(harness.scene.view, 'dungeon').slice(0, 2)).toEqual([
-      expect.objectContaining({ label: 'At most 4 scenes at once', disabled: true }),
+      expect.objectContaining({ label: 'Como máximo 4 escenas a la vez', disabled: true }),
       expect.objectContaining({ label: 'Anna · on Tavern', disabled: true }),
     ]);
     act(() => { onlineSessionStore.setState({ players: [] }); });
     expect(harness.ui.sceneTabMenu(harness.scene.view, 'dungeon').map((item) => [item.label, item.disabled])).toEqual([
-      ['No players connected', true], ['Everyone back to the presented scene', true],
+      ['No hay jugadores conectados', true], ['Todos de vuelta a la escena mostrada', true],
     ]);
   });
 
