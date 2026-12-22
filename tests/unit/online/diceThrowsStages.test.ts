@@ -31,7 +31,7 @@ import type { DiceRollResult } from '@atlas-vtt/shared/rules';
 
 const roll = (id: string): Parameters<typeof diceThrows.throwRoll>[1] => {
   const result: DiceRollResult = { id, timestamp: 0, formula: '1d20', rolls: [{ die: 'd20', value: 7, max: 20 }], modifiers: 0, total: 7, crit: null };
-  return { result, scene: sceneFromRolls(result.rolls)!, style: throwStyle('full'), reduced: false };
+  return { result, counted: result.rolls, scene: sceneFromRolls(result.rolls)!, style: throwStyle('full'), reduced: false };
 };
 
 describe("the join page's dice stages", () => {
