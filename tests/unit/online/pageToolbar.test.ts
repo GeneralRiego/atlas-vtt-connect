@@ -26,7 +26,7 @@ function setup(available = 1000) {
 describe('the join page toolbar', () => {
   it('shows Move, Measure and Dice with tooltips and icons, Move pressed, and no native tooltip', () => {
     const { root, button } = setup();
-    for (const label of ['Mover', 'Medir', 'Dados']) expect(button(label).dataset.label).toBe(label);
+    expect(['Mover', 'Medir', 'Plantilla', 'Dados'].map((label) => button(label).dataset.label)).toEqual(['Mover', 'Medir: Línea', 'Plantilla: Círculo/Esfera', 'Dados']);
     expect(button('Mover').getAttribute('aria-pressed')).toBe('true');
     expect(root.querySelector('[data-control="laser"], [data-control="ping"]')).toBeNull();
     expect(button('Mover').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('hand'));
@@ -89,7 +89,7 @@ describe('the join page toolbar', () => {
     expect(button('Dados').classList.contains('is-active')).toBe(true);
   });
 
-  it('offers the measure shapes in a flyout and shows the shape in use', () => {
+  it('offers the measure shapes in a flyout, and names the one in use while its icon stays the ruler', () => {
     const { toolbar, calls, button, entries } = setup();
     button('Opciones de medir').click();
     expect(button('Opciones de medir').getAttribute('aria-expanded')).toBe('true');
@@ -99,7 +99,8 @@ describe('the join page toolbar', () => {
     expect(calls).toEqual(['shape cone']);
     expect(button('Opciones de medir').getAttribute('aria-expanded')).toBe('false');
     toolbar.update({ tool: 'measure', shape: 'cone' });
-    expect(button('Medir').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('triangle'));
+    expect(button('Medir').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('ruler'));
+    expect(button('Medir').dataset.label).toBe('Medir: Cono');
   });
 
   it("offers the Template tool's own shapes and Clear my templates, only while the player has some", () => {
@@ -109,8 +110,10 @@ describe('the join page toolbar', () => {
     expect(items.map((entry) => entry.textContent)).toEqual(['Línea', 'Círculo/Esfera', 'Cuadrado/Cubo', 'Cono', 'Borrar mis plantillas']);
     expect(items[4]!.disabled).toBe(true);
     items[2]!.click();
-    toolbar.update({ tool: 'template', templateShape: 'square', ownTemplates: true });
-    expect(button('Plantilla').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('square'));
+    toolbar.update({ tool: 'template', templateShape: 'line', ownTemplates: true });
+    // A line keeps the template's icon: the ruler is Measure's.
+    expect(button('Plantilla').dataset.label).toBe('Plantilla: Línea');
+    expect(button('Plantilla').querySelector<HTMLElement>('.tool-icon')?.style.getPropertyValue('--icon')).toBe(toolIconUrl('shapes'));
     expect(items[4]!.disabled).toBe(false);
     button('Opciones de plantilla').click();
     items[4]!.click();

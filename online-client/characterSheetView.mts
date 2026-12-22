@@ -1,7 +1,7 @@
 // online-client/characterSheetView.mts
 /**
  * The player's own part of the sheet drawer (`SheetView` draws the stat block above it): what they edit of the character
- * the drawer shows, in three sections beside the rolls: uses and spells, inventory, notes. Each edit goes to the GM a
+ * the drawer shows, in three sections beside the rolls: uses and spells, inventory, notes; and the manual, last. Each edit goes to the GM a
  * moment after the typing stops, as the whole sheet; the GM keeps it and sends it back to everyone who has that
  * character. A sheet the GM sends while the player is typing in it waits until they leave it, so their typing is never
  * overwritten under them. The dice in a spell's or a feature's text roll. Text only, never markup: everything comes from
@@ -11,6 +11,7 @@ import { textParts } from '../packages/atlas-host/src/sheets/sheets';
 import {
   CHARACTER_LIMITS, CHARACTER_SHEET_MAX_BYTES, COIN_KINDS, COIN_NAMES, characterSheetBytes, type CharacterSheet, type CharacterSheetEntry, type CharacterUses,
 } from '../src/app/online/tools/characterSheets';
+import { manualContent } from './manual.mts';
 import { mayHaveAdvantage, type RollMaker } from './sheetView.mts';
 
 export interface CharacterSheetViewOptions {
@@ -24,11 +25,13 @@ export interface CharacterSheetViewOptions {
   onEdit(tokenId: string, sheet: CharacterSheet): boolean;
   /** A button that asks the GM for a roll on the sheet of `tokenId`. */
   rollButton(tokenId: string, ...roll: Parameters<RollMaker>): HTMLElement;
+  /** The advantage switches, shown over the spells too: their attacks roll with the same side. */
+  sideSwitches?(): HTMLElement;
   /** How long typing must stop before an edit goes. */
   delayMs?: number;
 }
 
-const SECTIONS = [['rolls', 'Tiradas'], ['spells', 'Conjuros y usos'], ['items', 'Inventario'], ['notes', 'Notas']] as const;
+const SECTIONS = [['rolls', 'Tiradas'], ['spells', 'Conjuros y usos'], ['items', 'Inventario'], ['notes', 'Notas'], ['manual', 'Manual']] as const;
 type Section = (typeof SECTIONS)[number][0];
 
 const DETAILS: ReadonlyArray<{ key: keyof CharacterSheet['details']; label: string }> = [
@@ -51,10 +54,13 @@ export class CharacterSheetView {
   /** A sheet came while the player typed: drawn once they leave it. */
   private stale = false;
   private readonly listeners = new AbortController();
+  /** Made once, so a sheet that comes in while the player reads leaves its chapters open. */
+  private readonly manual: HTMLElement;
   /** Made once: a redraw between a press and its release on a tab would lose the click. */
   private readonly tabs: ReadonlyArray<readonly [Section, HTMLButtonElement]>;
 
   constructor(private readonly options: CharacterSheetViewOptions) {
+    this.manual = manualContent(options.body.ownerDocument);
     this.tabs = SECTIONS.map(([id, label]) => [id, this.button(label, label, () => {
       this.section = id;
       this.render();
@@ -231,9 +237,10 @@ export class CharacterSheetView {
     body.hidden = section === 'rolls';
     body.replaceChildren(...(sheet && this.picked ? {
       rolls: () => [],
-      spells: () => [this.usesSection(sheet), this.featuresSection(sheet, this.picked!)],
+      spells: () => [...(this.options.sideSwitches ? [this.options.sideSwitches()] : []), this.usesSection(sheet), this.featuresSection(sheet, this.picked!)],
       items: () => [this.coinsSection(sheet), this.inventorySection(sheet)],
       notes: () => [this.detailsSection(sheet), this.notesSection(sheet)],
+      manual: () => [this.manual],
     }[section]() : []));
   }
 

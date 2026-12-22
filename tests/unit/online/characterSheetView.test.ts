@@ -68,6 +68,21 @@ describe('the one character sheet', () => {
     expect(t.rolls.hidden).toBe(false);
   });
 
+  it('has the manual last, and keeps its open chapter when a sheet comes in', () => {
+    const t = setup();
+    t.receive([entry('hero', 'Anna')]);
+    t.open('Manual');
+    expect(t.nav.lastElementChild!.textContent).toBe('Manual');
+    const chapter = [...t.body.querySelectorAll('details')].find((details) => details.textContent!.startsWith('Estados'))!;
+    chapter.open = true;
+    t.receive([entry('hero', 'Anna', { notes: 'Hola' })]);
+    expect(chapter.isConnected && chapter.open).toBe(true);
+    expect(chapter.textContent).toContain('Derribado. ');
+    t.button('Notas').click();
+    expect(t.body.querySelector('details')).toBeNull();
+    expect(notesField(t.body).value).toBe('Hola');
+  });
+
   it('ticks uses off and gets them back, and sends the edit', () => {
     const t = setup();
     t.receive([entry('hero', 'Anna', { uses: [{ name: 'Espacios de nivel 1', max: 4, used: 1 }] })]);

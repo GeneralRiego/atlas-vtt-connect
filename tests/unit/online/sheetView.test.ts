@@ -4,13 +4,13 @@ import { buildSheet, type TokenSheet } from '../../../packages/atlas-host/src/sh
 
 let last: SheetView | null = null;
 
-function setup() {
+function setup(sides = false) {
   last?.dispose();
   document.body.replaceChildren();
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElementTagNameMap[K] => document.body.appendChild(document.createElement(tag));
-  const parts = { panel: make('aside'), body: make('div'), tabs: make('div'), sides: make('div'), closeButton: make('button'), toggleButton: make('button') };
+  const parts = { panel: make('aside'), body: make('div'), tabs: make('div'), closeButton: make('button'), toggleButton: make('button') };
   const onRoll = vi.fn(() => true);
-  const view = new SheetView({ ...parts, onRoll });
+  const view = new SheetView({ ...parts, onRoll, sides });
   last = view;
   return { view, onRoll, ...parts };
 }
@@ -86,17 +86,19 @@ describe('the sheet drawer', () => {
   });
 
   it('keeps a side on for plain clicks while its switch is on, one side at a time', () => {
-    const t = setup();
+    const t = setup(true);
+    t.panel.append(t.body);
     t.view.receive([entry('a', 'Anna')]);
     t.toggleButton.click();
-    const [up, down] = [...t.sides.querySelectorAll<HTMLButtonElement>('[role="switch"]')];
+    const switches = (): HTMLButtonElement[] => [...t.body.querySelectorAll<HTMLButtonElement>('[role="switch"]')];
+    const press = (index: number): void => switches()[index]!.click();
     const click = (text: string, init: MouseEventInit = {}): void => {
       [...t.body.querySelectorAll<HTMLButtonElement>('.sheet-roll')].find((button) => button.textContent === text)!
         .dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
     };
     const side = (value: string) => expect.objectContaining({ side: value });
-    const checked = (): Array<string | null> => [up!, down!].map((button) => button.getAttribute('aria-checked'));
-    up!.click();
+    const checked = (): Array<string | null> => switches().map((button) => button.getAttribute('aria-checked'));
+    press(0);
     expect(checked()).toEqual(['true', 'false']);
     click('+3');
     expect(t.onRoll).toHaveBeenLastCalledWith('a', side('advantage'));
@@ -105,13 +107,14 @@ describe('the sheet drawer', () => {
     expect(t.onRoll).toHaveBeenLastCalledWith('a', side('disadvantage'));
     click('1d4 + 4');
     expect(t.onRoll).toHaveBeenLastCalledWith('a', expect.not.objectContaining({ side: expect.anything() }));
-    down!.click();
+    press(1);
     expect(checked()).toEqual(['false', 'true']);
     // The sheet drawn again (the GM changed the hit points) keeps the switch.
     t.view.receive([entry('a', 'Anna')]);
+    expect(checked()).toEqual(['false', 'true']);
     click('+3');
     expect(t.onRoll).toHaveBeenLastCalledWith('a', side('disadvantage'));
-    down!.click();
+    press(1);
     expect(checked()).toEqual(['false', 'false']);
     click('+3');
     expect(t.onRoll).toHaveBeenLastCalledWith('a', { kind: 'check', index: 1 });

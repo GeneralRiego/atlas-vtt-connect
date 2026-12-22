@@ -83,7 +83,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .tray-side.is-chosen { background: var(--accent); color: #fff1d2; }
 .sheet-tab { border-color: var(--border); border-radius: 4px 4px 0 0; background: rgba(255, 250, 232, 0.4); }
 #character-nav { gap: 4px; border-bottom: 3px double var(--gold); }
-#character-nav .sheet-tab { border-bottom: 0; }
+#character-nav .sheet-tab { padding-inline: 6px; border-bottom: 0; }
 .sheet-tab[aria-pressed="true"], .segmented-option[aria-pressed="true"] { color: #fff1d2; }
 .sheet-numbers, .character-row, .dice-entry, .menu ul, .menu ol, .segmented, .segmented-option, .tray-face, .tray-formula { border-radius: 4px; }
 .sheet-numbers, .sheet-stat, .character-row, .dice-entry, .menu ul, .menu ol, input:not([type]), .character-input { background: rgba(255, 250, 232, 0.4); }
@@ -104,10 +104,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 /* The door: the table's name plate on an oak board. */
 .screen { background: var(--oak); }
 
-/* The switches that keep advantage or disadvantage on: in sight however far the sheet is scrolled. */
-.sheet-sides { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 8px 0; background: #ece0c4; }
-.sheet-side { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--text); font-weight: 600; }
+/* The switches that keep advantage or disadvantage on: beside the armour class, and over the spells. */
+.sheet-basics { display: flex; align-items: center; gap: 12px; }
+.sheet-basics-lines { flex: 1; display: grid; gap: 8px; }
+.sheet-basics .sheet-sides { flex-direction: column; }
+.sheet-sides { display: flex; gap: 8px; }
+.sheet-side { flex: 1; display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 36px; padding: 4px 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--text); font-weight: 600; }
 .sheet-side::before { content: ''; width: 30px; height: 16px; border: 1px solid currentColor; border-radius: 9px; background: radial-gradient(circle at 7px 50%, currentColor 5px, transparent 5.5px); }
 .sheet-side[aria-checked="true"] { color: #fff1d2; background: var(--accent); border-color: var(--accent); }
 .sheet-side.is-disadvantage[aria-checked="true"] { background: var(--rubric); border-color: var(--rubric); }
 .sheet-side[aria-checked="true"]::before { background: radial-gradient(circle at 21px 50%, currentColor 5px, transparent 5.5px); }
+
+/* The manual: a chapter per line, opened with a click. */
+.manual { display: grid; gap: 6px; }
+.manual summary { cursor: pointer; }
+.manual p { margin: 6px 0 0; }

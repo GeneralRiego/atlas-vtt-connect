@@ -216,7 +216,7 @@ const ownRolls = new OwnRollThrows({
   fallback: (entry) => diceLog.log.toastRoll(entry),
 });
 const sheets = new SheetView({
-  panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: element('sheet-sides'),
+  panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: true,
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
   onRoll: (tokenId, roll) => {
     // The GM rolls from its own copy of the sheet: an edit still waiting goes first.
@@ -230,7 +230,7 @@ const sheets = new SheetView({
 const characterSheets = new CharacterSheetView({
   body: element('character-body'), rolls: element('sheet-body'), nav: element('character-nav'), status: element('character-status'),
   onEdit: (tokenId, sheet) => session?.sendCharacterSheet(tokenId, sheet) ?? false,
-  rollButton: (tokenId, ...roll) => sheets.rollButton(tokenId, ...roll),
+  rollButton: (tokenId, ...roll) => sheets.rollButton(tokenId, ...roll), sideSwitches: () => sheets.sideSwitches(),
 });
 // And the sheet gives way to the dice log.
 element('dice-log-button').addEventListener('click', () => sheets.setOpen(false));
