@@ -3,12 +3,13 @@
  * The player's sheets: a drawer with the tokens they control, each with its exact numbers and its stat block, where
  * an ability, a save, a skill or a roll in an action's text ("+5", "1d8 + 3", as Atlas's stat block links them) asks
  * the GM to roll it. As in Atlas, a click rolls, Shift-click rolls with advantage and Alt-click (Option) with
- * disadvantage, both at once cancel, and a right-click offers the three. Its button shows only while the player has
+ * disadvantage, both at once cancel, and a right-click offers the three. Two switches keep a side on for plain clicks. Its button shows only while the player has
  * sheets. Text only, never markup: everything comes from the GM. Shared with the Obsidian scene tab.
  */
 import { inSpanish } from '../packages/atlas-host/src/sheets/spanish';
-import { ABILITY_NAMES, modifierOf, rollableName, textParts, type AdvantageSide, type PlayerSheet, type SheetRollRef, type TokenSheet } from '../packages/atlas-host/src/sheets/sheets';
+import { ABILITY_NAMES, ADVANTAGE_SIDES, modifierOf, rollableName, textParts, type AdvantageSide, type PlayerSheet, type SheetRollRef, type TokenSheet } from '../packages/atlas-host/src/sheets/sheets';
 import { toolIconUrl, type ToolIconName } from '../src/app/online/page/toolIcons';
+import { SIDE_NAMES } from '../src/app/online/page/diceTray';
 import { iconElement } from './icons.mts';
 import { renderCard } from './cardView.mts';
 
@@ -18,6 +19,8 @@ export interface SheetViewOptions {
   body: HTMLElement;
   /** One button per token, shown with more than one. */
   tabs: HTMLElement;
+  /** Holds the switches that give every click advantage or disadvantage; without it only Shift, Alt and the menu do. */
+  sides?: HTMLElement;
   closeButton: HTMLButtonElement;
   toggleButton: HTMLButtonElement;
   /** Asks the GM to roll on the sheet of `tokenId`; false when it could not be sent. */
@@ -58,6 +61,8 @@ export class SheetView {
   private entries: readonly TokenSheet[] = [];
   private picked: string | null = null;
   private open = false;
+  /** The side the switches keep on, until the player turns it off. */
+  private side: AdvantageSide | null = null;
   private readonly listeners = new AbortController();
   /** The right-click menu of a roll, while it is open. */
   private menu: { element: HTMLElement; from: HTMLElement } | null = null;
@@ -79,6 +84,18 @@ export class SheetView {
     (options.doc ?? document).addEventListener('pointerdown', (event) => {
       if (this.menu && !this.menu.element.contains(event.target as Node)) this.closeMenu(false);
     }, { capture: true, signal });
+    const switches = options.sides ? ADVANTAGE_SIDES.map((side) => {
+      const button = this.el('button', `sheet-side is-${side}`, SIDE_NAMES[side]);
+      button.type = 'button';
+      button.setAttribute('role', 'switch');
+      button.setAttribute('aria-checked', 'false');
+      button.addEventListener('click', () => {
+        this.side = this.side === side ? null : side;
+        for (const [index, other] of switches.entries()) other.setAttribute('aria-checked', String(ADVANTAGE_SIDES[index] === this.side));
+      });
+      return button;
+    }) : [];
+    options.sides?.replaceChildren(...switches);
     options.panel.addEventListener('scroll', () => this.closeMenu(false), { capture: true, passive: true, signal });
   }
 
@@ -133,12 +150,15 @@ export class SheetView {
     const send = (side: AdvantageSide | null): void => {
       this.options.onRoll(tokenId, side && advantage ? { ...roll, side } : roll);
     };
-    button.addEventListener('click', (event) => send(advantageSide(event.shiftKey, event.altKey)));
+    // Shift and Alt speak for their own click; without them the switch does.
+    const sideOf = (event: MouseEvent | KeyboardEvent): AdvantageSide | null =>
+      event.shiftKey || event.altKey ? advantageSide(event.shiftKey, event.altKey) : this.side;
+    button.addEventListener('click', (event) => send(sideOf(event)));
     // Enter and Space roll with the side their modifiers ask for, which a button's own click would drop.
     button.addEventListener('keydown', (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
-      send(advantageSide(event.shiftKey, event.altKey));
+      send(sideOf(event));
     });
     button.addEventListener('contextmenu', (event) => {
       event.preventDefault();

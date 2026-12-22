@@ -215,7 +215,7 @@ const ownRolls = new OwnRollThrows({
   fallback: (entry) => diceLog.log.toastRoll(entry),
 });
 const sheets = new SheetView({
-  panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'),
+  panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: element('sheet-sides'),
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
   onRoll: (tokenId, roll) => {
     // The GM rolls from its own copy of the sheet: an edit still waiting goes first.
