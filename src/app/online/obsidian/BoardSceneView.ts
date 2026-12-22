@@ -57,6 +57,8 @@ export interface BoardSceneViewOptions {
   statblockPreview: HTMLElement;
   initiative: HTMLElement;
   turnNotice: HTMLElement;
+  /** A token or its initiative card was clicked: true where the click was a target's. */
+  pickToken?(tokenId: string): boolean;
   handout: HandoutViewOptions;
   note: NoteViewOptions;
   active?: () => boolean;
@@ -75,6 +77,7 @@ export class BoardSceneView implements SceneViewport {
   private sheets = new Map<string, TokenSheet>();
   private awaitedNote: { sceneId: string; pinId: string; timer: number } | null = null;
   private laserSize = 16;
+  private hovered: string | null = null;
 
   constructor(private readonly options: BoardSceneViewOptions) {
     const extra = { ...(options.active ? { active: options.active } : {}), ...(options.doc ? { doc: options.doc } : {}) };
@@ -83,6 +86,7 @@ export class BoardSceneView implements SceneViewport {
     this.initiative = new InitiativeView({ panel: options.initiative, images: (id) => options.image(id), onFind: (tokenId) => this.findToken(tokenId), controlled: () => new Set(this.controlled) });
     this.handout = new HandoutView({ ...options.handout, ...(options.active ? { active: options.active } : {}) });
     this.note = options.requestNote ? new NoteView({ ...options.note, ...extra }) : null;
+    if (options.pickToken) options.parent.addEventListener('click', this.clicked);
     this.board = options.factory.create(options.parent, {
       image: (id) => options.imageUrl(id),
       model: (id) => options.model(id),
@@ -104,8 +108,12 @@ export class BoardSceneView implements SceneViewport {
     });
   }
 
+  /** The board tells which token is under the pointer, not that it was clicked. */
+  private readonly clicked = (): void => { if (this.hovered !== null) this.options.pickToken?.(this.hovered); };
+
   /** Atlas 0.9.1: a combatant's card takes the camera to its token (the board must offer it, and the token be one players see). */
   private findToken(tokenId: string): void {
+    if (this.options.pickToken?.(tokenId)) return;
     const token = this.scene?.tokens[tokenId];
     if (token) this.board.lookAt?.(token.x, token.y);
   }
@@ -152,7 +160,7 @@ export class BoardSceneView implements SceneViewport {
   }
 
   setConnected(connected: boolean): void { this.board.setConnected(connected); }
-  moveRefused(tokenId: string, reason?: 'not-held' | 'limit' | 'full'): void { this.board.moveRefused(tokenId, reason); }
+  moveRefused(tokenId: string, reason?: 'not-held' | 'limit' | 'full' | 'not-turn' | 'no-movement'): void { this.board.moveRefused(tokenId, reason); }
   setPaused(paused: boolean): void { this.board.setPaused(paused); }
   selectTool(tool: PlayerTool): void { this.board.selectTool(tool); }
   followGm(): void { this.board.followGm(); }
@@ -289,6 +297,7 @@ export class BoardSceneView implements SceneViewport {
 
   dispose(): void {
     this.stopAwaitingNote();
+    this.options.parent.removeEventListener('click', this.clicked);
     this.hoverCard.hide();
     this.preview.hide();
     this.note?.dispose();
@@ -320,6 +329,7 @@ export class BoardSceneView implements SceneViewport {
 
   /** The token under the pointer: its conditions card, or with Ctrl or Cmd its stat block when it is the player's. */
   private hover(tokenId: string | null, client: { x: number; y: number } | null, modifier: boolean): void {
+    this.hovered = client ? tokenId : null;
     const scene = this.scene;
     const sheet = tokenId && modifier ? this.sheets.get(tokenId) : undefined;
     if (sheet && client) this.preview.show(sheet, client.x, client.y);

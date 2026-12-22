@@ -26,7 +26,7 @@ import type { ArPose } from '../src/app/online/tools/arViews';
 import type { ArSurvey } from '../src/app/online/tools/arTable';
 import type { MeasureChoice } from '../src/app/online/view/tools/MeasureTool';
 import type { PlayerTool } from '../src/app/online/view/tools/PlayerTools';
-import type { ToolState } from './mapView.mts';
+import type { MapView, ToolState } from './mapView.mts';
 import type { ArMode } from './ar/arMode.mts';
 import { readArSettings } from './ar/arPrefs.mts';
 import { toolIconUrl, type ToolIconName } from '../src/app/online/page/toolIcons';
@@ -102,6 +102,7 @@ export class SceneSwitch implements SceneViewport {
   // All the session gave, for a view shown anew.
   private scene: PlayerScene | null = null;
   private sheets: readonly TokenSheet[] = [];
+  private turnLeft: ReadonlyMap<string, number> = new Map();
   private gmCamera: SceneCamera | null = null;
   private controlled: readonly string[] = [];
   private spells: { sceneId: string; list: readonly MapSpell[]; asks: readonly SpellRequest[] } | null = null;
@@ -326,6 +327,7 @@ export class SceneSwitch implements SceneViewport {
     view.setControlled(this.controlled);
     view.setPaused(this.paused);
     view.setSheets(this.sheets);
+    this.showTurnLeft(view);
     view.setScene(this.scene);
     view.setGmCamera(this.gmCamera);
     if (this.templates) view.receiveTemplates(this.templates.sceneId, this.templates.list);
@@ -489,6 +491,9 @@ export class SceneSwitch implements SceneViewport {
   }
 
   setSheets(entries: readonly TokenSheet[]): void { this.sheets = entries; this.view.setSheets(entries); }
+  /** The metres left to each token in the fight; the 3D board's own ruler does not read them. */
+  setTurnLeft(left: ReadonlyMap<string, number>): void { this.turnLeft = left; this.showTurnLeft(this.view); }
+  private showTurnLeft(view: SceneViewport): void { (view as Partial<Pick<MapView, 'setTurnLeft'>>).setTurnLeft?.(this.turnLeft); }
   setGmCamera(camera: SceneCamera | null): void { this.gmCamera = camera; this.view.setGmCamera(camera); }
   setControlled(tokenIds: readonly string[]): void {
     this.controlled = tokenIds;
@@ -508,7 +513,7 @@ export class SceneSwitch implements SceneViewport {
     else this.choose();
   }
 
-  moveRefused(tokenId: string, reason?: 'not-held' | 'limit' | 'full'): void { this.view.moveRefused(tokenId, reason); }
+  moveRefused(tokenId: string, reason?: 'not-held' | 'limit' | 'full' | 'not-turn' | 'no-movement'): void { this.view.moveRefused(tokenId, reason); }
   setPaused(paused: boolean): void { this.paused = paused; this.view.setPaused(paused); }
   selectTool(tool: PlayerTool): void { this.view.selectTool(tool); }
   followGm(): void { this.view.followGm(); }

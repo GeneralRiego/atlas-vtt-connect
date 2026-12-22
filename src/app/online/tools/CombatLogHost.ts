@@ -100,6 +100,15 @@ export class CombatLogHost implements SessionHandler {
     if (shared && players?.state?.active) this.send(mapPath, [players.add(rollLine(entry), this.now())]);
   }
 
+  /** How an attack went, as the players of the map read it: a line of both logs. */
+  told(mapPath: string, text: string): void {
+    const line: FightLine = { kind: 'roll', text };
+    const gm = this.gm.get(mapPath);
+    if (gm?.state?.active) this.options.notes?.lines(mapPath, [gm.add(line, this.now())]);
+    const players = this.players.get(mapPath);
+    if (players?.state?.active) this.send(mapPath, [players.add(line, this.now())]);
+  }
+
   private now(): number {
     return this.options.now?.() ?? Date.now();
   }

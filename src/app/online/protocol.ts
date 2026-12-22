@@ -16,6 +16,7 @@ import { isPingPoint } from './tools/pings';
 import { isCharacterSheet, isCharacterSheetEntries, type CharacterSheet, type CharacterSheetEntry } from './tools/characterSheets';
 import { isArPose, type ArPose } from './tools/arViews';
 import { isArTable, type ArSurvey } from './tools/arTable';
+import { ATTACK_OUTCOMES, isTurnAct, isTurnState, type AttackOutcome, type TurnAct, type TurnState } from './tools/turnRules';
 import { isPinNote, type PinNote } from './tools/pinNotes';
 import { isTemplateDraft, isTemplateId, type TemplateShape } from './tools/templates';
 import { isAskRulesList, isCastName, isSpellAbout, isMapSpells, isSpell, isSpellId, isSpellRequests, isSpellRules, isSpellWordsList, type AskRules, type SpellRules, type MapSpell, type Spell, type SpellRequest, type SpellWords, type SpellAbout } from './tools/spells';
@@ -83,8 +84,9 @@ export interface SceneStateMessage { v: 1; type: 'scene-state'; sceneId: string;
  */
 export interface SceneLookMessage { v: 1; type: 'scene-look'; sceneId: string; look: string | null }
 
-/** Why a move was refused, where the GM says: the map the player is on is not the one the GM's Atlas holds. */
-export type MoveRefusedReason = 'not-held';
+/** Why a move was refused, where the GM says: the GM's Atlas holds another map, it is not the token's turn, or it has not the movement left. */
+export type MoveRefusedReason = 'not-held' | 'not-turn' | 'no-movement';
+const MOVE_REFUSED_REASONS: readonly unknown[] = ['not-held', 'not-turn', 'no-movement'] satisfies MoveRefusedReason[];
 
 export type ControlMessage =
   /** `fusion`: the fusion step the page or player is a build of (`FUSION_PROTOCOL`); the GM refuses one that is missing or not its own. */
@@ -130,8 +132,14 @@ export type ControlMessage =
   | { v: 1; type: 'laser'; sceneId: string; points: ScenePoint[]; lifted: boolean; dt?: number[]; color?: string; from?: string; size?: number }
   /** GM to one player: the tokens they control, with exact numbers and stat block (`atlas-host/src/sheets/sheets.ts`); never to anyone else. */
   | { v: 1; type: 'token-sheets'; entries: TokenSheet[] }
-  /** Player to GM: a roll from their own sheet, by where it is on it; the GM finds the formula on its own copy. */
-  | { v: 1; type: 'sheet-roll'; tokenId: string; roll: SheetRollRef }
+  /** Player to GM: a roll from their own sheet, by where it is on it; the GM finds the formula on its own copy. `target`: the token it is aimed at. */
+  | { v: 1; type: 'sheet-roll'; tokenId: string; roll: SheetRollRef; target?: string }
+  /** GM to one player: what their tokens can still do in the fight of their scene (`tools/turnRules.ts`). */
+  | ({ v: 1; type: 'turn-state' } & TurnState)
+  /** Player to GM: roll a token's initiative, end its turn, dash, or set its actions right. */
+  | ({ v: 1; type: 'turn-act'; sceneId: string; tokenId: string } & TurnAct)
+  /** GM to a scene's players: how an attack at a target went. */
+  | { v: 1; type: 'attack-result'; sceneId: string; text: string; outcome: AttackOutcome }
   /** GM to one player: the character sheets of the tokens they control (`tools/characterSheets.ts`); never to anyone else. */
   | { v: 1; type: 'character-sheets'; entries: CharacterSheetEntry[] }
   /** Player to GM: the whole character sheet of a token they control, as they edited it; the GM keeps it and sends it back. */
@@ -195,7 +203,7 @@ type Vec3 = { x: number; y: number; z: number };
 
 /** What an admitted player may send besides `ping`, `pong` and `bye`; the GM drops every other type from a player. */
 export const PLAYER_MESSAGE_TYPES: ReadonlySet<ControlMessage['type']> = new Set<ControlMessage['type']>([
-  'scene-resync', 'token-move', 'dice-roll', 'dice-result', 'laser', 'sheet-roll', 'character-sheet-edit', 'map-ping', 'map-template', 'note-request', 'board-request', 'ar-view', 'ar-survey', 'map-spell', 'player-color', 'cutscene-ready',
+  'scene-resync', 'token-move', 'dice-roll', 'dice-result', 'laser', 'sheet-roll', 'turn-act', 'character-sheet-edit', 'map-ping', 'map-template', 'note-request', 'board-request', 'ar-view', 'ar-survey', 'map-spell', 'player-color', 'cutscene-ready',
 ]);
 
 export type Decoded =
@@ -249,7 +257,7 @@ const VALIDATORS: Record<ControlMessage['type'], (m: Fields) => boolean> = {
     && m.tokenIds.every((id) => isSceneId(id)),
   // Any number: one JSON reads as Infinity (`1e400`) is the GM's check to refuse, not a broken message.
   'token-move': (m) => isSceneId(m.sceneId) && isSceneId(m.tokenId) && typeof m.x === 'number' && typeof m.y === 'number',
-  'token-move-refused': (m) => isSceneId(m.tokenId) && (m.reason === undefined || m.reason === 'not-held'),
+  'token-move-refused': (m) => isSceneId(m.tokenId) && (m.reason === undefined || MOVE_REFUSED_REASONS.includes(m.reason)),
   'dice-roll': (m) => isDiceSelection(m.dice) && isDiceModifier(m.modifier) && (m.advantage === undefined || (ADVANTAGE_SIDES as readonly unknown[]).includes(m.advantage)),
   'dice-result': (m) => isPhysicalRoll(m),
   'dice-log': (m) => isDiceLogEntries(m.entries) && typeof m.replay === 'boolean',
@@ -259,7 +267,10 @@ const VALIDATORS: Record<ControlMessage['type'], (m: Fields) => boolean> = {
     // Atlas's laser size, 8 to 100; an older page sends none and is drawn at the default.
     && (m.size === undefined || (isNumber(m.size) && m.size >= 8 && m.size <= 100)),
   'token-sheets': (m) => isTokenSheets(m.entries),
-  'sheet-roll': (m) => isSceneId(m.tokenId) && isSheetRollRef(m.roll),
+  'sheet-roll': (m) => isSceneId(m.tokenId) && isSheetRollRef(m.roll) && (m.target === undefined || isSceneId(m.target)),
+  'turn-state': (m) => isTurnState(m),
+  'turn-act': (m) => isSceneId(m.sceneId) && isSceneId(m.tokenId) && isTurnAct(m),
+  'attack-result': (m) => isSceneId(m.sceneId) && isString(m.text, 400) && (ATTACK_OUTCOMES as readonly unknown[]).includes(m.outcome),
   'character-sheets': (m) => isCharacterSheetEntries(m.entries),
   'character-sheet-edit': (m) => isSceneId(m.tokenId) && isCharacterSheet(m.sheet),
   'map-template': (m) => isSceneId(m.sceneId) && [m.add, m.remove, m.clear].filter((part) => part !== undefined).length === 1

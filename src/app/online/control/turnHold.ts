@@ -23,7 +23,14 @@ type FightState = NonNullable<Parameters<typeof currentTurn>[0]> & { entries: No
 export function movesOutOfTurn(state: TurnState, definitions: readonly ResourceDefinition[], tokenId: string): boolean {
   const initiative = state.initiative as unknown as FightState | undefined;
   if (!initiative?.isActive || !Array.isArray(initiative.entries) || !inFight(initiative, tokenId)) return false;
+  return !turnTokens(state, definitions).has(tokenId);
+}
+
+/** The tokens whose turn it is in the running fight: one in turn order, a side's by sides; none without a fight. */
+export function turnTokens(state: TurnState, definitions: readonly ResourceDefinition[]): Set<string> {
+  const initiative = state.initiative as unknown as FightState | undefined;
+  if (!initiative?.isActive || !Array.isArray(initiative.entries)) return new Set();
   const tokens = (state.objects?.tokens ?? {}) as Parameters<typeof turnEntries>[2];
   const defeated = defeatedCombatants(initiative.entries, tokens, definitions);
-  return !turnEntries(currentTurn(initiative), initiative, tokens, defeated).some((entry) => entry.tokenId === tokenId);
+  return new Set(turnEntries(currentTurn(initiative), initiative, tokens, defeated).flatMap((entry) => entry.tokenId ?? []));
 }

@@ -136,6 +136,11 @@ export class SheetView {
     return element;
   }
 
+  /** The side the switches keep on, for rolls asked for outside the drawer. */
+  get keptSide(): AdvantageSide | null {
+    return this.side;
+  }
+
   /** A button that asks the GM to roll `roll` on the sheet of `tokenId`, with its sides and its menu. */
   rollButton(tokenId: string, roll: SheetRollRef, label: string, title: string, advantage: boolean): HTMLButtonElement {
     const button = this.el('button', 'sheet-roll', label);

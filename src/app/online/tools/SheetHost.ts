@@ -21,6 +21,7 @@ import type { SlotChange, SlotProjection } from '../scene/slotViews';
 import { RateLimit } from '../rateLimit';
 import { SHEET_LIMITS, sheetColor, type AdvantageSide, sheetRollFormula, sheetRollLabel, type PlayerSheet, type SheetResource, type SheetRollRef, type TokenSheet } from '../../../../packages/atlas-host/src/sheets/sheets';
 import type { SheetRollExtras } from './DiceHost';
+import { aimOfRoll, criticalFrom, type AimedRoll } from './turnRules';
 import { combinedSide, writtenSide } from '../../../../packages/atlas-shared/src/index';
 import { buildPlayerSheet } from '../../../../packages/atlas-host/src/sheets/templateSheets';
 import { cardRollFormula, type SheetCard } from '../../../../packages/atlas-host/src/sheets/sheetCards';
@@ -44,6 +45,8 @@ export interface SheetHostOptions {
   onStatblocksChanged?(listener: () => void): () => void;
   /** Rolls a formula as the player's roll, named after the ability it was rolled from and with its side; false when refused. Without it sheets offer no rolls. */
   rollFor?(player: SessionPlayer, formula: string, extras?: SheetRollExtras): boolean;
+  /** A roll aimed at a token in a fight (`TurnHost`): false where it is an ordinary roll after all. */
+  aim?(player: SessionPlayer, tokenId: string, targetId: string, roll: AimedRoll): boolean;
   now?: () => number;
 }
 
@@ -156,6 +159,7 @@ export class SheetHost implements SessionHandler {
     // A side written into the text (`+5 adv`, Atlas 0.18) and the one the player asked for with Shift or Alt: opposite sides cancel.
     // The word goes with the roll as its side, not in the formula, so an Atlas before 0.18 (which does not read it) rolls it too.
     const side = combinedSide(found.written, message.roll.side ?? null);
+    if (message.target !== undefined && this.options.aim?.(player, message.tokenId, message.target, { ...this.aimOf(player, message.tokenId, message.roll), formula: found.formula, label: found.label, side })) return;
     this.options.rollFor(player, found.formula, { abilityName: found.label, ...(side ? { advantage: side } : {}) });
   }
 
@@ -167,6 +171,14 @@ export class SheetHost implements SessionHandler {
   /** The formula of a roll of `player`'s sheet, from the GM's own copy of it (the rerolls it throws are judged by this, never by the message); null when they have no such roll. */
   rollFormula(player: SessionPlayer, tokenId: string, roll: SheetRollRef): string | null {
     return this.sheetRoll(player, tokenId, roll)?.formula ?? null;
+  }
+
+  /** What the sheet says around a roll: what a hit deals, what it costs and when it is critical. */
+  private aimOf(player: SessionPlayer, tokenId: string, ref: SheetRollRef): Pick<AimedRoll, 'damage' | 'pool' | 'criticalFrom'> {
+    const token = this.sceneOf(player.playerId)?.snapshot.objects.tokens[tokenId];
+    const sheet = isCharacter(token) ? this.sheetOf(token) : null;
+    const card = ref.kind === 'card' && isCharacter(token) ? this.cardOf(token) : null;
+    return { ...aimOfRoll({ sheet, ...(card ? { card } : {}) }, ref), criticalFrom: sheet ? criticalFrom(sheet) : 20 };
   }
 
   /**

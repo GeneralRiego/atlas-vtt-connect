@@ -26,6 +26,7 @@ import { stockDiceApi } from './stockDice/stockDice';
 import { stockMapRules, stockMovement } from './stockRules';
 import { StockPresets } from './stockPresets';
 import { stockMeasuresApi } from './stockMeasures';
+import { stockFightApi } from './stockFight';
 import { fileMemory, PartyLinks, type LibraryToken } from './stockParty/partyLinks';
 import { partyScenes, SavedSceneTokens } from './stockParty/savedScene';
 import { AtlasHost, loadDeferredLeaves, wakeAtlasForHosting } from '../../packages/atlas-host/src/index';
@@ -914,6 +915,8 @@ export function stockAtlasApi(app: App, atlasPlugin: StockPlugin): AtlasApi {
             return shownLevel(state.levels, scene && scene.tabId === loadedTabId(view) ? scene.levelId : state.viewedLevel);
           },
         }),
+        // A fight's turn, initiative and hit points, written through the store as well.
+        fight: stockFightApi({ view: (viewId) => trackedView(app, viewId) }),
         tokens: stockTokensApi({
           view: (viewId) => trackedView(app, viewId),
           mapSize,

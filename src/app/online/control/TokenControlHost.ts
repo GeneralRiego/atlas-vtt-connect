@@ -11,7 +11,7 @@ import type { SlotProjection } from '../scene/slotViews';
 import { ControlLists } from './ControlLists';
 import { watchDeletedTokens } from './deletedTokens';
 import { TokenControl } from './TokenControl';
-import { TokenMoveHandler } from './TokenMoveHandler';
+import { TokenMoveHandler, type MoveTurns } from './TokenMoveHandler';
 
 export interface TokenControlHostOptions {
   session: SceneSession;
@@ -38,6 +38,11 @@ export class TokenControlHost {
   constructor(private readonly options: TokenControlHostOptions) {
     this.lists = new ControlLists({ session: options.session, control: this.control, projection: options.projection });
     this.moves = new TokenMoveHandler({ ...options, control: this.control });
+  }
+
+  /** Players' moves are held to their turn and its movement from now on. */
+  useTurns(turns: MoveTurns | null): void {
+    this.moves.turns = turns;
   }
 
   start(): void {

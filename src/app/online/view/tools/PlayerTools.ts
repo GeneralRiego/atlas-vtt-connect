@@ -291,7 +291,7 @@ export class PlayerTools implements TokenGrab {
     if (this.current === 'move') {
       if (!this.options.moves.grab(point)) return false;
       const dragged = this.options.moves.dragged();
-      if (dragged) this.ruler.begin(dragged.origin, grid, kind, this.tokenSize(dragged.tokenId), this.tokenSpeed(dragged.tokenId));
+      if (dragged) this.ruler.begin(dragged.origin, grid, kind, this.tokenSize(dragged.tokenId), this.tokenSpeed(dragged.tokenId), this.turnLeft.get(dragged.tokenId) ?? null);
     } else if (this.current === 'measure') {
       this.measure.begin(this.options.toWorld(point), grid);
     } else if (this.current === 'template') {
@@ -385,6 +385,13 @@ export class PlayerTools implements TokenGrab {
     const tokens = this.scene?.tokens;
     return (tokens && Object.hasOwn(tokens, tokenId) ? tokens[tokenId]?.size : undefined) || 1;
   }
+
+  /** The metres each of the player's tokens may still move in the fight. */
+  setTurnLeft(left: ReadonlyMap<string, number>): void {
+    this.turnLeft = left;
+  }
+
+  private turnLeft: ReadonlyMap<string, number> = new Map();
 
   /** The speed the GM's Atlas gives the token (sent for the players' tokens only); null without one. */
   private tokenSpeed(tokenId: string): number | null {

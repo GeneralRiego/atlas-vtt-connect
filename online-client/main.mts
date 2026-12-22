@@ -34,6 +34,9 @@ import { fillList } from './fillList.mts';
 import { decodeImage } from './imageDecoder.mts';
 import { MapView, type MapViewOptions } from './mapView.mts';
 import { SceneSwitch } from './sceneSwitch.mts';
+import { TargetPrompt, TurnBarView } from './turnBarView.mts';
+import { aimOfRoll, isAimable, type TurnPool, type TurnState } from '../src/app/online/tools/turnRules';
+import type { SheetRollRef, TokenSheet } from '../packages/atlas-host/src/sheets/sheets';
 import { CutsceneKeeper } from '../src/app/online/scene/cutsceneKeeper';
 import { BoardSceneView } from '../src/app/online/obsidian/BoardSceneView';
 import type { DecodedImage } from '../src/app/online/assets/AssetLoader';
@@ -105,6 +108,7 @@ const mapOptions = (): MapViewOptions => ({
     turnNotice: element('turn-notice'),
     initiative: element('initiative-panel'),
     statblockPreview: element('statblock-preview'),
+    pickToken: (tokenId) => targets.pick(tokenId),
     handout: {
       panel: element('handout'), title: element('handout-title'), canvas: element('handout-canvas'),
       status: element('handout-status'), closeButton: element('handout-close'), openButton: element('handout-button'),
@@ -145,6 +149,7 @@ const map: SceneSwitch | null = surface
       statblockPreview: element('statblock-preview'),
       initiative: element('initiative-panel'),
       turnNotice: element('turn-notice'),
+      pickToken: (tokenId) => targets.pick(tokenId),
       handout: {
         panel: element('handout'), title: element('handout-title'), canvas: element('handout-canvas'),
         status: element('handout-status'), closeButton: element('handout-close'), openButton: element('handout-button'),
@@ -215,14 +220,62 @@ const ownRolls = new OwnRollThrows({
   }).then((chunk) => chunk.diceThrows),
   fallback: (entry) => diceLog.log.toastRoll(entry),
 });
+/** The player's turn in the fight, and whom their attacks are aimed at. */
+const turnBar = new TurnBarView({
+  root: element('turn-bar'),
+  act: (sceneId, tokenId, act) => session?.sendTurnAct(sceneId, tokenId, act),
+  tokenName: (tokenId) => scene?.tokens[tokenId]?.name ?? 'Tu personaje',
+  round: () => scene?.initiative?.round ?? null,
+  roll: (tokenId, roll, attack, pool, side) => {
+    const kept = attack ? side ?? sheets.keptSide : null;
+    rollSheet(tokenId, kept ? { ...roll, side: kept } : roll, pool);
+  },
+  setUsed: (tokenId, index, used) => characterSheets.setUsed(tokenId, index, used),
+});
+const targets = new TargetPrompt({
+  root: element('target-prompt'), noneButton: element('target-none'), cancelButton: element('target-cancel'),
+  onChange: (waiting) => {
+    table.classList.toggle('is-targeting', waiting);
+    if (waiting) map?.selectTool('move');
+  },
+});
+function receiveTurn(state: TurnState | null): void {
+  turnBar.receive(state);
+  if (!turnBar.fighting) targets.close();
+  map?.setTurnLeft(new Map(state?.active ? state.tokens.map((token) => [token.tokenId, token.left]) : []));
+}
+/** The player's sheets, as the GM sent them last. */
+let tokenSheets: readonly TokenSheet[] = [];
+/** Rolls from a sheet; in a fight an attack, a spell or a feature asks first whom it is aimed at. `pool` is what it costs, where the caller knows. */
+function rollSheet(tokenId: string, roll: SheetRollRef, pool?: TurnPool): boolean {
+  // The GM rolls from its own copy of the sheet: an edit still waiting goes first.
+  characterSheets.flush();
+  const entry = tokenSheets.find((candidate) => candidate.tokenId === tokenId) ?? { sheet: null };
+  if (!turnBar.fighting || !isAimable(entry, roll)) return session?.sendSheetRoll(tokenId, roll) ?? false;
+  targets.ask((target) => {
+    session?.sendSheetRoll(tokenId, roll, target ?? undefined);
+    // Aimed at nobody it costs the same, but only the page knows it was an attack.
+    if (target === null && scene) session?.sendTurnAct(scene.sceneId, tokenId, { act: 'spend', pool: pool ?? aimOfRoll(entry, roll).pool });
+  });
+  return true;
+}
+const attackNotice = element('attack-notice');
+/** The player's own dice are still rolling when the outcome arrives: it waits for them. */
+const DICE_ROLL_MS = 2000;
+let attackTimer = 0;
+function showAttack(text: string, outcome: string): void {
+  window.clearTimeout(attackTimer);
+  attackTimer = window.setTimeout(() => {
+    attackNotice.textContent = text;
+    attackNotice.className = `move-notice attack-notice is-${outcome}`;
+    attackNotice.hidden = false;
+    attackTimer = window.setTimeout(() => { attackNotice.hidden = true; }, 7000);
+  }, DICE_ROLL_MS);
+}
 const sheets = new SheetView({
   panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: element('sheet-sides'),
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
-  onRoll: (tokenId, roll) => {
-    // The GM rolls from its own copy of the sheet: an edit still waiting goes first.
-    characterSheets.flush();
-    return session?.sendSheetRoll(tokenId, roll) ?? false;
-  },
+  onRoll: (tokenId, roll) => rollSheet(tokenId, roll),
   // One drawer at a time on the left: the dice log gives way.
   onOpen: () => diceLog.setOpen(false),
   onShow: (tokenId) => characterSheets.show(tokenId),
@@ -406,6 +459,7 @@ function render(state: PlayerSessionState): void {
     // An edit still waiting goes nowhere now: the sheet closes with the session.
     sheets.receive([]);
     characterSheets.receive([]);
+    receiveTurn(null);
     ended = true;
   }
   fillList(playerList, playerLines(state.players));
@@ -484,6 +538,7 @@ if (!target) {
         log.event('scene', { sceneId: next?.sceneId ?? null, tokens: next ? Object.keys(next.tokens).length : 0 });
         scene = next;
         renderScene();
+        turnBar.draw();
       },
       onCamera: (camera) => {
         log.event('camera', { sceneId: camera.sceneId, centerX: camera.centerX, centerY: camera.centerY });
@@ -505,6 +560,8 @@ if (!target) {
         log.event('dice log', { entries: entries.length, replay });
         diceLog.receive(entries, replay);
       },
+      onTurnState: receiveTurn,
+      onAttackResult: ({ text, outcome }) => showAttack(text, outcome),
       onCombatLog: (entries, replay) => combatLog.receive(entries, replay),
       // Not logged: lasers arrive up to twenty times a second per person.
       onLaser: (laser) => map.receiveLaser(laser),
@@ -512,10 +569,15 @@ if (!target) {
       onTemplates: (sceneId, templates) => map.receiveTemplates(sceneId, templates),
       onSpells: (sceneId, spells, asks) => map.receiveSpells(sceneId, spells, asks),
       onSheets: (entries) => {
+        tokenSheets = entries;
+        turnBar.setSheets(entries);
         sheets.receive(entries);
         map.setSheets(entries);
       },
-      onCharacterSheets: (entries) => characterSheets.receive(entries),
+      onCharacterSheets: (entries) => {
+        characterSheets.receive(entries);
+        turnBar.setCharacters(entries);
+      },
       onPinNote: (answer) => map.receiveNote(answer),
       onBoardOffer: (available, dice) => {
         log.event('board offer', { available });

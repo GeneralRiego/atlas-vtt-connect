@@ -5,15 +5,10 @@
  * holds one map at a time: a map its view does not hold (or is still reading) is not written at all (`not-held`).
  */
 import type { MeasureRecord } from '../../packages/atlas-host/src/spellMeasure';
+import { transact, type StoreView } from './stockStore';
 
 /** A stock Atlas map view, as far as its measures go. */
-export interface MeasureStoreView {
-  readonly atlasStore: {
-    getState(): unknown;
-    /** Atlas's history: `transaction(fn)` makes every write of `fn` one undo step. */
-    temporal?: { getState(): unknown };
-  };
-}
+export type MeasureStoreView = StoreView;
 
 /** A kept measure with the id Atlas gave it. */
 export type KeptRecord = MeasureRecord & { id: string };
@@ -98,9 +93,7 @@ export function stockMeasuresApi(deps: {
           else (state.deleteMeasure as (id: string) => void)(id);
         },
       };
-      const history = view.atlasStore.temporal?.getState();
-      const transaction = isRec(history) && typeof history.transaction === 'function' ? history.transaction as <T>(run: () => T) => T : null;
-      return transaction ? (transaction.call(history, () => fn(writes)) as ReturnType<typeof fn>) : fn(writes);
+      return transact(view, () => fn(writes));
     },
   };
 }

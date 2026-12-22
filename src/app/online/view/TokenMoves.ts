@@ -21,10 +21,12 @@ import { FULL_TEXT, LIMIT_TEXT, NOT_HELD_TEXT } from '../page/pageScreen';
 export const CONFIRM_TIMEOUT_MS = 2000;
 export const REFUSED_NOTICE_MS = 3000;
 export const MOVE_REFUSED_TEXT = 'Movimiento no permitido.';
+export const NOT_TURN_TEXT = 'Solo te puedes mover en tu turno.';
+export const NO_MOVEMENT_TEXT = 'No te queda movimiento para llegar ahí.';
 /** The notice of a refused move: the reason's own text where the GM gave one. */
 /** Why the GM turned something down: Atlas is on another map; the player or the scene has as many spells or templates as it may; the map's level is full. */
-export type RefusalReason = 'not-held' | 'limit' | 'full';
-export const refusedText = (reason?: RefusalReason): string => (reason === 'not-held' ? NOT_HELD_TEXT : reason === 'limit' ? LIMIT_TEXT : reason === 'full' ? FULL_TEXT : MOVE_REFUSED_TEXT);
+export type RefusalReason = 'not-held' | 'limit' | 'full' | 'not-turn' | 'no-movement';
+export const refusedText = (reason?: RefusalReason): string => (reason === 'not-held' ? NOT_HELD_TEXT : reason === 'limit' ? LIMIT_TEXT : reason === 'full' ? FULL_TEXT : reason === 'not-turn' ? NOT_TURN_TEXT : reason === 'no-movement' ? NO_MOVEMENT_TEXT : MOVE_REFUSED_TEXT);
 
 export interface TokenMovesOptions {
   /** A canvas point (CSS pixels from its top left) in world units, with the camera of now. */
