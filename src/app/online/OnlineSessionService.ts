@@ -27,6 +27,8 @@ import { showJoinRequestNotice, type JoinRequestInfo } from './ui/joinRequestNot
 import type { EditTokenSectionSpec } from './gm-ui/editTokenSection';
 import { CharacterSheetHost } from './tools/CharacterSheetHost';
 import { CharacterSheetStore } from './tools/CharacterSheetStore';
+import { CombatLogHost } from './tools/CombatLogHost';
+import { CombatNoteWriter } from './tools/CombatNoteWriter';
 import { CHARACTER_SHEETS_FOLDER, vaultCharacterFiles } from './obsidian/characterSheetFiles';
 
 export type { HostedSharingHooks } from './hostedSession';
@@ -158,6 +160,14 @@ export class OnlineSessionService {
         notes: deps.notes ?? (({ session, projection }) => new NoteHost({ session, projection, read: (notePath, mapPath) => readPinNote(this.app, notePath, mapPath) })),
         // Players' character sheets, kept as notes in the vault.
         characterSheets: deps.characterSheets ?? (({ session, projection, control, rollFor }) => new CharacterSheetHost({ session, projection, control, sheets: this.characterSheets(), ...(rollFor ? { rollFor } : {}) })),
+        // The combat log: each player's page shows what they saw of the fight, a note in the vault keeps all of it.
+        combatLog: deps.combatLog ?? (({ session, projection }) => new CombatLogHost({
+          session, projection, notes: new CombatNoteWriter(vaultCharacterFiles(this.app)),
+          rules: (mapPath) => ({
+            resources: deps.resources?.(mapPath) ?? [], conditions: deps.conditions?.(mapPath) ?? [],
+            initiativeRules: deps.initiativeRules?.(mapPath), resourceShows: deps.resourceVisibility?.forMap(mapPath),
+          }),
+        })),
         ...(deps.laser ? { laser: deps.laser } : {}),
         ...(deps.attachBoard ? { attachBoard: deps.attachBoard } : {}),
         ...(deps.resourceShows ? { resourceShows: deps.resourceShows } : {}),

@@ -56,7 +56,7 @@ function turnEntry(initiative: PlayerInitiative): PlayerInitiativeEntry | undefi
 }
 
 /** Who holds the turn now: a combatant, or by sides the sides acting; null where nobody does players can tell. */
-function turnNow(initiative: PlayerInitiative): { key: string; entry: PlayerInitiativeEntry | null; sides: string[] } | null {
+export function turnNow(initiative: PlayerInitiative): { key: string; entry: PlayerInitiativeEntry | null; sides: string[] } | null {
   if (!initiative.active) return null;
   if (initiative.sides) {
     // In the order the list shows them (the order they act); the key does not depend on it
@@ -68,7 +68,7 @@ function turnNow(initiative: PlayerInitiative): { key: string; entry: PlayerInit
 }
 
 /** The names of the sides, as the list shows them. */
-function sidesTitle(initiative: PlayerInitiative, ids: readonly string[]): string {
+export function sidesTitle(initiative: PlayerInitiative, ids: readonly string[]): string {
   const rows = initiative.sideList ?? [];
   return LIST.format(ids.map((id) => rows.find((row) => row.id === id)?.name ?? sideName({ id })));
 }

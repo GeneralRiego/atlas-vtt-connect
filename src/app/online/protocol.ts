@@ -11,6 +11,7 @@ import {
 import type { BoardCamera, BoardCutscene, BoardExtras } from './scene/boardTypes';
 import { isBoardCamera, isBoardCutscene, isBoardExtras, isBoardPart, isCutsceneKeyName, isCutsceneRunId, isCutscenePose } from './scene/boardValidation';
 import { ADVANTAGE_SIDES, isSheetRollRef, isTokenSheets, type AdvantageSide, type SheetRollRef, type TokenSheet } from '../../../packages/atlas-host/src/sheets/sheets';
+import { isCombatLogEntries, type CombatLogEntry } from './tools/combatLog';
 import { isPingPoint } from './tools/pings';
 import { isCharacterSheet, isCharacterSheetEntries, type CharacterSheet, type CharacterSheetEntry } from './tools/characterSheets';
 import { isArPose, type ArPose } from './tools/arViews';
@@ -119,6 +120,8 @@ export type ControlMessage =
   | { v: 1; type: 'dice-result'; rolls: PhysicalDie[]; modifier: number; label?: string; sheet?: { tokenId: string; roll: SheetRollRef } }
   /** GM to players: dice log entries, newest first; `replay` replaces a player's log (sent on every admission). */
   | { v: 1; type: 'dice-log'; entries: DiceLogEntry[]; replay: boolean }
+  /** GM to the players of a map: lines of its combat log, newest first (`tools/combatLog.ts`); `replay` replaces a player's log. */
+  | { v: 1; type: 'combat-log'; entries: CombatLogEntry[]; replay: boolean }
   /**
    * New points of someone's laser, in world units. Players send it without `from`; the GM relays
    * it with `from`, the sender's session id (`gm` for the GM's own). `dt` times the points: the
@@ -250,6 +253,7 @@ const VALIDATORS: Record<ControlMessage['type'], (m: Fields) => boolean> = {
   'dice-roll': (m) => isDiceSelection(m.dice) && isDiceModifier(m.modifier) && (m.advantage === undefined || (ADVANTAGE_SIDES as readonly unknown[]).includes(m.advantage)),
   'dice-result': (m) => isPhysicalRoll(m),
   'dice-log': (m) => isDiceLogEntries(m.entries) && typeof m.replay === 'boolean',
+  'combat-log': (m) => isCombatLogEntries(m.entries) && typeof m.replay === 'boolean',
   laser: (m) => isSceneId(m.sceneId) && isLaserPoints(m.points) && typeof m.lifted === 'boolean'
     && isLaserTimes(m.dt, m.points) && (m.color === undefined || isLaserColor(m.color)) && (m.from === undefined || isSceneId(m.from))
     // Atlas's laser size, 8 to 100; an older page sends none and is drawn at the default.

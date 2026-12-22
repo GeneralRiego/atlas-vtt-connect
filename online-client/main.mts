@@ -25,6 +25,7 @@ import { createPeerClient } from '../src/app/online/transport/PeerTransport';
 import { AssetsPanel, rememberedKeep } from './assetsPanel.mts';
 import { createCanvasSurface } from '../src/app/online/view/canvasSurface';
 import { DiceDisplayView } from './diceDisplayView.mts';
+import { CombatLogView } from './combatLogView.mts';
 import { DiceLogView } from './diceLogView.mts';
 import { SheetView } from './sheetView.mts';
 import { CharacterSheetView } from './characterSheetView.mts';
@@ -238,6 +239,15 @@ const diceLog = new DiceLogView({
   closeButton: element('dice-log-close'), toggleButton: element('dice-log-button'), toast: element('dice-toast'),
   onOwnRoll: (entry) => ownRolls.handle(entry),
 });
+const combatLog = new CombatLogView({
+  panel: element('dice-log'), list: element('combat-log-list'), empty: element('combat-log-empty'),
+  tabs: {
+    dice: { button: element('log-tab-dice'), body: element('dice-log-body') },
+    combat: { button: element('log-tab-combat'), body: element('combat-log-body') },
+  },
+});
+// The log opens (its own listener ran first) at the newest line of a fight.
+element('dice-log-button').addEventListener('click', () => combatLog.toNewest());
 const toolbar = new PageToolbar({
   root: element('toolbar'),
   onTool: (tool) => map?.selectTool(tool),
@@ -495,6 +505,7 @@ if (!target) {
         log.event('dice log', { entries: entries.length, replay });
         diceLog.receive(entries, replay);
       },
+      onCombatLog: (entries, replay) => combatLog.receive(entries, replay),
       // Not logged: lasers arrive up to twenty times a second per person.
       onLaser: (laser) => map.receiveLaser(laser),
       onPing: (ping) => map.receivePing(ping),
