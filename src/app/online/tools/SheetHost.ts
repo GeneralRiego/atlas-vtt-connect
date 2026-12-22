@@ -174,7 +174,7 @@ export class SheetHost implements SessionHandler {
   }
 
   /** What the sheet says around a roll: what a hit deals, what it costs and when it is critical. */
-  private aimOf(player: SessionPlayer, tokenId: string, ref: SheetRollRef): Pick<AimedRoll, 'damage' | 'pool' | 'criticalFrom'> {
+  private aimOf(player: SessionPlayer, tokenId: string, ref: SheetRollRef): Pick<AimedRoll, 'damage' | 'pool' | 'heals' | 'criticalFrom'> {
     const token = this.sceneOf(player.playerId)?.snapshot.objects.tokens[tokenId];
     const sheet = isCharacter(token) ? this.sheetOf(token) : null;
     const card = ref.kind === 'card' && isCharacter(token) ? this.cardOf(token) : null;

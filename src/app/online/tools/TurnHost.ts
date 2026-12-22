@@ -56,6 +56,8 @@ export interface TurnHostOptions {
 }
 
 interface Purse extends Record<TurnPool, number> { speed: number; dashes: number; moved: number }
+/** The initiatives players rolled before a fight, by entry, and every entry's as last seen. */
+interface Rolled { viewId: string; own: Map<string, { total: number; modifier: number }>; seen: Map<string, number> }
 interface Fight { round: number; acting: Set<string>; purses: Map<string, Purse> }
 /** A player's scene with a fight they are shown, as the GM's view holds it now. */
 interface Table { slot: SlotView; scene: PlayerScene; snapshot: SceneSnapshot }
@@ -65,6 +67,7 @@ const left = (purse: Purse): number => Math.max(0, metres(purse.speed * (1 + pur
 export class TurnHost implements SessionHandler, MoveTurns {
   private readonly stops: Array<() => void> = [];
   private readonly fights = new Map<string, Fight>();
+  private readonly rolled = new Map<string, Rolled>();
   private readonly sent = new Map<string, string>();
   private readonly limit = new RateLimit(ACTS_PER_SECOND);
   private readonly asked = new Set<{ hide(): void }>();
@@ -76,7 +79,7 @@ export class TurnHost implements SessionHandler, MoveTurns {
     const { session, projection, control } = this.options;
     this.stops.push(
       session.use(this),
-      projection.watchLive((_sceneId, snapshot) => { if (snapshot) this.follow(snapshot); this.sendAll(); }),
+      projection.watchLive((_sceneId, snapshot) => { if (snapshot) { this.keepRolled(snapshot); this.follow(snapshot); } this.sendAll(); }),
       projection.onSlotChange((change) => {
         if (change.kind === 'moved') this.send(change.playerId);
         else if (change.kind === 'projected' || change.kind === 'state') this.sendAll();
@@ -90,6 +93,7 @@ export class TurnHost implements SessionHandler, MoveTurns {
     this.asked.forEach((notice) => notice.hide());
     this.asked.clear();
     this.fights.clear();
+    this.rolled.clear();
     this.sent.clear();
   }
 
@@ -182,7 +186,7 @@ export class TurnHost implements SessionHandler, MoveTurns {
     purse[pool] = Math.max(0, purse[pool] - 1);
     this.sendAll();
     if (!attack) {
-      this.offer({ slot, targetId, text: `${attacker} · ${what}: ${result.total}.`, amount: result.total, held: null });
+      this.offer({ slot, targetId, text: `${attacker} · ${what}: ${result.total}.`, amount: result.total, held: null, heals: roll.heals });
       return true;
     }
     const natural = result.rolls.find((die) => die.die === 'd20' && (die as { dropped?: unknown }).dropped !== true)?.value ?? 0;
@@ -217,7 +221,7 @@ export class TurnHost implements SessionHandler, MoveTurns {
   }
 
   /** Puts damage (or healing) before the GM, who alone writes hit points. `held`: the roll players get once it is applied. */
-  private offer(offer: { slot: SlotView; targetId: string; text: string; amount: number; held: DiceRollResult | null }, warning: string | null = null): void {
+  private offer(offer: { slot: SlotView; targetId: string; text: string; amount: number; held: DiceRollResult | null; heals?: boolean }, warning: string | null = null): void {
     const { slot, targetId, amount, held } = offer;
     const release = (): void => { if (held) this.options.release(held); };
     const target = this.options.projection.shownSnapshot(slot.sceneId)?.objects.tokens[targetId];
@@ -231,12 +235,14 @@ export class TurnHost implements SessionHandler, MoveTurns {
       else release();
     };
     const half = Math.floor(amount / 2);
+    const heal = { label: `Curar ${amount} PG`, run: write(-amount) };
     this.ask({
       text: (line) => line.appendText(offer.text), warning,
       answers: [
-        { label: `Quitar ${amount} PG`, cta: true, run: write(amount) },
+        ...(offer.heals ? [{ ...heal, cta: true }] : []),
+        { label: `Quitar ${amount} PG`, cta: !offer.heals, run: write(amount) },
         { label: `Mitad (${half})`, run: write(half) },
-        ...(!held ? [{ label: `Curar ${amount} PG`, run: write(-amount) }] : []),
+        ...(!held && !offer.heals ? [heal] : []),
         { label: 'No aplicar', run: () => undefined },
       ],
     });
@@ -261,7 +267,36 @@ export class TurnHost implements SessionHandler, MoveTurns {
     const bonus = own ? entry.initiativeModifier : this.sheet(token)?.skills.find((skill) => skill.label === 'Iniciativa')?.bonus ?? 0;
     const formula = `${this.options.initiativeRoll(slot.mapPath)}${bonus < 0 ? bonus : `+${bonus}`}`;
     const result = this.options.roll(player, formula, { abilityName: 'Iniciativa' });
-    if (result) this.options.fight.setInitiative(slot.tab.viewId, slot.mapPath, entry.id, result.total, bonus);
+    if (!result) return;
+    const rolls = new Map(this.rolled.get(slot.mapPath)?.own).set(entry.id, { total: result.total, modifier: bonus });
+    this.rolled.delete(slot.mapPath);
+    if (!this.options.fight.setInitiative(slot.tab.viewId, slot.mapPath, entry.id, result.total, bonus)) return;
+    const seen = new Map(snapshot.initiative.entries.map(({ id, initiative }) => [id, initiative])).set(entry.id, result.total);
+    this.rolled.set(slot.mapPath, { viewId: slot.tab.viewId, own: rolls, seen });
+  }
+
+  /**
+   * Atlas's button for everyone's initiative rolls the players' again: theirs is put back. One changed alone is the
+   * GM's own doing and stays, as does one reset.
+   */
+  private keepRolled({ mapPath, initiative }: SceneSnapshot): void {
+    const rolled = mapPath ? this.rolled.get(mapPath) : undefined;
+    if (!mapPath || !rolled) return;
+    // Written below, each entry is seen again: not as a change.
+    this.rolled.delete(mapPath);
+    const entries = initiative?.entries ?? [];
+    const changed = entries.filter((entry) => rolled.seen.has(entry.id) && rolled.seen.get(entry.id) !== entry.initiative);
+    const waits = (entry: object): boolean => (entry as { awaitingInitiative?: unknown }).awaitingInitiative === true;
+    const again = changed.length > 1 ? changed.filter((entry) => rolled.own.has(entry.id) && !waits(entry)) : [];
+    const kept = new Map([...rolled.own].filter(([id]) => again.some((entry) => entry.id === id) || entries.some((entry) => entry.id === id && !changed.includes(entry))));
+    const seen = new Map(entries.map((entry) => [entry.id, entry.initiative]));
+    for (const { id } of again) {
+      const { total, modifier } = kept.get(id)!;
+      if (this.options.fight.setInitiative(rolled.viewId, mapPath, id, total, modifier)) seen.set(id, total);
+      else kept.delete(id);
+    }
+    // The next fight has its own rolls.
+    if (initiative?.isActive !== true && kept.size > 0) this.rolled.set(mapPath, { ...rolled, own: kept, seen });
   }
 
   /** The fight of the snapshot's map as it stands now: a token whose turn began since has everything again. Null without one. */

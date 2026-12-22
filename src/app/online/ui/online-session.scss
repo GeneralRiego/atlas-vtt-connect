@@ -45,7 +45,9 @@
 .atlas-connect-session-modal__footer { display: flex; justify-content: flex-end; }
 
 // The join request notice lives in Obsidian's notice container, outside any Atlas view.
+// Beside Atlas's dice rolls (21rem wide at the top right, z-index 10003), which would cover it.
+.notice-container:has(.atlas-connect-request) { z-index: 10004; right: calc(min(21rem, 50vw) + 24px); }
 .atlas-connect-request { display: flex; flex-direction: column; gap: 8px; }
-.atlas-connect-request__actions { display: flex; align-items: center; gap: 8px; }
+.atlas-connect-request__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .atlas-connect-request__mark { color: var(--text-muted); }
 .atlas-connect-request__warning { color: var(--text-warning); }

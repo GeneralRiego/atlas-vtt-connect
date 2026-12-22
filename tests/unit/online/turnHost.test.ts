@@ -5,7 +5,7 @@ import type { SheetRollRef } from '../../../packages/atlas-host/src/sheets/sheet
 import type { DiceHost } from '../../../src/app/online/tools/DiceHost';
 import { SheetHost } from '../../../src/app/online/tools/SheetHost';
 import { TurnHost } from '../../../src/app/online/tools/TurnHost';
-import { aimOfRoll, armorClass, criticalFormula, criticalFrom, damageAfter, isAimable, isTurnState, metresPerCell, speedMetres, type TurnToken } from '../../../src/app/online/tools/turnRules';
+import { aimOfRoll, armorClass, criticalFormula, criticalFrom, damageAfter, healsAt, isAimable, isTurnState, metresPerCell, speedMetres, type TurnToken } from '../../../src/app/online/tools/turnRules';
 import type { ConfirmNoticeOptions } from '../../../src/app/online/ui/confirmNotice';
 import type { ControlPlayer } from './controlFixtures';
 import { createDefaultInitiativeState } from './sceneFixtures';
@@ -34,8 +34,16 @@ describe('turn rules', () => {
     const card = { rolls: [roll('Atletismo', '+5'), roll('daga', '+5'), roll('daga', '1d4+3'), roll('Arco', '1d8')] } as never;
     const ref = (index: number): SheetRollRef => ({ kind: 'card', index, text: '' });
     expect([0, 1, 2, 3].map((index) => isAimable({ sheet, card }, ref(index)))).toEqual([false, true, true, false]);
-    expect(aimOfRoll({ sheet, card }, ref(1))).toEqual({ damage: '1d4+3', pool: 'bonus' });
-    expect(aimOfRoll({ sheet, card }, ref(2))).toEqual({ damage: null, pool: 'bonus' });
+    expect(aimOfRoll({ sheet, card }, ref(1))).toEqual({ damage: '1d4+3', pool: 'bonus', heals: false });
+    expect(aimOfRoll({ sheet, card }, ref(2))).toEqual({ damage: null, pool: 'bonus', heals: false });
+  });
+
+  it('tells a roll that heals from one that harms, by its sentence', () => {
+    expect(healsAt('Recuperas 1d10+3 puntos de golpe.', 0)).toBe(true);
+    expect(healsAt('The target regains 2d8+3 hit points.', 0)).toBe(true);
+    expect(healsAt('Cada criatura sufre 8d6 de daño de fuego. Una criatura se cura 1d4 PG.', 0)).toBe(false);
+    expect(healsAt('Cada criatura sufre 8d6 de daño de fuego. Una criatura se cura 1d4 PG.', 1)).toBe(true);
+    expect(healsAt('Causa 3d6 de daño necrótico y recuperas la mitad.', 0)).toBe(false);
   });
 
   it('takes only a well-formed turn state', () => {
@@ -200,6 +208,30 @@ describe('players’ turns in a fight', () => {
     w.finish();
   });
 
+  it('keeps the initiative a player rolled when the GM rolls for everyone, not when the GM changes that one', async () => {
+    const { w, ana } = await start();
+    await w.fight(false, { awaitingInitiative: true });
+    ana.session.sendTurnAct(w.scene(), 'hero', { act: 'initiative' });
+    await w.settle();
+    const { updateInitiativeEntry } = w.store.getState() as unknown as { updateInitiativeEntry(id: string, patch: object): void };
+    const order = (): number[] => w.store.getState().initiative!.entries.map((entry) => entry.initiative);
+    const rollAll = async (...totals: number[]): Promise<void> => {
+      const { initiative } = w.store.getState();
+      w.store.setState({ initiative: { ...initiative, entries: initiative!.entries.map((entry, index) => ({ ...entry, awaitingInitiative: undefined, initiative: totals[index] })) } } as never);
+      await w.settle();
+    };
+    await rollAll(6, 9);
+    expect(order()).toEqual([13, 9]);
+    await rollAll(2, 18);
+    expect(order()).toEqual([13, 18]);
+    updateInitiativeEntry('e-hero', { initiative: 20 });
+    await w.settle();
+    expect(order()).toEqual([20, 18]);
+    await rollAll(4, 5);
+    expect(order()).toEqual([4, 5]);
+    w.finish();
+  });
+
   it('compares an attack with the armour class, rolls its damage and leaves the hit points to the GM', async () => {
     const { w, ana } = await start();
     await w.fight();
@@ -220,7 +252,8 @@ describe('players’ turns in a fight', () => {
     ana.session.sendSheetRoll('hero', text(1, 0), 'ally');
     await w.settle();
     expect(w.stateOf(ana)).toMatchObject({ action: 0, bonus: 0 });
-    w.asked[1]!.answers[2]!.run();
+    expect(w.asked[1]!.answers.map((answer) => [answer.label, answer.cta === true])).toEqual([['Curar 9 PG', true], ['Quitar 9 PG', false], ['Mitad (4)', false], ['No aplicar', false]]);
+    w.asked[1]!.answers[0]!.run();
     expect(w.hpOf('ally')).toBe(20);
     w.finish();
   });

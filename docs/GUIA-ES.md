@@ -16,7 +16,7 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 5. **Tu turno:** en combate sale un panel abajo, como en Baldur's Gate 3. Primero tiras iniciativa.
    - **Arriba** ves tus espacios de conjuro y usos (pulsa un punto para gastarlo o recuperarlo), tu acción (verde), tu acción adicional (naranja), tu reacción (violeta), los metros que te quedan y *Terminar turno*. Pulsa *Acción*, *Adicional* o *Reacción* para ver solo lo que la gasta. Si una está gastada, su **+** la recupera.
    - **Debajo** hay una tarjeta por cada cosa que puedes hacer: armas, acciones, conjuros y rasgos, y objetos. *Correr* te da otra vez tu velocidad. La flecha de la derecha esconde las tarjetas.
-6. **Atacar:** pulsa el arma (o **V** con ventaja y **D** con desventaja) y luego al enemigo, en el mapa o en su retrato de arriba. El máster te cuenta cómo ha ido el golpe. Si hace daño, ves tus dados de daño cuando lo aplica. *Sin objetivo* tira como siempre. También vale pulsar el ataque en la ficha.
+6. **Atacar:** pulsa el arma (o **V** con ventaja y **D** con desventaja) y luego al enemigo, en el mapa o en su retrato de arriba. Los interruptores de la ficha también valen aquí. El máster te cuenta cómo ha ido el golpe. Si hace daño, ves tus dados de daño cuando lo aplica. *Sin objetivo* tira como siempre. También vale pulsar el ataque en la ficha.
 7. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
 8. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
 
@@ -40,7 +40,7 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 ### El combate de los jugadores
 
 - Todo esto funciona con la sesión en línea abierta y el control de iniciativa abierto.
-- **Iniciativa:** añade los tokens al control de iniciativa y cada jugador tira la suya desde la página. Tú tiras la de los enemigos y empiezas el combate.
+- **Iniciativa:** añade los tokens al control de iniciativa y cada jugador tira la suya desde la página. Tú tiras la de los enemigos y empiezas el combate. Con «Tirar iniciativa» de Atlas los jugadores que ya tiraron conservan su número; si cambias uno a mano, vale el tuyo.
 - **Ataques:** el plugin compara la tirada con la CA de la ficha del objetivo. El resultado te sale **solo a ti**, para que narres el golpe, y se queda en pantalla hasta que pulses. Si falla, pulsa *Vale*. Si impacta, el daño ya está tirado y puedes *Quitar N PG*, *Mitad* o *No aplicar*; en las tiradas sin ataque, también *Curar*. Los PG solo cambian cuando pulsas tú. El jugador ve su tirada de ataque, pero no si impacta. Sus dados de daño le salen cuando aplicas el daño. Si el objetivo no tiene CA, te pregunta si impacta. Los jugadores nunca ven la CA.
 - **Movimiento:** en combate, un jugador solo mueve su token en su turno y hasta donde le llega la velocidad de su ficha (9 m si no la pone). Una casilla de 5 pies son 1,5 m. Lo que muevas tú no gasta nada, así que mueve tú el token si hay un empujón o un movimiento fuera de turno.
 - **Acciones:** atacar gasta la acción, la acción adicional o la reacción según dónde esté escrito el ataque en la ficha. No bloquea nunca, para que sirva Ataque adicional. Todo se recupera al empezar su turno.
