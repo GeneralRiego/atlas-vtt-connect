@@ -221,7 +221,7 @@ describe('coverage of the measurement', () => {
   it("sends every grid default of the map's collection", () => {
     const base: CollectionGridDefaults = {
       unitType: 'feet', unitDistance: 5, measurementMode: 'abstract',
-      abstractRangeBands: [{ name: 'Close', maxSquares: 1 }], diagonalRule: 'equidistant',
+      abstractRangeBands: [{ name: 'Cerrar', maxSquares: 1 }], diagonalRule: 'equidistant',
     };
     const set = (patch: Partial<CollectionGridDefaults>) => (defaults: CollectionGridDefaults): CollectionGridDefaults => ({ ...defaults, ...patch });
     const variants: Variants<keyof CollectionGridDefaults, CollectionGridDefaults> = {

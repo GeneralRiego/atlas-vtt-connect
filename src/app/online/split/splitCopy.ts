@@ -7,7 +7,7 @@ import { SPLIT_LIMITS } from './splitLimits';
 const MAX_SCENES = SPLIT_LIMITS.scenesInUse;
 
 /** The heading row of the eye menu's section. */
-export const PRESENT_TO_HEADING = 'Present to';
+export const PRESENT_TO_HEADING = 'Mostrar a';
 
 /** Where a row's player is, from the row's tab: on it, on another scene, or on none (nothing presented). */
 export type RowPlace = { kind: 'here' } | { kind: 'on'; scene: string } | { kind: 'no-scene' };
@@ -19,46 +19,46 @@ export function rowLabel(name: string, place: RowPlace, disconnected: boolean): 
 }
 
 /** The popover's one disabled row with no admitted or disconnected players. */
-export const NO_PLAYERS_ROW = 'No players connected';
+export const NO_PLAYERS_ROW = 'No hay jugadores conectados';
 
-export const EVERYONE_BACK_LABEL = 'Everyone back to the presented scene';
+export const EVERYONE_BACK_LABEL = 'Todos de vuelta a la escena mostrada';
 /** The palette and Obsidian command. */
-export const EVERYONE_BACK_COMMAND = 'Bring all players back to the presented scene';
+export const EVERYONE_BACK_COMMAND = 'Traer a todos los jugadores a la escena mostrada';
 
 /** Added to a menu's heading row while a row is disabled by the cap. */
-export const CAP_NOTE = `At most ${MAX_SCENES} scenes at once`;
+export const CAP_NOTE = `Como máximo ${MAX_SCENES} escenas a la vez`;
 
 /** The panel's status at the cap. */
 export function capPanelNote(): string {
-  return `Players are on ${MAX_SCENES} scenes, the most at once. Bring players back to free one.`;
+  return `Los jugadores están en ${MAX_SCENES} escenas, el máximo. Trae a alguien de vuelta para liberar una.`;
 }
 
 /** Follows "Players see {scene}." in the presenting block while `assigned` players are on other scenes. */
 export function splitStatus(assigned: number): string {
-  return assigned === 1 ? '1 player is on another scene.' : `${assigned} players are on other scenes.`;
+  return assigned === 1 ? '1 jugador está en otra escena.' : `${assigned} jugadores están en otras escenas.`;
 }
 
 /** The chip on an assigned player's row in the player list. */
 export function sceneChip(scene: string): string {
-  return `On ${scene}`;
+  return `En ${scene}`;
 }
 
 /** "Anna", "Anna and Ben", "Anna, Ben and Cara". */
 function nameList(names: readonly string[]): string {
   if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
 /** The GM's notice when a tab with players on it closed. */
 export function closedNotice(names: readonly string[], scene: string): string {
-  return `${nameList(names)} went back to the presented scene: ${scene} was closed.`;
+  return `De vuelta en la escena mostrada: ${nameList(names)}. Se ha cerrado ${scene}.`;
 }
 
 /** Over a parked scene's map, on the player's side. */
-export const PAUSED_BANNER = "The GM is on another scene. You can't move tokens until they're back.";
+export const PAUSED_BANNER = 'El máster está en otra escena. No puedes mover tokens hasta que vuelva.';
 
 /** The presenting block's one line on an Atlas without `scene-tabs`, in place of the "Present to:" button. */
-export const UPDATE_ATLAS_NOTE = 'Update Atlas VTT to show different scenes to different players.';
+export const UPDATE_ATLAS_NOTE = 'Actualiza Atlas VTT para mostrar escenas distintas a cada jugador.';
 
 /** The GM's notice when a never-live tab could not be switched to, so its assignment was undone. */
 export function couldntOpen(scene: string): string {

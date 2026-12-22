@@ -95,13 +95,13 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private signalingRow(): SettingRow {
     return {
-      name: 'Signaling server',
-      desc: 'Helps players find your session; no game data goes through it. The free PeerJS cloud works out of the box. Only used while a session is running.',
+      name: 'Servidor de conexión',
+      desc: 'Ayuda a los jugadores a encontrar tu sesión. No pasan por él datos de la partida. El servicio gratuito de PeerJS funciona sin tocar nada. Solo se usa mientras hay una sesión.',
       aliases: ['peerjs', 'online', 'multiplayer', 'remote'],
       render: (setting) => {
         setting.addDropdown((dropdown) => dropdown
           .addOption('cloud', 'PeerJS cloud (free)')
-          .addOption('custom', 'My own server')
+          .addOption('custom', 'Mi propio servidor')
           .setValue(this.signaling().mode)
           .onChange((value) => this.setSignaling({ mode: value === 'custom' ? 'custom' : 'cloud' })));
       },
@@ -110,26 +110,26 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private addressRow(): SettingRow {
     return {
-      name: 'Own server address',
-      desc: 'Host, port and path of your peerjs-server, used when "My own server" is chosen.',
+      name: 'Dirección de tu servidor',
+      desc: 'Servidor, puerto y ruta de tu peerjs-server. Se usa al elegir "Mi propio servidor".',
       render: (setting) => {
         const fields: TextComponent[] = [];
         const field = (label: string, build: (text: TextComponent) => TextComponent): void => {
           setting.addText((text) => {
             fields.push(build(text));
             text.inputEl.setAttribute('aria-label', label);
-            if (label === 'Host') text.inputEl.addClass('atlas-setting-wrap__wide');
+            if (label === 'Servidor') text.inputEl.addClass('atlas-setting-wrap__wide');
           });
         };
         setting.setClass(WRAP_CLASS).setClass(BELOW_CLASS);
-        field('Host', (text) => text.setPlaceholder('peer.example.org').setValue(this.signaling().host)
+        field('Servidor', (text) => text.setPlaceholder('peer.example.org').setValue(this.signaling().host)
           .onChange((value) => this.setSignaling({ host: value.trim() })));
-        field('Port', (text) => text.setPlaceholder('443').setValue(String(this.signaling().port))
+        field('Puerto', (text) => text.setPlaceholder('443').setValue(String(this.signaling().port))
           .onChange((value) => {
             const number = Number(value);
             if (Number.isInteger(number) && number >= 1 && number <= 65535) this.setSignaling({ port: number });
           }));
-        field('Path', (text) => text.setPlaceholder('/').setValue(this.signaling().path)
+        field('Ruta', (text) => text.setPlaceholder('/').setValue(this.signaling().path)
           .onChange((value) => this.setSignaling({ path: value.trim() || '/' })));
         return this.ownServerFields(setting, fields);
       },
@@ -138,8 +138,8 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private keyRow(): SettingRow {
     return {
-      name: 'Own server key and TLS',
-      desc: 'The key your peerjs-server expects, and whether it uses TLS (https).',
+      name: 'Clave y TLS de tu servidor',
+      desc: 'La clave que espera tu peerjs-server y si usa TLS (https).',
       render: (setting) => {
         const fields: Array<TextComponent | ToggleComponent> = [];
         setting
@@ -149,11 +149,11 @@ export class ConnectSettingTab extends PluginSettingTab {
               .setPlaceholder(DEFAULT_ONLINE_SETTINGS.signaling.key)
               .setValue(this.signaling().key)
               .onChange((key) => this.setSignaling({ key: key.trim() || 'peerjs' })));
-            text.inputEl.setAttribute('aria-label', 'Key');
+            text.inputEl.setAttribute('aria-label', 'Clave');
           })
           .addToggle((toggle) => {
             fields.push(toggle.setValue(this.signaling().secure).onChange((secure) => this.setSignaling({ secure })));
-            toggle.toggleEl.setAttribute('aria-label', 'Use TLS');
+            toggle.toggleEl.setAttribute('aria-label', 'Usar TLS');
           });
         return this.ownServerFields(setting, fields);
       },
@@ -162,8 +162,8 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private relayRow(): SettingRow {
     return {
-      name: 'Relay (TURN) servers',
-      desc: 'For players whose network blocks direct connections. One per line: turn:host:port username password. Players receive these in the join link.',
+      name: 'Servidores de retransmisión (TURN)',
+      desc: 'Para jugadores cuya red bloquea las conexiones directas. Uno por línea: turn:servidor:puerto usuario contraseña. Los jugadores los reciben en el enlace.',
       aliases: ['turn', 'relay', 'nat', 'firewall'],
       render: (setting) => {
         setting.setClass(WRAP_CLASS).setClass(BELOW_CLASS).addTextArea((area) => area
@@ -176,8 +176,8 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private pageRow(): SettingRow {
     return {
-      name: 'Player page',
-      desc: 'The web page players open to join. Change it if you publish the page yourself.',
+      name: 'Página de jugadores',
+      desc: 'La página web que abren los jugadores para entrar. Cámbiala si la publicas tú.',
       render: (setting) => {
         setting.setClass(WRAP_CLASS).setClass(BELOW_CLASS).addText((text) => {
           text
@@ -186,7 +186,7 @@ export class ConnectSettingTab extends PluginSettingTab {
           // Once, when the field is left with a changed value, not on every keystroke.
           text.inputEl.addEventListener('change', () => {
             const url = text.inputEl.value.trim();
-            if (url && !isHttpUrl(url)) new Notice("That isn't a web address; the player page was not changed.");
+            if (url && !isHttpUrl(url)) new Notice("Eso no es una dirección web. La página de jugadores no ha cambiado.");
           });
         });
       },
@@ -195,8 +195,8 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private tableKeyRow(): SettingRow {
     return {
-      name: 'Table key',
-      desc: 'Proves to players that a session is your table. It stays on this device. Make a new one if a copy may have reached someone else; every player must then be approved again.',
+      name: 'Clave de mesa',
+      desc: 'Demuestra a los jugadores que la sesión es de tu mesa. No sale de este equipo. Crea una nueva si alguien puede tener una copia; tendrás que dar paso otra vez a cada jugador.',
       aliases: ['key', 'table', 'security', 'privacy'],
       render: (setting) => {
         setting.addButton((button) => button
@@ -208,13 +208,13 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   /** Shown while the bound Atlas cannot share: an older Atlas without `scenes` and `bundles`. */
   private sharingRow(notice: string): SettingRow {
-    return { name: 'Sharing notes and maps', desc: notice, aliases: ['sharing', 'share', 'update'], render: () => undefined };
+    return { name: 'Compartir notas y mapas', desc: notice, aliases: ['sharing', 'share', 'update'], render: () => undefined };
   }
 
   private propertiesRow(): SettingRow {
     return {
-      name: 'Shared note properties',
-      desc: 'Properties that notes you share keep, separated by commas. All other properties are removed before sending; atlas-share always is.',
+      name: 'Propiedades de las notas compartidas',
+      desc: 'Propiedades que conservan las notas que compartes, separadas por comas. Las demás se quitan antes de enviar; atlas-share, siempre.',
       aliases: ['sharing', 'frontmatter', 'atlas-share'],
       render: (setting) => {
         setting.setClass(WRAP_CLASS).setClass(BELOW_CLASS).addText((text) => text
@@ -229,8 +229,8 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private imagesRow(): SettingRow {
     return {
-      name: 'Keep online images on this device',
-      desc: 'When you join a session from Atlas, keep its images outside your vault so the next session loads faster. Switching it off deletes them.',
+      name: 'Guardar las imágenes en este equipo',
+      desc: 'Al entrar en una sesión desde Atlas, guarda sus imágenes fuera de tu bóveda para que la próxima cargue antes. Al desactivarlo se borran.',
       aliases: ['cache', 'images', 'join', 'online'],
       render: (setting) => {
         setting.addToggle((toggle) => toggle
@@ -242,7 +242,7 @@ export class ConnectSettingTab extends PluginSettingTab {
 
   private logRow(): SettingRow {
     return {
-      name: 'Log online play events',
+      name: 'Registrar los eventos del juego en línea',
       desc: 'For troubleshooting: writes what Atlas sends to online players, and every change of the presented scene, to the developer console.',
       aliases: ['debug', 'diagnostics', 'console', 'online'],
       render: (setting) => {

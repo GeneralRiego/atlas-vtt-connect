@@ -82,7 +82,7 @@ describe('tabletopBoard', () => {
       expect(board.available()).toBe(false);
       expect(board.lookFor('m.atlasmap')).toBeNull();
       expect(board.available()).toBe(false);
-      expect(heard).toEqual(['Tabletop for Atlas VTT 1.3.0 and Connect for Atlas VTT 0.9.0 do not match: update both to the same release.']);
+      expect(heard).toEqual(['Tabletop for Atlas VTT 1.3.0 y Connect for Atlas VTT 0.9.0 no coinciden: actualiza los dos a la misma versión.']);
     }
   });
 

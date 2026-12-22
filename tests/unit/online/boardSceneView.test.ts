@@ -141,12 +141,12 @@ describe('the 3D board in the player tab', () => {
     const { view, sink } = await w.open();
     sink.session(admitted);
     sink.boardOffer?.(true);
-    const toggle = view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 2D map"]');
+    const toggle = view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el mapa en 2D"]');
     expect(toggle).not.toBeNull();
     toggle!.click();
     expect(w.board.disposed()).toBe(1);
-    expect(view.contentEl.querySelector('[aria-label="Show 3D board"]')).not.toBeNull();
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 3D board"]')!.click();
+    expect(view.contentEl.querySelector('[aria-label="Ver el tablero en 3D"]')).not.toBeNull();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el tablero en 3D"]')!.click();
     expect(w.board.calls.filter((call) => call.startsWith('create'))).toHaveLength(2);
   });
 
@@ -165,7 +165,7 @@ describe('the 3D board in the player tab', () => {
     host.openPin('pin-1');
     expect(w.notes).toEqual(['pin-1']);
     host.hover('t1', { x: 50, y: 60 }, false);
-    expect(view.contentEl.textContent).toContain('Frightened');
+    expect(view.contentEl.textContent).toContain('Asustado');
   });
 
   it('in 3D the GM view and Fit map buttons show and reach the board', async () => {
@@ -176,8 +176,8 @@ describe('the 3D board in the player tab', () => {
     sink.scene(playerScene());
     const buttons = view.contentEl.querySelector<HTMLElement>('.view-buttons')!;
     expect(buttons.hidden).toBe(false);
-    buttons.querySelector<HTMLButtonElement>('[aria-label="Fit map"]')!.click();
-    buttons.querySelector<HTMLButtonElement>('[aria-label="Follow GM"]')!.click();
+    buttons.querySelector<HTMLButtonElement>('[aria-label="Ajustar mapa"]')!.click();
+    buttons.querySelector<HTMLButtonElement>('[aria-label="Seguir al máster"]')!.click();
     expect(w.board.calls).toContain('fitMap');
     expect(w.board.calls.filter((call) => call === 'followGm')).toHaveLength(1);
   });
@@ -188,19 +188,19 @@ describe('the 3D board in the player tab', () => {
     sink.session(admitted);
     sink.boardOffer?.(true);
     sink.boardExtras?.({ sceneId: 's1' } as never);
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 2D map"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el mapa en 2D"]')!.click();
     w.board.calls.length = 0;
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 3D board"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el tablero en 3D"]')!.click();
     expect(w.board.calls.filter((call) => call.startsWith('setExtras'))).toEqual(['setExtras:null']);
   });
 });
 
 /** Picks a d20 and a modifier of +2 in the tray, then presses Roll. */
 function rollD20Plus2(root: HTMLElement): void {
-  if (root.querySelector<HTMLElement>('.dice-tray')?.hidden) root.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Dice"]')!.click();
+  if (root.querySelector<HTMLElement>('.dice-tray')?.hidden) root.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Dados"]')!.click();
   root.querySelector<HTMLButtonElement>('.tray-face[data-die="d20"]')!.click();
-  root.querySelector<HTMLButtonElement>('[aria-label="Increase modifier"]')!.click();
-  root.querySelector<HTMLButtonElement>('[aria-label="Increase modifier"]')!.click();
+  root.querySelector<HTMLButtonElement>('[aria-label="Subir el modificador"]')!.click();
+  root.querySelector<HTMLButtonElement>('[aria-label="Subir el modificador"]')!.click();
   root.querySelector<HTMLButtonElement>('.tray-roll')!.click();
 }
 
@@ -249,7 +249,7 @@ describe("the player's dice on the 3D board", () => {
     const { view, sink } = await w.open();
     sink.session(admitted);
     sink.boardOffer?.(true, { rules: null });
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Show 2D map"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Ver el mapa en 2D"]')!.click();
     rollD20Plus2(view.contentEl);
     expect(w.board.throws).toEqual([]);
     expect(w.rolls).toEqual([[{ d20: 1 }, 2]]);
@@ -294,8 +294,8 @@ describe("the player's dice on the 3D board", () => {
     sink.boardOffer?.(true, { rules: null });
     sink.sheets?.([sheetOf([10, 14, 10, 10, 10, 10])]);
     // DEX 14: a bare +2, thrown with the rules' default roll (Atlas's 1d20 without rules).
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Roll DEX check"]')!.click();
-    expect(w.board.throws).toEqual([{ dice: { d20: 1 }, modifier: 2, label: 'DEX check', sheet: { tokenId: 't1', roll: { kind: 'check', index: 1 } } }]);
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Tirar Prueba de Destreza"]')!.click();
+    expect(w.board.throws).toEqual([{ dice: { d20: 1 }, modifier: 2, label: 'Prueba de Destreza', sheet: { tokenId: 't1', roll: { kind: 'check', index: 1 } } }]);
     expect(w.sheetRolls).toEqual([]);
   });
 
@@ -305,13 +305,13 @@ describe("the player's dice on the 3D board", () => {
     sink.session(admitted);
     sink.boardOffer?.(true, { rules: { defaultRoll: '2d6', crit: 'none' } });
     const entry = sheetOf([10, 8, 10, 10, 10, 10]);
-    entry.sheet!.sections = [{ title: 'Actions', items: [{ name: 'Curse', desc: 'Hit: 2d6 - 1d4 necrotic.' }] }];
+    entry.sheet!.sections = [{ title: 'Acciones', items: [{ name: 'Curse', desc: 'Hit: 2d6 - 1d4 necrotic.' }] }];
     sink.sheets?.([entry]);
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Roll DEX check"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Tirar Prueba de Destreza"]')!.click();
     expect(w.board.throws.at(-1)).toMatchObject({ dice: { d6: 2 }, modifier: -1 });
     // A die that subtracts is no physical die: the GM rolls it.
     w.tick(1000);
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label^="Roll Curse"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label^="Tirar Curse"]')!.click();
     expect(w.board.throws).toHaveLength(1);
     expect(w.sheetRolls).toHaveLength(1);
   });
@@ -343,7 +343,7 @@ describe("the player's dice while the session is not in, or the offer changed", 
     sink.session({ ...admitted, status: 'connecting' });
     rollD20Plus2(view.contentEl);
     expect(w.board.throws).toEqual([]);
-    expect(view.contentEl.querySelector('.dice-tray .dice-note')?.textContent).toContain("Couldn't send the roll");
+    expect(view.contentEl.querySelector('.dice-tray .dice-note')?.textContent).toContain('No se ha podido enviar la tirada');
   });
 
   it('an offer without dice after one with dice goes back to dice-roll', async () => {
@@ -377,7 +377,7 @@ describe("the player's dice while the session is not in, or the offer changed", 
 describe('a sheet roll as the board throws it', () => {
   const textSheet = (desc: string): TokenSheet => {
     const entry = sheetOf([10, 10, 10, 10, 10, 10]);
-    entry.sheet!.sections = [{ title: 'Actions', items: [{ name: 'Volley', desc }] }];
+    entry.sheet!.sections = [{ title: 'Acciones', items: [{ name: 'Volley', desc }] }];
     return entry;
   };
   const ref = (text: string, side?: 'advantage' | 'disadvantage') => ({ kind: 'text' as const, section: 0, item: 0, index: 0, text, ...(side ? { side } : {}) });

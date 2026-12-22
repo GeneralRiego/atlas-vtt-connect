@@ -42,9 +42,9 @@ describe('join request notice', () => {
     });
     const notice = notices[0]!;
     expect(notice.noticeEl.querySelector('.atlas-connect-request__mark')?.textContent).toBe(' (new)');
-    expect(notice.noticeEl.querySelector('.atlas-connect-request__warning')?.textContent).toBe('Someone named Anna is already in your people list');
+    expect(notice.noticeEl.querySelector('.atlas-connect-request__warning')?.textContent).toBe('Ya hay alguien llamado Anna en tu lista de personas');
     const buttons = [...notice.noticeEl.querySelectorAll('button')].map((button) => button.textContent);
-    expect(buttons).toEqual(['Allow', 'Link to Anna', 'Deny']);
+    expect(buttons).toEqual(['Permitir', 'Enlazar con Anna', 'Rechazar']);
     notice.noticeEl.querySelectorAll('button')[1]!.click();
     expect(linked).toBe(1);
     expect(notice.hidden).toBe(true);
@@ -56,7 +56,7 @@ describe('join request notice', () => {
       identity: { kind: 'new', sameName: { name: 'Anna', personId: 'person-1' } } as never, link: null,
     });
     const warning = (index: number): string | null | undefined => notices[index]!.noticeEl.querySelector('.atlas-connect-request__warning')?.textContent;
-    expect(warning(0)).toBe("Not the browser or device Anna used before. Allowing gives them Anna's place and tokens.");
-    expect(warning(1)).toBe('Anna is already connected from another browser or device. Allowing adds a second Anna. Someone named Anna is already in your people list.');
+    expect(warning(0)).toBe("No es el navegador ni el equipo que Anna usó antes. Si lo permites, recibe el sitio y los tokens de Anna.");
+    expect(warning(1)).toBe('Anna ya está conectado desde otro navegador o equipo. Si lo permites, habrá dos Anna. Ya hay alguien llamado Anna en tu lista de personas.');
   });
 });

@@ -78,7 +78,7 @@ describe('no numbers for players (Atlas 0.18 commit 5f9deff9)', () => {
   it('sends no side roll, only the group that sides which rolled alike act in, so the next turn can still be told', () => {
     const fightSides = { first: 'players', active: 'players', order: [{ id: 'players' }, { id: 'opponents' }], roll: '1d20', rolls: { 2: { players: 17, opponents: 17 } } };
     const projected = projectInitiative(stateOf([raw('ana', 0), raw('orc', 1)], { sides: fightSides }), visible, RULES, [], SIDES_RULES);
-    expect(projected?.sideList).toEqual([{ id: 'players', name: 'Players', group: 0, turn: true }, { id: 'opponents', name: 'Opponents', group: 0, turn: true }]);
+    expect(projected?.sideList).toEqual([{ id: 'players', name: 'Jugadores', group: 0, turn: true }, { id: 'opponents', name: 'Enemigos', group: 0, turn: true }]);
     expect(JSON.stringify(projected)).not.toContain('17');
     expect(isPlayerSceneBody(sceneBody(projected))).toBe(true);
   });
@@ -153,7 +153,7 @@ describe('combatants without a token (Atlas 0.18 party members and enemies added
     // The one after Ana's own turn is the enemy: not hers.
     const hers: PlayerInitiative = { ...initiative, entries: [entryOf('ana', { isActive: true }), tokenless()] };
     expect(nextTurnOf(playerScene({ initiative: hers, tokens: scene.tokens }), new Set(['ana']))).toEqual(NO_TURN);
-    expect(initiativeLines(initiative, scene.tokens).map((line) => line.text)).toEqual(['Round 1', 'ana', '▶ Imp']);
+    expect(initiativeLines(initiative, scene.tokens).map((line) => line.text)).toEqual(['Ronda 1', 'ana', '▶ Imp']);
     expect(atlasInitiative(initiative, {}).initiative.entries.map((e) => e.id)).toEqual(['e-ana']);
   });
 });
@@ -173,11 +173,11 @@ describe('the initiative column draws art and names only', () => {
     expect(panel.textContent).not.toMatch(/18|12|–/);
     show({
       round: 1, active: true, entries: [entryOf('ana'), entryOf('orc')], sides: { first: 'players', active: 'players' },
-      sideList: [{ id: 'players', name: 'Players', roll: 14, turn: true }, { id: 'opponents', name: 'Opponents', roll: 9 }],
+      sideList: [{ id: 'players', name: 'Jugadores', roll: 14, turn: true }, { id: 'opponents', name: 'Enemigos', roll: 9 }],
     });
     expect(panel.querySelector('.initiative-side-roll')).toBeNull();
     expect(panel.textContent).not.toMatch(/14|9/);
-    expect(panel.querySelector('.atlas-initiative-side')?.getAttribute('aria-label')).toBe('Players');
+    expect(panel.querySelector('.atlas-initiative-side')?.getAttribute('aria-label')).toBe('Jugadores');
   });
 
   it('lists a combatant without a token by its name and turn, offers no find, and by sides stands it under its own side', () => {
@@ -192,10 +192,10 @@ describe('the initiative column draws art and names only', () => {
     expect(found).toEqual([]);
     show({
       round: 1, active: true, entries: [entryOf('ana'), tokenless()], sides: { first: 'players', active: 'opponents' },
-      sideList: [{ id: 'players', name: 'Players' }, { id: 'opponents', name: 'Opponents', turn: true }],
+      sideList: [{ id: 'players', name: 'Jugadores' }, { id: 'opponents', name: 'Enemigos', turn: true }],
     });
     const groups = [...panel.querySelectorAll('.atlas-initiative-side')];
-    expect(groups.map((group) => [group.querySelector('.atlas-initiative-side__label')?.textContent, group.querySelectorAll('.atlas-initiative-card').length])).toEqual([['Players', 1], ['Opponents', 1]]);
+    expect(groups.map((group) => [group.querySelector('.atlas-initiative-side__label')?.textContent, group.querySelectorAll('.atlas-initiative-card').length])).toEqual([['Jugadores', 1], ['Enemigos', 1]]);
     expect(groups[1]!.classList.contains('atlas-initiative-side--active')).toBe(true);
   });
 
@@ -214,7 +214,7 @@ describe('the wire stays tolerant of both sides of a version gap', () => {
   it("accepts entries with and without a token id, and an older GM's numbers, rolls and awaiting flags", () => {
     expect(isPlayerSceneBody(sceneBody({
       round: 1, active: true, entries: [entryOf('ana', { initiative: 15, awaiting: true }), tokenless({ side: 'players', image: null })],
-      sides: { first: 'players' }, sideList: [{ id: 'players', name: 'Players', roll: 12 }],
+      sides: { first: 'players' }, sideList: [{ id: 'players', name: 'Jugadores', roll: 12 }],
     }))).toBe(true);
     expect(isPlayerSceneBody(sceneBody({ round: 1, active: true, entries: [{ ...entryOf('x'), side: 'bogus' as never }] }))).toBe(false);
     expect(isPlayerSceneBody(sceneBody({

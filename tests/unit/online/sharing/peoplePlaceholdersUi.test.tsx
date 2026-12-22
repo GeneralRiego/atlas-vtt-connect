@@ -32,21 +32,21 @@ describe('People dialog: add people by name', () => {
     const people = await setup();
     people.admit(T, 'Ana', 'a'.repeat(43));
     render(<PeopleList people={people} ownTableId={T} confirmRemove={async () => true} />);
-    const field = screen.getByLabelText('Name of the person to add') as HTMLInputElement;
-    const add = screen.getByRole('button', { name: 'Add' }) as HTMLButtonElement;
+    const field = screen.getByLabelText('Nombre de la persona que añades') as HTMLInputElement;
+    const add = screen.getByRole('button', { name: 'Añadir' }) as HTMLButtonElement;
     expect(add.disabled).toBe(true);
     fireEvent.change(field, { target: { value: 'ana' } });
     fireEvent.click(add);
-    expect(screen.getByRole('alert').textContent).toBe('Someone in your people list is already called ana.');
+    expect(screen.getByRole('alert').textContent).toBe('Ya hay alguien en tu lista de personas que se llama ana.');
     expect(people.placeholders()).toEqual([]);
     fireEvent.change(field, { target: { value: 'Dave' } });
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(people.placeholders().map((placeholder) => placeholder.name)).toEqual(['Dave']);
     expect(field.value).toBe('');
-    const section = screen.getByRole('region', { name: 'Not met yet' });
-    expect((within(section).getByLabelText('Name of Dave') as HTMLInputElement).value).toBe('Dave');
-    expect(within(section).getAllByText('Not met yet').length).toBeGreaterThan(0);
+    const section = screen.getByRole('region', { name: 'Aún no habéis coincidido' });
+    expect((within(section).getByLabelText('Nombre de Dave') as HTMLInputElement).value).toBe('Dave');
+    expect(within(section).getAllByText('Aún no habéis coincidido').length).toBeGreaterThan(0);
   });
 
   it('shows the add field before anyone is known, and renames and removes a placeholder', async () => {
@@ -54,14 +54,14 @@ describe('People dialog: add people by name', () => {
     people.addPlaceholder('Dave');
     people.addPlaceholder('Eve');
     render(<PeopleList people={people} ownTableId={T} confirmRemove={async () => true} />);
-    const input = screen.getByLabelText('Name of Dave') as HTMLInputElement;
+    const input = screen.getByLabelText('Nombre de Dave') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Eve' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(screen.getByRole('alert').textContent).toBe('Someone in your people list is already called Eve.');
+    expect(screen.getByRole('alert').textContent).toBe('Ya hay alguien en tu lista de personas que se llama Eve.');
     fireEvent.change(input, { target: { value: 'David' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(people.placeholders().map((placeholder) => placeholder.name)).toEqual(['David', 'Eve']);
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Remove David' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Quitar a David' })); });
     expect(people.placeholders().map((placeholder) => placeholder.name)).toEqual(['Eve']);
   });
 
@@ -71,7 +71,7 @@ describe('People dialog: add people by name', () => {
     const met = people.seen(T, 'dave1', 'Dave');
     expect(met.name).toBe('Dave (2)');
     render(<PeopleList people={people} ownTableId={T} confirmRemove={async () => true} />);
-    act(() => { pickOption(screen.getByLabelText('Link Dave (2) to'), 'Dave'); });
+    act(() => { pickOption(screen.getByLabelText('Enlazar a Dave (2) con'), 'Dave'); });
     expect(people.placeholders()).toEqual([]);
     expect(people.get(T, 'dave1')?.name).toBe('Dave');
     expect(people.byKey(personKey(T, 'dave1'))?.formerNames).toContain('Dave (2)');
@@ -90,9 +90,9 @@ describe('pickers list people not met yet', () => {
     expect(noSession.people.map((person) => person.name)).toEqual(['Ana', 'Dave', 'Odd, one']);
     const onApply = vi.fn();
     render(<PartPeopleForm choice={noSession} onApply={onApply} onCancel={() => undefined} />);
-    expect(screen.getByText('Not met yet')).toBeTruthy();
+    expect(screen.getByText('Aún no habéis coincidido')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Dave'));
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
     expect(onApply).toHaveBeenCalledWith(['Dave']);
   });
 
@@ -105,16 +105,16 @@ describe('pickers list people not met yet', () => {
         map={null} preview={preview} warnings={[]} onSave={() => undefined} onCancel={() => undefined}
       />,
     );
-    expect(screen.getByText('Not met yet')).toBeTruthy();
-    expect(optionLabels(screen.getByLabelText('Preview as'))).toEqual(['Ana', 'Dave (not met yet)']);
-    act(() => { pickOption(screen.getByLabelText('Preview as'), 'Dave (not met yet)'); });
+    expect(screen.getByText('Aún no habéis coincidido')).toBeTruthy();
+    expect(optionLabels(screen.getByLabelText('Ver como'))).toEqual(['Ana', 'Dave (aún no habéis coincidido)']);
+    act(() => { pickOption(screen.getByLabelText('Ver como'), 'Dave (aún no habéis coincidido)'); });
     expect(preview).toHaveBeenCalledWith(`placeholder:${'d'.repeat(22)}`);
     expect(await screen.findByText('as Dave')).toBeTruthy();
   });
 });
 
 describe('join requests with a placeholder’s name', () => {
-  it('Link to Dave links the new device to the placeholder', () => {
+  it('Enlazar con Dave links the new device to the placeholder', () => {
     const service = { allow: vi.fn(), deny: vi.fn(), kick: vi.fn(), link: vi.fn(), linkPlaceholder: vi.fn() };
     render(<OnlinePlayerList
       players={[{ playerId: 'p1', name: 'Dave', status: 'pending', client: 'obsidian' }]}
@@ -123,7 +123,7 @@ describe('join requests with a placeholder’s name', () => {
       service={service}
       summaries={NO_SCENE}
     />);
-    fireEvent.click(screen.getByRole('button', { name: 'Link to Dave' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Enlazar con Dave' }));
     expect(service.linkPlaceholder).toHaveBeenCalledWith('p1', 'd'.repeat(22));
     expect(service.link).not.toHaveBeenCalled();
   });

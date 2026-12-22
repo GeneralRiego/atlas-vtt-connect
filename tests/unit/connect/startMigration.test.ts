@@ -72,7 +72,7 @@ describe('the fork migration when Connect binds to Atlas', () => {
     answer();
     await vi.advanceTimersByTimeAsync(0);
     expect(notices).toEqual([failureNotice(new Error('Obsidian closed'))]);
-    expect(notices[0]).toContain(`run "${RETRY_COMMAND.name}"`);
+    expect(notices[0]).toContain(`ejecuta "${RETRY_COMMAND.name}"`);
     expect(connect.commands.has('start-online-session')).toBe(false);
     expect(connect.commands.has('shared-with-me')).toBe(false);
     expect(own(files)).toEqual([]);
@@ -105,9 +105,9 @@ describe('the fork migration when Connect binds to Atlas', () => {
 
   it('says what to do from the cause', () => {
     const code = (value: string): Error => Object.assign(new Error(value), { code: value });
-    expect(failureNotice(code('ENOSPC'))).toContain('Free some disk space.');
-    expect(failureNotice(code('EACCES'))).toContain("Check that the vault's files can be written");
-    expect(failureNotice(new Error('odd'))).toContain('The developer console has the details.');
+    expect(failureNotice(code('ENOSPC'))).toContain('Libera espacio en el disco.');
+    expect(failureNotice(code('EACCES'))).toContain("Comprueba que se puede escribir en los archivos de la bóveda");
+    expect(failureNotice(new Error('odd'))).toContain('La consola de desarrollo tiene los detalles.');
   });
 
   it('a setting typed during a stuck settings step survives a restart; the fork settings then come over under it', async () => {

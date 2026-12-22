@@ -5,11 +5,11 @@ import { LabelledCheck } from '../../ui/LabelledCheck';
 import type { AskResult } from '../noteUpdate';
 
 const CHOICES: ReadonlyArray<{ choice: UpdateChoice; label: string }> = [
-  { choice: 'both', label: 'Keep both' },
-  { choice: 'mine', label: 'Keep mine' },
-  { choice: 'theirs', label: 'Take theirs' },
-  { choice: 'resolve', label: 'Resolve conflicts' },
-  { choice: 'auto', label: 'Auto merge' },
+  { choice: 'both', label: 'Conservar las dos' },
+  { choice: 'mine', label: 'Conservar la mía' },
+  { choice: 'theirs', label: 'Usar la suya' },
+  { choice: 'resolve', label: 'Resolver conflictos' },
+  { choice: 'auto', label: 'Combinar automáticamente' },
 ];
 
 export function UpdateChoiceForm({ title, personName, onAnswer }: { title: string; personName: string; onAnswer: (answer: AskResult) => void }): React.ReactElement {
@@ -17,10 +17,10 @@ export function UpdateChoiceForm({ title, personName, onAnswer }: { title: strin
   const [silent, setSilent] = useState(false);
   return (
     <div className="atlas-merge-choice">
-      <h3 className="atlas-merge-choice__title">{`${title} changed on both sides`}</h3>
-      <p className="atlas-merge-choice__help">{`You edited your copy, and ${personName} changed theirs since your last pull.`}</p>
-      <LabelledCheck label="Remember for this note" checked={remember} onChange={() => setRemember(!remember)} />
-      <LabelledCheck label="Save auto merges without showing them" checked={silent} onChange={() => setSilent(!silent)} />
+      <h3 className="atlas-merge-choice__title">{`${title} ha cambiado en los dos lados`}</h3>
+      <p className="atlas-merge-choice__help">{`Has editado tu copia y ${personName} ha cambiado la suya desde la última vez que la trajiste.`}</p>
+      <LabelledCheck label="Recordar para esta nota" checked={remember} onChange={() => setRemember(!remember)} />
+      <LabelledCheck label="Guardar las combinaciones automáticas sin mostrarlas" checked={silent} onChange={() => setSilent(!silent)} />
       <div className="modal-button-container atlas-merge-choice__actions">
         {CHOICES.map(({ choice, label }) => (
           <Button key={choice} variant={choice === 'resolve' ? 'cta' : 'default'} onClick={() => onAnswer({ choice, remember, silent })}>{label}</Button>

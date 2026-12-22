@@ -1,5 +1,5 @@
 /**
- * "Controlled by" in a character token's context menu while an online session runs: every admitted player
+ * "Controlado por" in a character token's context menu while an online session runs: every admitted player
  * as a checkbox that leaves the menu open (`keepOpen`, API 1.13.0), so several players can be ticked in a row, as in
  * the fork. Assignments live in the session's `TokenControl`, never in token data. Read through `onlineSessionStore`.
  * The menu is read again after every assignment and player change (`invalidate`): an open submenu follows its ticks.
@@ -10,8 +10,8 @@ import type { TokenControl } from '../control/TokenControl';
 import type { SessionPlayer } from '../GmSession';
 import { onlineSessionStore } from '../onlineSessionStore';
 
-export const CONTROLLED_BY_LABEL = 'Controlled by';
-export const NO_PLAYERS_LABEL = 'No players connected';
+export const CONTROLLED_BY_LABEL = 'Controlado por';
+export const NO_PLAYERS_LABEL = 'No hay jugadores conectados';
 
 function playerItems(control: TokenControl, players: readonly SessionPlayer[], tokenId: string): MenuItem[] {
   const admitted = players.filter((player) => player.status === 'admitted');
@@ -25,7 +25,7 @@ function playerItems(control: TokenControl, players: readonly SessionPlayer[], t
 }
 
 /**
- * The token menu provider: the "Controlled by" submenu for a character token in a GM map view while a session is
+ * The token menu provider: the "Controlado por" submenu for a character token in a GM map view while a session is
  * hosted and can hand out tokens (no `TokenControl` means this Atlas cannot land players' moves); nothing otherwise,
  * also in a remote view (a player's, since 1.12.0).
  */

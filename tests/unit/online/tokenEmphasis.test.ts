@@ -102,7 +102,7 @@ describe("Atlas's conditions card", () => {
       t2: playerToken(),
     } });
     const rows = conditionRows(scene, 't1');
-    expect(rows.map((row) => row.label)).toEqual(['Frightened 2']);
+    expect(rows.map((row) => row.label)).toEqual(['Asustado 2']);
     // The label reads the number, so the card's badge leaves it out.
     expect(rows[0]!.look).toMatchObject({ color: '#e93147', glyph: { icon: 'terror' }, value: null });
     expect(conditionRows(scene, 't2')).toEqual([]);
@@ -112,7 +112,7 @@ describe("Atlas's conditions card", () => {
     const card = new HoverCardView(element);
     card.showConditions(rows, 100, 50);
     expect(element.hidden).toBe(false);
-    expect(element.querySelector('.hover-card-label')?.textContent).toBe('Frightened 2');
+    expect(element.querySelector('.hover-card-label')?.textContent).toBe('Asustado 2');
     card.showConditions([], 100, 50);
     expect(element.hidden).toBe(true);
   });

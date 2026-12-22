@@ -70,8 +70,8 @@ describe('toRemoteScene', () => {
     const scene = playerScene({ tokens: { a: playerToken({ name: 'A', conditions: [{ id: 'prone', value: null }, { id: 'frightened', value: 2 }] }) } });
     expect(input(scene).objects.tokens.a).toMatchObject({ conditions: ['prone', 'frightened'], conditionValues: { frightened: 2 } });
     expect(remotePlayerState(scene, []).tokenUi.conditions).toEqual([
-      { id: 'prone', name: 'Condition', color: NEUTRAL_BADGE_COLOR },
-      { id: 'frightened', name: 'Condition', color: NEUTRAL_BADGE_COLOR, valued: true },
+      { id: 'prone', name: 'Estado', color: NEUTRAL_BADGE_COLOR },
+      { id: 'frightened', name: 'Estado', color: NEUTRAL_BADGE_COLOR, valued: true },
     ]);
   });
 
@@ -119,11 +119,11 @@ describe('toRemoteScene', () => {
     const scene: PlayerScene = playerScene({
       measurement: {
         mode: 'abstract', unitType: 'custom', unitDistance: 1, ruleDistance: 1, diagonalRule: 'alternating',
-        rangeBands: [{ name: 'Close', maxSquares: 2 }], snapToGrid: false, coneAngle: 53.13,
+        rangeBands: [{ name: 'Cerrar', maxSquares: 2 }], snapToGrid: false, coneAngle: 53.13,
       },
     });
     expect(remotePlayerState(scene, []).measurement).toEqual({
-      mode: 'abstract', unitType: 'custom', unitDistance: 1, ruleDistance: 1, diagonalRule: 'alternating', rangeBands: [{ name: 'Close', maxSquares: 2 }], coneAngle: 53.13,
+      mode: 'abstract', unitType: 'custom', unitDistance: 1, ruleDistance: 1, diagonalRule: 'alternating', rangeBands: [{ name: 'Cerrar', maxSquares: 2 }], coneAngle: 53.13,
     });
     expect(input(scene).grid).toMatchObject({ snapToGrid: false, measurementType: 'abstract' });
     expect(input(scene).grid).toMatchObject({ unitType: 'custom' });

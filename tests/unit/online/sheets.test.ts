@@ -16,15 +16,29 @@ describe("a player's sheet", () => {
     const sheet = buildSheet(GOBLIN)!;
     expect(sheet).toMatchObject({
       name: 'Goblin', subtitle: 'Small humanoid (goblinoid), neutral evil', ac: '15', hp: '7 (2d6)', speed: '30 ft.', stats: [8, 14, 10, 10, 8, 8],
-      saves: [{ label: 'Dexterity', bonus: 4 }], skills: [{ label: 'Stealth', bonus: 6 }],
+      
     });
-    expect(sheet.lines).toEqual([{ label: 'Senses', text: 'darkvision 60 ft., passive Perception 9' }, { label: 'Languages', text: 'Common, Goblin' }, { label: 'Challenge', text: '1/4' }]);
-    expect(sheet.sections.map((section) => [section.title, section.items.map((item) => item.name)])).toEqual([['Traits', ['Nimble Escape']], ['Actions', ['Scimitar', 'Shortbow']]]);
+    // The bonuses the note writes, and the rest of 5e's at their ability's modifier: a button for each a GM may ask for.
+    expect(sheet.saves.map(({ label, bonus }) => `${label} ${bonus}`)).toEqual(['Fuerza -1', 'Destreza 4', 'Constitución 0', 'Inteligencia 0', 'Sabiduría -1', 'Carisma -1']);
+    expect(sheet.skills).toHaveLength(19);
+    expect(sheet.skills[0]).toEqual({ label: 'Iniciativa', bonus: 2 });
+    expect(sheet.skills).toContainEqual({ label: 'Sigilo', bonus: 6 });
+    expect(sheet.skills).toContainEqual({ label: 'Percepción', bonus: -1 });
+    expect(sheet.lines).toEqual([{ label: 'Sentidos', text: 'darkvision 60 ft., passive Perception 9' }, { label: 'Idiomas', text: 'Common, Goblin' }, { label: 'Desafío', text: '1/4' }]);
+    expect(sheet.sections.map((section) => [section.title, section.items.map((item) => item.name)])).toEqual([['Rasgos', ['Nimble Escape']], ['Acciones', ['Scimitar', 'Shortbow']]]);
     const json = JSON.stringify(sheet);
     expect(json).not.toContain('Bestiary');
     expect(json).not.toContain('secret');
     expect(json).not.toContain('spy');
     expect(isTokenSheets([{ tokenId: 't', name: 'Goblin', resources: [], sheet }])).toBe(true);
+  });
+
+  it('takes skills written in Spanish and an initiative of its own, and adds none to a stat block without ability scores', () => {
+    const sheet = buildSheet({ name: 'Ana', stats: [10, 14, 10, 10, 10, 10], initiative: 5, skillsaves: [{ investigacion: 7 }, { 'Herramientas de ladrón': 4 }] })!;
+    expect(sheet.skills[0]).toEqual({ label: 'Iniciativa', bonus: 5 });
+    expect(sheet.skills.filter((skill) => /^investigaci/i.test(skill.label))).toEqual([{ label: 'Investigacion', bonus: 7 }]);
+    expect(sheet.skills.at(-1)).toEqual({ label: 'Herramientas de ladrón', bonus: 4 });
+    expect(buildSheet({ name: 'Ana', skillsaves: [{ stealth: 6 }] })!.skills).toEqual([{ label: 'Sigilo', bonus: 6 }]);
   });
 
   it('finds the rolls in a text as Atlas links them, and the GM finds the same formula again by where it is and what it says', () => {
@@ -40,15 +54,15 @@ describe("a player's sheet", () => {
     expect(sheetRollFormula(sheet, { kind: 'text', section: 1, item: 0, index: 1, text: '1d6 + 2' })).toBe('1d6+2');
     expect(sheetRollFormula(sheet, { kind: 'check', index: 1 })).toBe('+2');
     expect(sheetRollFormula(sheet, { kind: 'check', index: 0 })).toBe('-1');
-    expect(sheetRollFormula(sheet, { kind: 'save', index: 0 })).toBe('+4');
-    expect(sheetRollFormula(sheet, { kind: 'skill', index: 0 })).toBe('+6');
-    expect(sheetRollFormula(sheet, { kind: 'skill', index: 5 })).toBeNull();
+    expect(sheetRollFormula(sheet, { kind: 'save', index: 1 })).toBe('+4');
+    expect(sheetRollFormula(sheet, { kind: 'skill', index: sheet.skills.findIndex((skill) => skill.label === 'Sigilo') })).toBe('+6');
+    expect(sheetRollFormula(sheet, { kind: 'skill', index: 19 })).toBeNull();
     expect(sheetRollFormula(sheet, { kind: 'text', section: 0, item: 0, index: 0 })).toBeNull();
     // Never a roll other than the one clicked: other text at that place, or none sent (an older page), rolls nothing.
     expect(sheetRollFormula(sheet, { kind: 'text', section: 1, item: 0, index: 1, text: '+4' })).toBeNull();
     expect(sheetRollFormula(sheet, { kind: 'text', section: 1, item: 0, index: 1 })).toBeNull();
     expect(sheetRollLabel(sheet, { kind: 'text', section: 1, item: 0, index: 0 })).toBe('Scimitar');
-    expect(sheetRollLabel(sheet, { kind: 'save', index: 0 })).toBe('Dexterity save');
+    expect(sheetRollLabel(sheet, { kind: 'save', index: 1 })).toBe('Salvación de Destreza');
   });
 
   it("reads Foundry and Roll20 notation as Atlas 0.8's links do: rerolls, success counts, d%, Fate dice, labels and the other operators", () => {

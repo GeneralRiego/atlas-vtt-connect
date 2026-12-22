@@ -285,7 +285,7 @@ export class CanvasScene implements OnlineSceneSink {
     const can = view !== null && view.firstPerson && this.controlIds.length > 0 && this.shown !== null;
     this.eyeButton.hidden = !can;
     const seeing = view?.seeingFrom() ?? null;
-    const label = seeing ? 'Leave the token\'s eyes (Esc)' : 'See through a token\'s eyes';
+    const label = seeing ? 'Dejar de ver por los ojos del token (Esc)' : 'Ver por los ojos de un token';
     this.eyeButton.setAttribute('aria-label', label);
     this.eyeButton.setAttribute('aria-pressed', String(seeing !== null));
     this.eyeButton.classList.toggle('is-active', seeing !== null);
@@ -499,7 +499,7 @@ export class CanvasScene implements OnlineSceneSink {
     const possible = factory !== null && this.offered;
     const board = possible && this.wantsBoard;
     this.dimensionButton.hidden = !possible;
-    const label = board ? 'Show 2D map' : 'Show 3D board';
+    const label = board ? 'Ver el mapa en 2D' : 'Ver el tablero en 3D';
     this.dimensionButton.setAttribute('aria-label', label);
     this.dimensionButton.textContent = board ? '2D' : '3D';
     if (board === this.view instanceof BoardSceneView) return;

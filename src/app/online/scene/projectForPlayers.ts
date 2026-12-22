@@ -519,7 +519,7 @@ function withTokenLooks(tokens: Record<string, PlayerToken>, state: ProjectionIn
 
 /** The nameplate text `TokenUIRenderer` shows: the name, the statblock's name, or a placeholder for a statblock. */
 function displayName(token: Character): string | null {
-  return textOrNull(token.name) ?? (token.statblockPath ? textOrNull(token.statblockName) ?? 'Unknown Creature' : null);
+  return textOrNull(token.name) ?? (token.statblockPath ? textOrNull(token.statblockName) ?? 'Criatura desconocida' : null);
 }
 
 /** A condition's colour as players may receive it. */

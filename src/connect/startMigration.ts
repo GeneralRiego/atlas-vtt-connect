@@ -15,9 +15,9 @@ import { FORK_SETTINGS_FILE, migrateForkSettings } from './migrateForkSettings';
 import { imagesCopied, indexedDbImageCaches, markImagesCopied, migrateDeviceKeys, migrateImageCache, type ImageCacheDeps } from './migrateLocalStores';
 import type { KeyValueStore } from '../app/online/sharing/identity/deviceKeys';
 
-export const RETRY_COMMAND = { id: 'bring-over-preview-data', name: "Bring over the online preview's data again" } as const;
-const FAILED = "Connect for Atlas VTT couldn't bring over the preview's online play data, so hosting and sharing are off for now.";
-const AGAIN = `To try again, run "${RETRY_COMMAND.name}" or restart Obsidian.`;
+export const RETRY_COMMAND = { id: 'bring-over-preview-data', name: "Traer otra vez los datos de la versión preliminar" } as const;
+const FAILED = "Connect for Atlas VTT no ha podido traer los datos de la versión preliminar, así que por ahora no se pueden abrir sesiones ni compartir.";
+const AGAIN = `Para reintentarlo, ejecuta "${RETRY_COMMAND.name}" o reinicia Obsidian.`;
 
 export interface MigrationStart {
   /** Where the notices go; Obsidian's notices by default. */
@@ -31,10 +31,10 @@ export interface MigrationStart {
 /** What the user can do about a failure, from its cause; `file` names the settings file that was not whole. */
 export function failureNotice(error: unknown, file = FORK_SETTINGS_FILE): string {
   const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined;
-  const hint = code === 'ENOSPC' ? 'Free some disk space.'
-    : code === 'EACCES' || code === 'EPERM' || code === 'EBUSY' || code === 'EROFS' ? "Check that the vault's files can be written and aren't open elsewhere."
-      : error === 'settings' ? `Check that ${file} is whole (Atlas VTT rewrites it as settings change).`
-        : 'The developer console has the details.';
+  const hint = code === 'ENOSPC' ? 'Libera espacio en el disco.'
+    : code === 'EACCES' || code === 'EPERM' || code === 'EBUSY' || code === 'EROFS' ? "Comprueba que se puede escribir en los archivos de la bóveda y que no están abiertos en otro sitio."
+      : error === 'settings' ? `Comprueba que ${file} está completo (Atlas VTT lo reescribe al cambiar los ajustes).`
+        : 'La consola de desarrollo tiene los detalles.';
   return `${FAILED} ${hint} ${AGAIN}`;
 }
 
@@ -113,7 +113,7 @@ export function startMigration(app: App, api: AtlasApi, atlas: AtlasExtension, s
 
 /**
  * `ready` resolves true once a run lets hosting and sharing start, and false when the binding ends first (`stop`), so
- * nothing waits on it for good. Until then the command "Bring over the online preview's data again" runs the steps not
+ * nothing waits on it for good. Until then the command "Traer otra vez los datos de la versión preliminar" runs the steps not
  * done yet; `stop` takes it off.
  */
 export function migrationGate(plugin: Plugin, run: () => Promise<boolean>): { ready: Promise<boolean>; stop: Disposer } {

@@ -11,9 +11,9 @@ import type { AssetFile, AssetIds, AssetInfo, ImageFiles } from './sceneContract
 
 export type { AssetFile, AssetIds, AssetInfo, ImageFiles, ImageFileStat } from './sceneContracts';
 
-export const IMAGE_TOO_LARGE_NOTICE = 'This image is too large to send to online players.';
-export const VIDEO_TOO_LARGE_NOTICE = 'An animated map or token over 64 MB is shown to online players as a still.';
-export const IMAGE_REDUCED_NOTICE = 'A map image over 64 MB is sent to online players as a smaller copy.';
+export const IMAGE_TOO_LARGE_NOTICE = 'Esta imagen es demasiado grande para enviarla a los jugadores.';
+export const VIDEO_TOO_LARGE_NOTICE = 'Los jugadores ven quieto un mapa o token animado de más de 64 MB.';
+export const IMAGE_REDUCED_NOTICE = 'Una imagen de mapa de más de 64 MB se envía a los jugadores en una copia más pequeña.';
 
 export interface AssetRegistryOptions {
   files: ImageFiles;

@@ -12,30 +12,30 @@ const labels = (value: unknown): Array<[string, string, string]> => shareItemLab
 
 describe('atlas-share values as labels (the filter’s parser)', () => {
   it('maps each recognised entry to its label', () => {
-    expect(labels('public')).toEqual([['public', 'Public', 'ok']]);
-    expect(labels('private')).toEqual([['private', 'Private', 'ok']]);
-    expect(labels('Guy')).toEqual([['only', 'Only Guy', 'ok']]);
-    expect(labels('except Dave')).toEqual([['except', 'Except Dave', 'ok']]);
-    expect(labels({ except: 'Dave' })).toEqual([['except', 'Except Dave', 'ok']]);
-    expect(labels('Guy, Dave')).toEqual([['only', 'Only Guy', 'ok'], ['only', 'Only Dave', 'ok']]);
+    expect(labels('public')).toEqual([['public', 'Público', 'ok']]);
+    expect(labels('private')).toEqual([['private', 'Privado', 'ok']]);
+    expect(labels('Guy')).toEqual([['only', 'Solo Guy', 'ok']]);
+    expect(labels('except Dave')).toEqual([['except', 'Menos Dave', 'ok']]);
+    expect(labels({ except: 'Dave' })).toEqual([['except', 'Menos Dave', 'ok']]);
+    expect(labels('Guy, Dave')).toEqual([['only', 'Solo Guy', 'ok'], ['only', 'Solo Dave', 'ok']]);
   });
 
   it('marks people not met yet, and names and entries Atlas cannot read, with a reason', () => {
     const [notMet] = shareItemLabels('Zed', people);
-    expect(notMet).toMatchObject({ tone: 'only', text: 'Only Zed (not met yet)', status: 'not-met' });
+    expect(notMet).toMatchObject({ tone: 'only', text: 'Solo Zed (not met yet)', status: 'not-met' });
     expect(notMet?.reason).toContain('not met yet');
-    expect(shareItemLabels('Nobody', people)[0]).toMatchObject({ tone: 'private', status: 'unrecognised', reason: 'Not in your people list: Nobody.' });
+    expect(shareItemLabels('Nobody', people)[0]).toMatchObject({ tone: 'private', status: 'unrecognised', reason: 'No está en tu lista de personas: Nobody.' });
     expect(shareItemLabels({ secret: 'x' }, people)[0]).toMatchObject({ tone: 'private', text: UNRECOGNISED_LABEL, status: 'unrecognised' });
   });
 
   it('sums up who the whole value reaches, as the filter decides it', () => {
-    expect(shareSummary(['public', 'except Dave'], people)).toBe('Shared with: everyone except Dave');
-    expect(shareSummary('public', people)).toBe('Shared with: everyone in your sessions');
-    expect(shareSummary(['Guy', 'Zed'], people)).toBe('Shared with: Guy');
-    expect(shareSummary(['public', 'private'], people)).toBe('Shared with: nobody (private)');
-    expect(shareSummary(['public', 'except Nobody'], people)).toBe('Shared with: nobody until Nobody is in your people list');
-    expect(shareSummary(['public', { secret: 1 }], people)).toBe('Shared with: nobody, an entry could not be read');
-    expect(shareSummary('except Dave', people)).toBe('Shared with: nobody (add public to share with everyone except them)');
+    expect(shareSummary(['public', 'except Dave'], people)).toBe('Compartido con: todos menos Dave');
+    expect(shareSummary('public', people)).toBe('Compartido con: todos los de tus sesiones');
+    expect(shareSummary(['Guy', 'Zed'], people)).toBe('Compartido con: Guy');
+    expect(shareSummary(['public', 'private'], people)).toBe('Compartido con: nadie (privado)');
+    expect(shareSummary(['public', 'except Nobody'], people)).toBe('Compartido con: nadie hasta que Nobody esté en tu lista de personas');
+    expect(shareSummary(['public', { secret: 1 }], people)).toBe('Compartido con: nadie, no se ha podido leer una entrada');
+    expect(shareSummary('except Dave', people)).toBe('Compartido con: nadie (añade public para compartir con todos menos ellos)');
   });
 });
 
@@ -63,8 +63,8 @@ describe('the properties panel row', () => {
     ]);
     expect(row.querySelector('.multi-select-input')).toBe(input);
     const hint = row.querySelector('.atlas-share-property-hint');
-    expect(hint?.textContent).toContain('Shared with: everyone except Dave');
-    expect(hint?.textContent).toContain('Not in your people list: Nobody.');
+    expect(hint?.textContent).toContain('Compartido con: todos menos Dave');
+    expect(hint?.textContent).toContain('No está en tu lista de personas: Nobody.');
     expect(row.querySelector('[title]')).toBeNull();
   });
 
@@ -75,7 +75,7 @@ describe('the properties panel row', () => {
     row.innerHTML = '<div class="metadata-property-value"><div class="metadata-input-longtext" contenteditable="true">Guy</div></div>';
     decorateShareProperty(row, sharePropertyView('Guy', people));
     expect(row.querySelector('.metadata-property-value')?.classList).toContain('atlas-share-text--only');
-    expect(row.querySelector('.atlas-share-property-hint .atlas-share-tag--only')?.textContent).toBe('Only Guy');
+    expect(row.querySelector('.atlas-share-property-hint .atlas-share-tag--only')?.textContent).toBe('Solo Guy');
     expect(row.querySelector('.metadata-input-longtext')?.textContent).toBe('Guy');
   });
 

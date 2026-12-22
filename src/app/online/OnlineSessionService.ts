@@ -31,7 +31,7 @@ import { CHARACTER_SHEETS_FOLDER, vaultCharacterFiles } from './obsidian/charact
 
 export type { HostedSharingHooks } from './hostedSession';
 
-const HOSTING_WHILE_JOINED = 'Leave the online session you joined before hosting one.';
+const HOSTING_WHILE_JOINED = 'Sal de la sesión en la que has entrado antes de abrir la tuya.';
 
 /** Connect's own settings, as `ConnectSettingsStore` keeps them. */
 export interface SessionSettings {
@@ -157,7 +157,7 @@ export class OnlineSessionService {
         // The vault's notes: a readable pin's note goes to the player who opens it.
         notes: deps.notes ?? (({ session, projection }) => new NoteHost({ session, projection, read: (notePath, mapPath) => readPinNote(this.app, notePath, mapPath) })),
         // Players' character sheets, kept as notes in the vault.
-        characterSheets: deps.characterSheets ?? (({ session, projection, control }) => new CharacterSheetHost({ session, projection, control, sheets: this.characterSheets() })),
+        characterSheets: deps.characterSheets ?? (({ session, projection, control, rollFor }) => new CharacterSheetHost({ session, projection, control, sheets: this.characterSheets(), ...(rollFor ? { rollFor } : {}) })),
         ...(deps.laser ? { laser: deps.laser } : {}),
         ...(deps.attachBoard ? { attachBoard: deps.attachBoard } : {}),
         ...(deps.resourceShows ? { resourceShows: deps.resourceShows } : {}),

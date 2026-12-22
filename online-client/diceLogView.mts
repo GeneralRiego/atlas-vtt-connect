@@ -59,7 +59,7 @@ function entryElement(entry: DiceLogEntry, tag: 'li' | 'div'): HTMLElement {
     if (tag) badge.append(tag);
     dice.append(badge);
   });
-  if (entry.unlisted) dice.append(text('die-badge is-more', `+${entry.unlisted} more`));
+  if (entry.unlisted) dice.append(text('die-badge is-more', `+${entry.unlisted} más`));
   item.append(text('dice-entry-name', rollerLabel(entry)), summary, dice);
   return item;
 }

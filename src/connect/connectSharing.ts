@@ -14,7 +14,7 @@ import { connectStorage } from './connectStorage';
 import type { JoinSettings } from './startJoining';
 
 /** Shown in Connect's settings while the bound Atlas cannot share at all. */
-export const UPDATE_ATLAS_TO_SHARE = 'Update Atlas VTT to share notes and maps.';
+export const UPDATE_ATLAS_TO_SHARE = 'Actualiza Atlas VTT para compartir notas y mapas.';
 
 /**
  * Sharing notes needs Atlas's rules and settings and a storage folder for Connect's files, which a stock Atlas has too.

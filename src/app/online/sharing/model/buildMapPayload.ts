@@ -32,16 +32,16 @@ export interface SharedMapSource {
  * Why a lit map is never shared player-safe: what its players see is decided by sight and light,
  * which a share does not work out yet, so it would hold tokens and pins no player token sees.
  */
-export const LIT_MAP_NOT_PLAYER_SAFE = 'This map has dynamic lighting on, so it cannot be shared player-safe yet: the share would hold tokens and pins that no player token sees. Share it Full (as a co-GM sees it), or switch its lighting off first.';
+export const LIT_MAP_NOT_PLAYER_SAFE = 'Este mapa tiene la iluminación dinámica activada, así que aún no se puede compartir en versión para jugadores: incluiría tokens y marcadores que ningún jugador ve. Compártelo completo (como lo ve otro máster) o apaga antes su iluminación.';
 
 /** Atlas read the map without saying whether its lighting is on: a player-safe share cannot rule lighting out. */
-export const LIGHTING_UNKNOWN_NOT_PLAYER_SAFE = 'Atlas VTT did not say whether this map has dynamic lighting on, so it cannot be shared player-safe. Share it Full (as a co-GM sees it), or update Atlas VTT.';
+export const LIGHTING_UNKNOWN_NOT_PLAYER_SAFE = 'Atlas VTT no ha dicho si este mapa tiene iluminación dinámica, así que no se puede compartir en versión para jugadores. Compártelo completo (como lo ve otro máster) o actualiza Atlas VTT.';
 
 /**
  * As live play's `FOG_TRUNCATED_NOTICE`: the map has more fog than players can be sent, or fog the share cannot
  * carry (`fogTruncated`), so what it hides cannot be proven hidden.
  */
-export const FOG_TRUNCATED_NOT_PLAYER_SAFE = 'This map has too much fog to share player-safe: the share could hold what the fog hides. Share it Full (as a co-GM sees it), or clear and repaint its fog with fewer strokes.';
+export const FOG_TRUNCATED_NOT_PLAYER_SAFE = 'Este mapa tiene demasiada niebla para compartirlo en versión para jugadores: podría incluir lo que la niebla oculta. Compártelo completo (como lo ve otro máster) o borra la niebla y píntala con menos trazos.';
 
 export interface MapImages {
   /** Vault path → fingerprint, for the background and token images that could be hashed. */

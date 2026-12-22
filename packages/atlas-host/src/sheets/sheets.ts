@@ -13,6 +13,7 @@
 
 import { writtenSide } from '../../../atlas-shared/src/app/tools/writtenAdvantage';
 import { CARD_LIMITS, isSheetCard, type SheetCard } from './sheetCards';
+import { ABILITY_NAMES, inSpanish, SKILL_BASES } from './spanish';
 
 export const SHEET_LIMITS = {
   /** Tokens per player in one message. */
@@ -35,7 +36,7 @@ export const SHEET_LIMITS = {
   rollText: 200,
 } as const;
 
-export const ABILITY_NAMES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'] as const;
+export { ABILITY_NAMES };
 
 export interface SheetResource {
   name: string;
@@ -123,6 +124,8 @@ export type SheetRollRef = (
   | { kind: 'skill'; index: number }
   | { kind: 'text'; section: number; item: number; index: number; text?: string }
   | { kind: 'card'; index: number; text: string }
+  /** The n-th roll in the text of an entry of the player's own character sheet (`tools/characterSheets.ts`): a spell, a feature. */
+  | { kind: 'feature'; item: number; index: number; text: string }
 ) & { side?: AdvantageSide };
 
 type Rec = Record<string, unknown>;
@@ -161,11 +164,26 @@ function bonuses(value: unknown): SheetBonus[] {
     const name = text(label, 40);
     const bonus = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number.parseInt(raw.replace(/\s/g, ''), 10) : NaN;
     if (!name || !Number.isInteger(bonus) || Math.abs(bonus) > 99) continue;
-    found.push({ label: name.charAt(0).toUpperCase() + name.slice(1), bonus });
+    const spanish = inSpanish(name);
+    found.push({ label: spanish.charAt(0).toUpperCase() + spanish.slice(1), bonus });
     if (found.length >= SHEET_LIMITS.bonuses) break;
   }
   return found;
 }
+
+/**
+ * `written` and the bonuses of `all` it leaves out, at their ability's modifier, as 5e has them (a stat block writes only
+ * those with proficiency): players find a button for every one the GM may ask for. Without ability scores, `written` alone.
+ */
+function withUnwritten(written: SheetBonus[], all: ReadonlyArray<readonly [label: string, ability: number]>, stats: readonly number[] | null): SheetBonus[] {
+  if (!stats) return written;
+  const same = (a: string, b: string): boolean => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0;
+  const listed = all.map(([label, ability]) => written.find((bonus) => same(bonus.label, label)) ?? { label, bonus: modifierOf(stats[ability]!) });
+  return [...listed, ...written.filter((bonus) => !listed.includes(bonus))].slice(0, SHEET_LIMITS.bonuses);
+}
+
+const SAVES = ABILITY_NAMES.map((name, index) => [name, index] as const);
+const SKILLS = [...SKILL_BASES].sort(([a], [b]) => a.localeCompare(b, 'es'));
 
 function items(value: unknown): SheetItem[] {
   if (!Array.isArray(value)) return [];
@@ -200,12 +218,12 @@ function listText(value: unknown): string | null {
 }
 
 const SECTIONS: ReadonlyArray<[string, string]> = [
-  ['traits', 'Traits'], ['spells', 'Spellcasting'], ['actions', 'Actions'], ['bonus_actions', 'Bonus actions'],
-  ['reactions', 'Reactions'], ['legendary_actions', 'Legendary actions'], ['mythic_actions', 'Mythic actions'], ['lair_actions', 'Lair actions'],
+  ['traits', 'Rasgos'], ['spells', 'Lanzamiento de conjuros'], ['actions', 'Acciones'], ['bonus_actions', 'Acciones adicionales'],
+  ['reactions', 'Reacciones'], ['legendary_actions', 'Acciones legendarias'], ['mythic_actions', 'Acciones míticas'], ['lair_actions', 'Acciones de guarida'],
 ];
 const LINES: ReadonlyArray<[string, string]> = [
-  ['damage_vulnerabilities', 'Vulnerabilities'], ['damage_resistances', 'Resistances'], ['damage_immunities', 'Immunities'],
-  ['condition_immunities', 'Condition immunities'], ['senses', 'Senses'], ['languages', 'Languages'], ['cr', 'Challenge'],
+  ['damage_vulnerabilities', 'Vulnerabilidades'], ['damage_resistances', 'Resistencias'], ['damage_immunities', 'Inmunidades'],
+  ['condition_immunities', 'Inmunidad a estados'], ['senses', 'Sentidos'], ['languages', 'Idiomas'], ['cr', 'Desafío'],
 ];
 
 /** The player's view of a creature as Fantasy Statblocks gives it (5e keys); null when it has no name. */
@@ -244,8 +262,9 @@ export function buildSheet(creature: unknown, fallbackName: string | null = null
     hp,
     speed: text(creature.speed, SHEET_LIMITS.short),
     stats,
-    saves: bonuses(creature.saves),
-    skills: bonuses(creature.skillsaves ?? creature.skills),
+    saves: withUnwritten(bonuses(creature.saves), SAVES, stats),
+    // Initiative first: the bonus the note writes, else Dexterity's.
+    skills: withUnwritten([...bonuses({ initiative: creature.initiative }), ...bonuses(creature.skillsaves ?? creature.skills)], [['Iniciativa', 1], ...SKILLS], stats),
     lines: lines.slice(0, SHEET_LIMITS.lines),
     sections,
   };
@@ -409,6 +428,8 @@ export function sheetRollFormula(sheet: PlayerSheet, ref: SheetRollRef): string 
     }
     // A card's rolls are the card's (`cardRollFormula`).
     case 'card': return null;
+    // The character sheet's are found on that sheet (`CharacterSheetHost`).
+    case 'feature': return null;
   }
 }
 
@@ -428,17 +449,18 @@ export function rollableName(item: SheetItem, roll: number): string {
   return label || item.name;
 }
 
-/** What a roll is called in the log: "Anna: Dagger", "Anna: DEX save". */
+/** What a roll is called in the log: "Anna: Daga", "Anna: Salvación de Destreza". */
 export function sheetRollLabel(sheet: PlayerSheet, ref: SheetRollRef): string {
   switch (ref.kind) {
-    case 'check': return `${ABILITY_NAMES[ref.index] ?? 'Check'} check`;
-    case 'save': return `${sheet.saves[ref.index]?.label ?? 'Save'} save`;
-    case 'skill': return sheet.skills[ref.index]?.label ?? 'Skill';
+    case 'check': return `Prueba de ${ABILITY_NAMES[ref.index] ?? 'característica'}`;
+    case 'save': return `Salvación de ${sheet.saves[ref.index]?.label ?? 'característica'}`;
+    case 'skill': return sheet.skills[ref.index]?.label ?? 'Habilidad';
     case 'text': {
       const item = sheet.sections[ref.section]?.items[ref.item];
-      return (item && rollableName(item, ref.index)) || 'Roll';
+      return (item && rollableName(item, ref.index)) || 'Tirada';
     }
-    case 'card': return 'Roll';
+    case 'card':
+    case 'feature': return 'Tirada';
   }
 }
 
@@ -459,6 +481,7 @@ export function isSheetRollRef(value: unknown): value is SheetRollRef {
     case 'text': return isInt(value.section, 0, SHEET_LIMITS.sections - 1) && isInt(value.item, 0, SHEET_LIMITS.items - 1) && isInt(value.index, 0, 99)
       && (value.text === undefined || isText(value.text, SHEET_LIMITS.rollText));
     case 'card': return isInt(value.index, 0, CARD_LIMITS.rolls - 1) && isText(value.text, CARD_LIMITS.rollText);
+    case 'feature': return isInt(value.item, 0, 99) && isInt(value.index, 0, 99) && isText(value.text, SHEET_LIMITS.rollText);
     default: return false;
   }
 }

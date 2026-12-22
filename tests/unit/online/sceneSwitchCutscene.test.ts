@@ -68,7 +68,7 @@ describe('SceneSwitch and a cutscene', () => {
     p.sw.cutscene(run);
     expect(p.loads()).toBe(1);
     expect(p.curtain.hidden).toBe(false);
-    expect(p.curtain.textContent).toBe('The GM is showing a scene.');
+    expect(p.curtain.textContent).toBe('El máster está mostrando una escena.');
     expect(p.ready).toEqual([]);
     expect(p.locks).toEqual([true]);
     // The chunk arrives mid-run: the curtain gives way to the hand-back flow.

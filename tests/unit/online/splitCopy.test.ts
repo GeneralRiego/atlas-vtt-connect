@@ -32,28 +32,28 @@ describe('the split party wording', () => {
   });
 
   it('labels the menus and their rows', () => {
-    expect(PRESENT_TO_HEADING).toBe('Present to');
+    expect(PRESENT_TO_HEADING).toBe('Mostrar a');
     expect(rowLabel('Anna', { kind: 'here' }, false)).toBe('Anna');
     expect(rowLabel('Anna', { kind: 'on', scene: 'Cave' }, false)).toBe('Anna · on Cave');
     expect(rowLabel('Anna', { kind: 'no-scene' }, false)).toBe('Anna · no scene');
     expect(rowLabel('Anna', { kind: 'here' }, true)).toBe('Anna · disconnected');
     expect(rowLabel('Anna', { kind: 'on', scene: 'Cave' }, true)).toBe('Anna · on Cave · disconnected');
-    expect(NO_PLAYERS_ROW).toBe('No players connected');
-    expect(EVERYONE_BACK_LABEL).toBe('Everyone back to the presented scene');
-    expect(EVERYONE_BACK_COMMAND).toBe('Bring all players back to the presented scene');
+    expect(NO_PLAYERS_ROW).toBe('No hay jugadores conectados');
+    expect(EVERYONE_BACK_LABEL).toBe('Todos de vuelta a la escena mostrada');
+    expect(EVERYONE_BACK_COMMAND).toBe('Traer a todos los jugadores a la escena mostrada');
   });
 
   it('states the cap, the split and the notices', () => {
-    expect(CAP_NOTE).toBe('At most 4 scenes at once');
-    expect(capPanelNote()).toBe('Players are on 4 scenes, the most at once. Bring players back to free one.');
-    expect(splitStatus(1)).toBe('1 player is on another scene.');
-    expect(splitStatus(2)).toBe('2 players are on other scenes.');
-    expect(sceneChip('Cave')).toBe('On Cave');
-    expect(closedNotice(['Anna'], 'Cave')).toBe('Anna went back to the presented scene: Cave was closed.');
-    expect(closedNotice(['Anna', 'Ben'], 'Cave')).toBe('Anna and Ben went back to the presented scene: Cave was closed.');
-    expect(closedNotice(['Anna', 'Ben', 'Cara'], 'Cave')).toBe('Anna, Ben and Cara went back to the presented scene: Cave was closed.');
-    expect(PAUSED_BANNER).toBe("The GM is on another scene. You can't move tokens until they're back.");
-    expect(UPDATE_ATLAS_NOTE).toBe('Update Atlas VTT to show different scenes to different players.');
+    expect(CAP_NOTE).toBe('Como máximo 4 escenas a la vez');
+    expect(capPanelNote()).toBe('Los jugadores están en 4 escenas, el máximo. Trae a alguien de vuelta para liberar una.');
+    expect(splitStatus(1)).toBe('1 jugador está en otra escena.');
+    expect(splitStatus(2)).toBe('2 jugadores están en otras escenas.');
+    expect(sceneChip('Cave')).toBe('En Cave');
+    expect(closedNotice(['Anna'], 'Cave')).toBe('De vuelta en la escena mostrada: Anna. Se ha cerrado Cave.');
+    expect(closedNotice(['Anna', 'Ben'], 'Cave')).toBe('De vuelta en la escena mostrada: Anna y Ben. Se ha cerrado Cave.');
+    expect(closedNotice(['Anna', 'Ben', 'Cara'], 'Cave')).toBe('De vuelta en la escena mostrada: Anna, Ben y Cara. Se ha cerrado Cave.');
+    expect(PAUSED_BANNER).toBe("El máster está en otra escena. No puedes mover tokens hasta que vuelva.");
+    expect(UPDATE_ATLAS_NOTE).toBe('Actualiza Atlas VTT para mostrar escenas distintas a cada jugador.');
     expect(couldntOpen('Cave')).toBe("Couldn't open Cave.");
     expect(badge(1)).toBe('1 player');
     expect(badge(3)).toBe('3 players');

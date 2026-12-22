@@ -12,9 +12,9 @@ export function uniqueName(name: string, taken: (key: string) => boolean): strin
   }
 }
 
-export const NAME_PROBLEM = 'Enter a name of up to 40 characters.';
+export const NAME_PROBLEM = 'Escribe un nombre de 40 caracteres como máximo.';
 
-export const nameTakenMessage = (name: string): string => `Someone in your people list is already called ${name}.`;
+export const nameTakenMessage = (name: string): string => `Ya hay alguien en tu lista de personas que se llama ${name}.`;
 
 /** Whether one of `names` is the name `key` (a `nameKey`). */
 export const holdsName = (names: readonly string[], key: string): boolean => names.some((name) => nameKey(name) === key);

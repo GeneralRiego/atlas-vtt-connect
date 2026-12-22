@@ -30,20 +30,20 @@ afterEach(() => { joinedSessionStore.setState({ session: null }); });
 describe('Join online session dialog', () => {
   it('asks for the link and offers the remembered name, in the native Atlas dialog style', () => {
     const { modal, link, name } = open();
-    expect(modal.titleEl.textContent).toBe('Join online session');
+    expect(modal.titleEl.textContent).toBe('Entrar en una sesión');
     expect(modal.modalEl.classList.contains('atlas-native-modal')).toBe(true);
-    expect(link?.getAttribute('aria-label')).toBe('Join link');
+    expect(link?.getAttribute('aria-label')).toBe('Enlace para entrar');
     expect(name?.value).toBe('Anna');
   });
 
-  it('has "Remember this name", on as it was left, and joins with what it says', () => {
+  it('has "Recordar este nombre", on as it was left, and joins with what it says', () => {
     const on = open();
     const toggle = on.modal.contentEl.querySelector<HTMLElement>('.setting-item:nth-of-type(3) .setting-item-control > div')!;
-    expect(on.modal.contentEl.textContent).toContain('Remember this name');
+    expect(on.modal.contentEl.textContent).toContain('Recordar este nombre');
     expect(toggle.classList.contains('is-enabled')).toBe(true);
     toggle.click();
     on.type(on.link, 'https://example.org/join/#id=gm');
-    on.button('Join').click();
+    on.button('Entrar').click();
     expect(on.service.join).toHaveBeenCalledWith('https://example.org/join/#id=gm', 'Anna', false);
     const off = open(null, false);
     expect(off.modal.contentEl.querySelector('.setting-item:nth-of-type(3) .setting-item-control > div')!.classList.contains('is-enabled')).toBe(false);
@@ -51,23 +51,23 @@ describe('Join online session dialog', () => {
 
   it("says what is wrong with the link, the name or the moment, and stays open", () => {
     const { button, status, close } = open('hosting');
-    button('Join').click();
-    expect(status()).toBe('Stop hosting your online session before joining another.');
+    button('Entrar').click();
+    expect(status()).toBe('Termina tu sesión antes de entrar en otra.');
     expect(close).not.toHaveBeenCalled();
   });
 
   it('shows the way in and closes once the GM lets the player in, without leaving', () => {
     const { service, modal, button, type, link, status, close } = open();
     type(link, 'https://example.org/join/#id=gm');
-    button('Join').click();
+    button('Entrar').click();
     expect(service.join).toHaveBeenCalledWith('https://example.org/join/#id=gm', 'Anna', true);
     joinedSessionStore.setState({ session: state('waiting') });
-    expect(status()).toBe('Waiting for the GM to let you in…');
+    expect(status()).toBe('Esperando a que el máster te deje entrar…');
     // The spinner is its own element, beside the words on their line, shown while waiting.
     const spinner = modal.contentEl.querySelector<HTMLElement>('.atlas-join-modal__spinner')!;
     expect(spinner.hidden).toBe(false);
     expect(spinner.nextElementSibling).toBe(modal.contentEl.querySelector('[role="status"]'));
-    expect(button('Join').disabled).toBe(true);
+    expect(button('Entrar').disabled).toBe(true);
     joinedSessionStore.setState({ session: state('admitted') });
     expect(close).toHaveBeenCalled();
     modal.onClose();
@@ -76,16 +76,16 @@ describe('Join online session dialog', () => {
 
   it("shows the GM's refusal, ends that join and offers Join again", () => {
     const { service, button, status } = open();
-    button('Join').click();
+    button('Entrar').click();
     joinedSessionStore.setState({ session: state('denied', 'full') });
-    expect(status()).toBe('The session is full.');
+    expect(status()).toBe('La sesión está llena.');
     expect(service.leave).toHaveBeenCalledOnce();
-    expect(button('Join').disabled).toBe(false);
+    expect(button('Entrar').disabled).toBe(false);
   });
 
   it('cancels the join when closed before the GM answers', () => {
     const { service, modal, button } = open();
-    button('Join').click();
+    button('Entrar').click();
     joinedSessionStore.setState({ session: state('waiting') });
     modal.onClose();
     expect(service.leave).toHaveBeenCalledOnce();

@@ -41,7 +41,7 @@ export const STEP_WAIT_MS = 10_000;
 /** The longest they wait for it in all, from the step, even when the GM's board never gets on the step's map. */
 export const STEP_BACKSTOP_MS = 30_000;
 
-export const CUTSCENE_ENDED_NOTICE = 'A cutscene scene could not be sent to players, so the cutscene was ended for them.';
+export const CUTSCENE_ENDED_NOTICE = 'No se ha podido enviar a los jugadores una escena de la cinemática, así que ha terminado para ellos.';
 
 export interface CutsceneSenderOptions {
   /** Tells the GM something (an Obsidian notice); without it the GM is told nothing. */

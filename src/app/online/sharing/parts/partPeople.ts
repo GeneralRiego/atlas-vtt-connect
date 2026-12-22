@@ -22,8 +22,8 @@ export interface PartPeopleChoice {
   inSession: boolean;
 }
 
-export const NOT_IN_PEOPLE_LIST = 'Not in your people list yet, so a tag cannot name them. Try again in a moment.';
-export const UNWRITABLE_NAME_HINT = 'This name has a character a tag cannot hold (, | [ ] %). Rename them in People… to pick them.';
+export const NOT_IN_PEOPLE_LIST = 'Aún no está en tu lista de personas, así que una etiqueta no puede nombrarla. Vuelve a intentarlo en un momento.';
+export const UNWRITABLE_NAME_HINT = 'Este nombre tiene un carácter que no cabe en una etiqueta (, | [ ] %). Cámbialo en Personas… para poder elegirlo.';
 
 function entry(name: string | null, shownAs: string): PartPerson {
   if (name === null) return { name: shownAs, problem: NOT_IN_PEOPLE_LIST };

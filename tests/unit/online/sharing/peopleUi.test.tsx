@@ -32,10 +32,10 @@ describe('waiting players with identities', () => {
     />);
     expect(screen.getByText('(new)')).toBeTruthy();
     expect(screen.getByText('(known)')).toBeTruthy();
-    expect(screen.getByText('Someone named Ana is already in your people list')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Link to Ana' }));
+    expect(screen.getByText('Ya hay alguien llamado Ana en tu lista de personas')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Enlazar con Ana' }));
     expect(service.link).toHaveBeenCalledWith('p1', 'ana_1');
-    expect(screen.getAllByRole('button', { name: 'Link to Ana' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Enlazar con Ana' })).toHaveLength(1);
   });
 });
 
@@ -46,18 +46,18 @@ describe('People list', () => {
     const ana = people.admit(T, 'Ana', 'a'.repeat(43));
     const ben = people.admit(T, 'Ben', 'b'.repeat(43));
     render(<PeopleList people={people} ownTableId={T} confirmRemove={async () => true} />);
-    const input = screen.getByLabelText('Name of Ana') as HTMLInputElement;
+    const input = screen.getByLabelText('Nombre de Ana') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'Ben' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(screen.getByRole('alert').textContent).toBe('Someone in your people list is already called Ben.');
+    expect(screen.getByRole('alert').textContent).toBe('Ya hay alguien en tu lista de personas que se llama Ben.');
     fireEvent.change(input, { target: { value: 'Anna' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(people.get(T, ana.personId)?.name).toBe('Anna');
-    act(() => { pickOption(screen.getByLabelText('Link Ben to'), 'Anna'); });
+    act(() => { pickOption(screen.getByLabelText('Enlazar a Ben con'), 'Anna'); });
     expect(people.list()).toHaveLength(1);
     expect(people.byKey(personKey(T, ben.personId))?.personId).toBe(ana.personId);
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Remove Anna' })); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Quitar a Anna' })); });
     expect(people.list()).toEqual([]);
-    expect(screen.getByText('Nobody yet. People are added when you let them into your session or join someone else’s.')).toBeTruthy();
+    expect(screen.getByText('Aún no hay nadie. Las personas se añaden cuando las dejas entrar en tu sesión o entras en la suya.')).toBeTruthy();
   });
 });

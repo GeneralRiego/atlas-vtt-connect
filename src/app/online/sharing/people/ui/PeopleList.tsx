@@ -10,24 +10,24 @@ import { AddPersonForm } from './AddPersonForm';
 import { NOT_MET_TEXT } from './peopleCopy';
 import { PlaceholderRow } from './PlaceholderRow';
 
-export const NO_PEOPLE_TEXT = 'Nobody yet. People are added when you let them into your session or join someone else’s.';
+export const NO_PEOPLE_TEXT = 'Aún no hay nadie. Las personas se añaden cuando las dejas entrar en tu sesión o entras en la suya.';
 
 interface PeopleListProps {
   people: Pick<PeopleBook, 'list' | 'placeholders' | 'rename' | 'merge' | 'remove' | 'subscribe' | 'addPlaceholder' | 'renamePlaceholder' | 'removePlaceholder' | 'linkPlaceholder'>;
-  /** This Atlas's own table, shown as "Your table". */
+  /** This Atlas's own table, shown as "Tu mesa". */
   ownTableId: string | null;
   confirmRemove: (who: { name: string; placeholder?: boolean }) => Promise<boolean>;
 }
 
 /** The heading of a table's group: yours, or the GM's name at theirs. */
 function tableTitle(tableId: string, people: readonly Person[], ownTableId: string | null): string {
-  if (tableId === ownTableId) return 'Your table';
+  if (tableId === ownTableId) return 'Tu mesa';
   const gm = people.find((person) => person.tableId === tableId && person.personId === GM_PERSON_ID);
-  return gm ? `${gm.name}’s table` : 'Another table';
+  return gm ? `Mesa de ${gm.name}` : 'Otra mesa';
 }
 
 function lastSeenText(time: number): string {
-  return time > 0 ? `Last seen ${new Date(time).toLocaleDateString()}` : 'Not seen yet';
+  return time > 0 ? `Última vez: ${new Date(time).toLocaleDateString()}` : 'Aún no ha entrado';
 }
 
 const PLACEHOLDER_PREFIX = 'placeholder:';
@@ -53,15 +53,15 @@ function PersonRow({ person, others, notMet, people, confirmRemove }: {
         <input
           className="atlas-people__name"
           value={name}
-          aria-label={`Name of ${person.name}`}
+          aria-label={`Nombre de ${person.name}`}
           onChange={(event) => setName(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => { if (event.key === 'Enter') commit(); }}
         />
         <Dropdown
           className="atlas-people__link"
-          aria-label={`Link ${person.name} to`}
-          placeholder="Link to…"
+          aria-label={`Enlazar a ${person.name} con`}
+          placeholder="Enlazar con…"
           value=""
           options={[
             ...others.map((other) => ({ value: keyOf(other), label: other.name })),
@@ -72,9 +72,9 @@ function PersonRow({ person, others, notMet, people, confirmRemove }: {
             else if (value) setProblem(people.merge(keyOf(person), value));
           }}
         />
-        <LabelTooltip label={`Remove ${person.name}`}>
+        <LabelTooltip label={`Quitar a ${person.name}`}>
           <Button
-            variant="ghost" size="sm" aria-label={`Remove ${person.name}`}
+            variant="ghost" size="sm" aria-label={`Quitar a ${person.name}`}
             onClick={() => { void confirmRemove(person).then((yes) => { if (yes) people.remove(keyOf(person)); }); }}
           >
             <X />

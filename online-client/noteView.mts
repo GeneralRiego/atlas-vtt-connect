@@ -19,9 +19,9 @@ export interface NoteViewOptions {
   doc?: Document;
 }
 
-export const NOTE_LOADING_TEXT = 'Loading…';
-export const NOTE_UNAVAILABLE_TEXT = "This note couldn't be opened.";
-export const NOTE_CUT_TEXT = 'The rest of this note is too long to show here.';
+export const NOTE_LOADING_TEXT = 'Cargando…';
+export const NOTE_UNAVAILABLE_TEXT = 'No se ha podido abrir esta nota.';
+export const NOTE_CUT_TEXT = 'El resto de la nota es demasiado largo para mostrarlo aquí.';
 
 export class NoteView {
   private readonly listeners = new AbortController();
@@ -58,7 +58,7 @@ export class NoteView {
     }
     this.options.title.textContent = note.title;
     renderNoteMarkdown(note.body, this.options.body);
-    if (note.body.trim() === '') this.line('This note is empty.', 'note-status');
+    if (note.body.trim() === '') this.line('Esta nota está vacía.', 'note-status');
     if (note.cut) {
       const more = this.options.body.ownerDocument.createElement('p');
       more.className = 'note-status';

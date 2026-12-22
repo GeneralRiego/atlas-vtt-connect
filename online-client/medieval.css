@@ -1,0 +1,105 @@
+/* online-client/medieval.css
+ * The page's medieval look, loaded last: what floats over the map is dark oak edged in gold, what opens is a sheet of
+ * vellum written in iron-gall ink, with rubric headings, lapis for what can be rolled and an illuminated initial on
+ * the character's name. Its colours for vellum are the page's own (:root in style.css). */
+@font-face { font-family: Almendra; font-weight: 700; font-display: swap; src: url("./fonts/almendra-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 400; font-display: swap; src: url("./fonts/alegreya-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 700; font-display: swap; src: url("./fonts/alegreya-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 400; font-style: italic; font-display: swap; src: url("./fonts/alegreya-latin-400-italic.woff2") format("woff2"); }
+
+:root {
+  --gold: #c2973b; --rubric: #9c2219; --heading: Almendra, Georgia, serif;
+  --oak: repeating-linear-gradient(92deg, rgba(255, 214, 150, 0.035) 0 2px, transparent 2px 7px, rgba(0, 0, 0, 0.12) 7px 8px, transparent 8px 13px), linear-gradient(#3a2618, #24160d);
+  --vellum: radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(120, 80, 30, 0.2)), linear-gradient(#efe4c9, #e4d5b2);
+}
+/* The fonts' letters are small for their size: the adjustment sets them as large as the sizes above were chosen for. */
+body { font-size-adjust: 0.49; font-feature-settings: "lnum"; }
+
+/* Oak: the tokens turned round for a dark ground. */
+.screen, .toolbar, .top-pill, .view-buttons, .move-notice, .turn-notice, .initiative-panel {
+  --card: #2b1c12; --bg: #1d120a; --text: #f0e2c0; --muted: #c9b48a; --accent: #dcb458; --border: #8a6a32; --hover: rgba(240, 210, 140, 0.16);
+  --background-primary: var(--card); --background-secondary: var(--bg); --background-modifier-border: var(--border);
+  --text-normal: var(--text); --text-muted: var(--muted); --interactive-accent: var(--accent); --text-accent: var(--accent); --text-on-accent: #24160d; --mono-100: var(--text);
+  color: var(--text);
+}
+/* Vellum again inside it. */
+.screen .card, .toolbar-menu {
+  --card: #e9ddc0; --bg: #dccba3; --text: #2a1d14; --muted: #67503a; --accent: #23407f; --border: #b39a68; --hover: rgba(90, 60, 20, 0.14);
+  color: var(--text);
+}
+.toolbar, .top-pill, .move-notice, .turn-notice, .view-buttons button {
+  background: var(--oak); border: 1.5px solid var(--gold); border-radius: var(--panel-radius);
+  box-shadow: inset 0 0 0 2px #1d120a, inset 0 0 0 3px rgba(194, 151, 59, 0.45), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.view-buttons button { color: var(--text); font-weight: 700; }
+.view-buttons button:hover { color: var(--accent); }
+.toolbar .tool-button.is-active, .toolbar .tool-button.is-active:hover { background: linear-gradient(#e6c572, #b98a2e); color: #24160d; }
+.toolbar .tool-button, .tool-chevron, .icon-button { border-radius: 4px; }
+.toolbar .tool-button[data-label]::after { border-radius: 4px; }
+.session-name { font-family: var(--heading); font-size: 16px; }
+.turn-notice { font-family: var(--heading); font-size: 17px; }
+
+/* Vellum: everything that opens. */
+.card, .menu, .sheet-panel, .dice-log, .dice-tray, .toolbar-menu, .dice-throw, .hover-card, .statblock-preview, .handout { background: var(--vellum); }
+.card, .dice-tray, .toolbar-menu, .dice-throw, .hover-card, .statblock-preview {
+  border: 1.5px solid var(--gold); border-radius: var(--panel-radius);
+  box-shadow: inset 0 0 0 2px #efe4c9, inset 0 0 0 3px rgba(156, 34, 25, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.menu { border-left: 3px double var(--gold); box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45); }
+.sheet-panel, .dice-log { border-right: 3px double var(--gold); box-shadow: 8px 0 28px rgba(0, 0, 0, 0.45); }
+.sheet-panel, .dice-log { padding: 14px; }
+.menu-header h2 { flex: 1; }
+.menu-entry { border-radius: 4px; }
+.dice-card {
+  --card-accent: var(--rubric); border-color: var(--gold); border-radius: var(--panel-radius); background: var(--vellum);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+.dice-card.is-crit-success { --card-accent: #8a5f00; }
+.dice-card.is-crit-fail { --card-accent: #b3170c; }
+.dice-card-corner { color: var(--gold); opacity: 1; }
+.dice-card-die.is-max, .dice-card-die.is-success, .die-badge.is-max, .die-badge.is-success { color: #1f6b2f; }
+.dice-card-die.is-min, .dice-card-die.is-failure, .die-badge.is-min, .die-badge.is-failure { color: #a3160d; }
+
+/* Writing. */
+h1, .menu h2, .sheet-header h2, .note-panel .sheet-header h2, .dice-log-header h2, .handout h2, .note-body h3, .note-body h4, .sheet-section, .dice-display-label {
+  color: var(--rubric); font-family: var(--heading); font-weight: 700; letter-spacing: normal; text-transform: none;
+}
+h1 { font-size: 28px; }
+.menu h2, .sheet-header h2, .note-panel .sheet-header h2, .dice-log-header h2, .handout h2 { font-size: 20px; }
+.sheet-section { padding-bottom: 0; border-bottom: 3px double var(--gold); font-size: 18px; line-height: 1.3; }
+.tray-modifier-label, .dice-card-ability, .dice-card-advantage { letter-spacing: normal; text-transform: none; font-size: 13px; }
+.sheet-name { font-family: var(--heading); font-size: 28px; line-height: 60px; }
+/* The illuminated initial. */
+.sheet-name::first-letter {
+  margin-right: 5px; padding: 2px 11px 4px; font-size: 40px; color: #f0cf7c;
+  background: radial-gradient(circle at 30% 25%, #35589f, #1a3066); border: 2px solid var(--gold); border-radius: 4px;
+}
+
+/* Buttons and fields: wax red for what acts, a lapis bookmark for the open tab, seals for what is spent. */
+.card button:not(.secondary), .tray-roll { background: linear-gradient(#b0332a, #86190f); color: #fff1d2; border: 1.5px solid #5e0f08; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 220, 180, 0.35); }
+.card button:not(.secondary):hover, .tray-roll:hover:not(:disabled) { background: linear-gradient(#c03d33, #951f14); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tray-side { background: rgba(255, 250, 232, 0.4); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
+.tray-side.is-chosen { background: var(--accent); color: #fff1d2; }
+.sheet-tab { border-color: var(--border); border-radius: 4px 4px 0 0; background: rgba(255, 250, 232, 0.4); }
+#character-nav { gap: 4px; border-bottom: 3px double var(--gold); }
+#character-nav .sheet-tab { border-bottom: 0; }
+.sheet-tab[aria-pressed="true"], .segmented-option[aria-pressed="true"] { color: #fff1d2; }
+.sheet-numbers, .character-row, .dice-entry, .menu ul, .menu ol, .segmented, .segmented-option, .tray-face, .tray-formula { border-radius: 4px; }
+.sheet-numbers, .sheet-stat, .character-row, .dice-entry, .menu ul, .menu ol, input:not([type]), .character-input { background: rgba(255, 250, 232, 0.4); }
+/* Life is red. */
+.sheet-gauge-fill { background: var(--rubric); }
+/* Abilities on heater shields. */
+.sheet-stats { gap: 8px; }
+.sheet-stat { padding: 6px 4px 18px; border: 1.5px solid var(--gold); border-radius: 4px 4px 50% 50% / 4px 4px 34% 34%; }
+.sheet-stat-name { color: var(--rubric); font-size: 13px; }
+.sheet-stat-score { font-size: 20px; line-height: 1.1; }
+.character-box {
+  appearance: none; width: 20px; height: 20px; min-height: 0; padding: 0; border: 1.5px solid var(--border); border-radius: 50%; background: rgba(255, 250, 232, 0.7);
+}
+.character-box:checked { border-color: #5e0f08; background: radial-gradient(circle at 35% 30%, #d8564b, #86190f 70%); box-shadow: inset 0 0 0 3px rgba(94, 15, 8, 0.35); }
+.character-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (forced-colors: active) { .character-box { appearance: auto; } }
+
+/* The door: the table's name plate on an oak board. */
+.screen { background: var(--oak); }

@@ -13,7 +13,7 @@ import type { ConnectSettingsStore } from './settingsStore';
 
 export const MIGRATED_NOTICE = 'Connect for Atlas VTT brought over your online play settings, people and shares from the preview.';
 /** Added when the sharing folder was copied: the preview's copy stays, and the user should know what it holds. */
-export const LEFTOVER_NOTICE = `The preview's copy stays in ${FORK_SHARING_DIR} and still holds the old text of notes shared with you. Delete it once you've checked your people and shares.`;
+export const LEFTOVER_NOTICE = `La copia de la versión preliminar sigue en ${FORK_SHARING_DIR} y aún guarda el texto antiguo de las notas compartidas contigo. Bórrala cuando hayas revisado tus personas y lo que compartes.`;
 
 export type MigrationSettings = ForkSettingsStore & Pick<ConnectSettingsStore, 'migratedFromFork' | 'takeKeyMoved'>;
 

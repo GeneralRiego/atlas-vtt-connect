@@ -1,5 +1,5 @@
 /**
- * "Share with…" for a note or a map: tick people or everyone in my sessions; for a map also
+ * "Compartir con…" for a note or a map: tick people or everyone in my sessions; for a map also
  * player-safe or full and its linked notes. Notes keep their share in `atlas-share` (written,
  * then read back), maps on their scene record. Full asks first.
  */
@@ -25,15 +25,15 @@ import { partError, partWarnings } from './partWarnings';
 import { unlinkedExceptWarning, unlinkedMapWarnings } from './unlinkedWarnings';
 import { ShareWithForm, type ShareFormResult, type ShareRow } from './ShareWithForm';
 
-export const SHARE_DIALOG_TITLE = 'Share with';
+export const SHARE_DIALOG_TITLE = 'Compartir con';
 const FULL_CONFIRM = {
-  title: 'Share the full map?',
-  message: ['A full share sends everything on this map, as a co-GM would see it: hidden tokens, GM-only pins, walls and lights.'],
-  confirmLabel: 'Share full map',
+  title: '¿Compartir el mapa completo?',
+  message: ['Se envía todo lo que hay en el mapa, como lo vería otro máster: tokens ocultos, marcadores solo para el máster, muros y luces.'],
+  confirmLabel: 'Compartir el mapa completo',
 };
-export const REMOVED_PERSON_LABEL = 'Removed or unknown person';
-export const MAP_UNREADABLE_TEXT = "This map couldn't be read.";
-export const PART_HINT = 'To keep part of this note back, select it and right-click: Share part.';
+export const REMOVED_PERSON_LABEL = 'Persona quitada o desconocida';
+export const MAP_UNREADABLE_TEXT = "No se ha podido leer este mapa.";
+export const PART_HINT = 'Para guardarte una parte de la nota, selecciónala y haz clic derecho: Compartir parte.';
 
 export interface ShareWithDeps {
   people: PeopleBook;
@@ -85,8 +85,8 @@ class ShareWithModal extends Modal {
     const unknown = [...new Set([...unknownInRule, ...unknownNamesIn(text, this.deps.people)])].sort();
     const problems = partProblemsInNote(text, trustedSections(this.app, this.deps.sections, this.file, text));
     const warnings = [
-      ...(unreadableRule ? [`An entry in the ${SHARE_PROPERTY} property could not be read, so this note is private. Save to write it again.`] : []),
-      ...(unknown.length ? [`Not in your people list: ${unknown.join(', ')}.`] : []),
+      ...(unreadableRule ? [`No se ha podido leer una entrada de la propiedad ${SHARE_PROPERTY}, así que esta nota es privada. Guarda para escribirla de nuevo.`] : []),
+      ...(unknown.length ? [`No está en tu lista de personas: ${unknown.join(', ')}.`] : []),
       ...unlinkedExceptNames(text, this.deps.people).map((name) => unlinkedExceptWarning(name)),
       ...partWarnings(problems),
     ];
@@ -129,7 +129,7 @@ class ShareWithModal extends Modal {
     const value = formatShareRule({ everyone: result.everyone, people: result.people.map(nameFor), except: result.except.map(nameFor) });
     const readBack = await writeNoteShare(this.app, this.file, value);
     const expected = parseShareRule(value);
-    if (JSON.stringify(readBack) !== JSON.stringify(expected)) new Notice(`The note's ${SHARE_PROPERTY} property now reads differently; check it.`);
+    if (JSON.stringify(readBack) !== JSON.stringify(expected)) new Notice(`La propiedad ${SHARE_PROPERTY} de la nota ha quedado distinta. Revísala.`);
     this.close();
   }
 
@@ -142,7 +142,7 @@ class ShareWithModal extends Modal {
       return;
     }
     if (!scene || !source) {
-      new Notice('This map has no scene in a collection, so it cannot be shared.');
+      new Notice('Este mapa no tiene escena en ninguna colección, así que no se puede compartir.');
       this.close();
       return;
     }

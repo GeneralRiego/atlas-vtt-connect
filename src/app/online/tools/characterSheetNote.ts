@@ -3,7 +3,7 @@
  * `connect-character` JSON block, which is what is read back. The GM may edit the block by hand; whatever reads
  * wrong in it is left empty (`cleanCharacterSheet`), never refused.
  */
-import { CHARACTER_LIMITS, COIN_KINDS, cleanCharacterSheet, type CharacterSheet } from './characterSheets';
+import { CHARACTER_LIMITS, COIN_KINDS, COIN_NAMES, cleanCharacterSheet, type CharacterSheet } from './characterSheets';
 
 const BLOCK = 'connect-character';
 const BLOCK_PATTERN = new RegExp('```' + BLOCK + '[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n```');
@@ -15,26 +15,31 @@ function plain(text: string): string {
 
 /** The note's text: a readable page and the sheet's block. */
 export function characterNoteText(name: string, sheet: CharacterSheet): string {
-  const lines: string[] = [`# ${plain(name)}`, '', '> Character sheet kept by Atlas VTT Connect. Players edit it from their sheet during a session; the block at the end is what is read back.', ''];
+  const lines: string[] = [`# ${plain(name)}`, '', '> Ficha de personaje que guarda Atlas VTT Connect. El jugador la edita desde su ficha durante la partida; lo que se vuelve a leer es el bloque del final.', ''];
   const { details } = sheet;
-  const facts = ([['Ancestry', details.ancestry], ['Class', details.className], ['Level', details.level], ['Background', details.background]] as const)
+  const facts = ([['Especie', details.ancestry], ['Clase', details.className], ['Nivel', details.level], ['Trasfondo', details.background]] as const)
     .filter(([, value]) => value.trim().length > 0)
     .map(([label, value]) => `**${label}:** ${plain(value)}`);
   if (facts.length > 0) lines.push(facts.join(' · '), '');
-  const coins = COIN_KINDS.filter((kind) => sheet.coins[kind] > 0).map((kind) => `${sheet.coins[kind]} ${kind}`);
-  if (coins.length > 0) lines.push(`**Coins:** ${coins.join(', ')}`, '');
+  const coins = COIN_KINDS.filter((kind) => sheet.coins[kind] > 0).map((kind) => `${sheet.coins[kind]} ${COIN_NAMES[kind]}`);
+  if (coins.length > 0) lines.push(`**Monedas:** ${coins.join(', ')}`, '');
   if (sheet.inventory.length > 0) {
-    lines.push('## Inventory', '');
-    for (const item of sheet.inventory) lines.push(`- ${item.quantity > 1 ? `${item.quantity} × ` : ''}${plain(item.name || 'Item')}${item.note ? ` — ${plain(item.note)}` : ''}`);
+    lines.push('## Inventario', '');
+    for (const item of sheet.inventory) lines.push(`- ${item.quantity > 1 ? `${item.quantity} × ` : ''}${plain(item.name || 'Objeto')}${item.note ? ` — ${plain(item.note)}` : ''}`);
+    lines.push('');
+  }
+  if (sheet.uses.length > 0) {
+    lines.push('## Espacios de conjuro y usos', '');
+    for (const uses of sheet.uses) lines.push(`- ${plain(uses.name || 'Usos')}: ${uses.used} de ${uses.max} gastados`);
     lines.push('');
   }
   if (sheet.features.length > 0) {
-    lines.push('## Spells and features', '');
-    for (const feature of sheet.features) lines.push(`- **${plain(feature.name || 'Feature')}**${feature.text ? `: ${plain(feature.text)}` : ''}`);
+    lines.push('## Conjuros y rasgos', '');
+    for (const feature of sheet.features) lines.push(`- **${plain(feature.name || 'Rasgo')}**${feature.text ? `: ${plain(feature.text)}` : ''}`);
     lines.push('');
   }
   if (sheet.notes.trim().length > 0) {
-    lines.push('## Notes', '');
+    lines.push('## Notas', '');
     for (const line of sheet.notes.split(/\r?\n/)) lines.push(`> ${plain(line)}`);
     lines.push('');
   }
@@ -59,5 +64,5 @@ export function parseCharacterNote(text: string): CharacterSheet | null {
 /** A file name for a character's note: its name without the characters a vault path cannot hold. */
 export function characterFileName(name: string): string {
   const cleaned = name.replace(/[\\/:*?"<>|#^[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CHARACTER_LIMITS.short);
-  return `${cleaned || 'Character'}.md`;
+  return `${cleaned || 'Personaje'}.md`;
 }

@@ -190,7 +190,7 @@ describe('an Obsidian player end to end', () => {
     expect(Object.keys(scene.fog)).toEqual(['f1']);
     expect(JSON.stringify(scene)).not.toContain('art/');
     expect(view().contentEl.querySelector('.session-name')?.textContent).toBe('Vault');
-    expect(view().contentEl.querySelector('.connection')?.textContent).toBe('Connected');
+    expect(view().contentEl.querySelector('.connection')?.textContent).toBe('Conectado');
     expect(surface.calls.some((call) => call.op === 'begin')).toBe(true);
     service.dispose();
     w.finish();
@@ -236,7 +236,7 @@ describe('an Obsidian player end to end', () => {
     // The collection holding the tavern rolls d10s, and a 10 explodes once.
     const diceRules: OfferedDiceRules = { defaultRoll: '1d10', crit: 'natural', explode: { dice: 'default', repeats: false, highFaces: 1, lowFaces: 0 } };
     const { w, view, seen, finish } = await joinFromObsidian({ board: board.factory, diceRules });
-    expect(view().contentEl.querySelector('[aria-label="Show 2D map"]')).not.toBeNull();
+    expect(view().contentEl.querySelector('[aria-label="Ver el mapa en 2D"]')).not.toBeNull();
     expect(view().onlineControls()!.rollDice({ d10: 1 }, 3)).toBeNull();
     expect(board.throws).toEqual([{ dice: { d10: 1 }, modifier: 3 }]);
     // Nothing reaches the GM while the dice tumble: the 10 lands, the board asks for another d10, and it lands a 4.
@@ -263,7 +263,7 @@ describe('an Obsidian player end to end', () => {
   it('old GM gets dice-roll: a GM that takes no physical rolls rolls the dice itself, though the player has a board that throws', async () => {
     const board = fakeDiceBoard([10, 4]);
     const { w, view, seen, finish } = await joinFromObsidian({ board: board.factory });
-    expect(view().contentEl.querySelector('[aria-label="Show 2D map"]')).not.toBeNull();
+    expect(view().contentEl.querySelector('[aria-label="Ver el mapa en 2D"]')).not.toBeNull();
     expect(view().onlineControls()!.rollDice({ d20: 1 }, 2)).toBeNull();
     await vi.advanceTimersByTimeAsync(500);
     expect(board.throws).toEqual([]);

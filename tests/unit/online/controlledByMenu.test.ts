@@ -18,7 +18,7 @@ afterEach(() => {
 const menu = (tokenId = 'hero', tokenKind: 'token' | 'character' = 'character'): MenuItem[] => harness.ui.tokenMenu(harness.scene.view, tokenId, tokenKind);
 const submenu = (tokenId = 'hero'): MenuItem[] => menu(tokenId)[0]!.submenu!;
 
-describe('Controlled by', () => {
+describe('Controlado por', () => {
   it('lists every admitted player as a checkbox that gives or takes the token', () => {
     const control = harness.host(players);
     expect(menu().map((item) => item.label)).toEqual([CONTROLLED_BY_LABEL]);

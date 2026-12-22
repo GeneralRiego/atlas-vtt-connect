@@ -5,10 +5,10 @@ import { onlineSessionStore, type OnlineSessionState } from '../onlineSessionSto
 import { otherClientWarning } from './onlineCopy';
 
 const STATUS_TEXT: Record<OnlineSessionState['status'], string> = {
-  idle: 'Not hosting. Start a session to get a link your players can open in a browser.',
-  starting: 'Starting…',
-  hosting: 'Hosting. Share the link; you approve each player who joins.',
-  error: 'Could not start the session.',
+  idle: 'No hay sesión. Empieza una para obtener un enlace que tus jugadores abren en el navegador.',
+  starting: 'Empezando…',
+  hosting: 'Sesión abierta. Comparte el enlace; tú das paso a cada jugador.',
+  error: 'No se ha podido empezar la sesión.',
 };
 
 /** Start or stop the online session, share its link, and manage players. */
@@ -21,7 +21,7 @@ export class OnlineSessionModal extends Modal {
   }
 
   onOpen(): void {
-    this.titleEl.setText('Online session');
+    this.titleEl.setText('Sesión en línea');
     this.render(onlineSessionStore.getState());
     this.unsubscribe = onlineSessionStore.subscribe((state) => this.render(state));
   }
@@ -39,10 +39,10 @@ export class OnlineSessionModal extends Modal {
 
     if (state.status === 'hosting' && state.joinUrl) {
       const row = el.createDiv({ cls: 'atlas-connect-session-modal__link' });
-      row.createEl('input', { type: 'text', attr: { readonly: 'true', value: state.joinUrl, 'aria-label': 'Join link' } });
-      const copy = row.createEl('button', { text: 'Copy link' });
+      row.createEl('input', { type: 'text', attr: { readonly: 'true', value: state.joinUrl, 'aria-label': 'Enlace para entrar' } });
+      const copy = row.createEl('button', { text: 'Copiar enlace' });
       const url = state.joinUrl;
-      copy.addEventListener('click', () => { void navigator.clipboard.writeText(url).then(() => new Notice('Join link copied')); });
+      copy.addEventListener('click', () => { void navigator.clipboard.writeText(url).then(() => new Notice('Enlace copiado')); });
     }
 
     const players = state.players;
@@ -56,19 +56,19 @@ export class OnlineSessionModal extends Modal {
         item.createSpan({ cls: 'atlas-connect-session-modal__state', text: player.status === 'pending' ? 'wants to join' : player.status === 'gone' ? 'disconnected' : 'connected' });
         if (player.sameNameAs) item.createSpan({ cls: 'atlas-connect-session-modal__warning', text: otherClientWarning(player.name, player.sameNameAs === 'connected') });
         if (player.status === 'pending') {
-          item.createEl('button', { cls: 'mod-cta', text: 'Allow' }).addEventListener('click', () => this.service.allow(player.playerId));
-          item.createEl('button', { text: 'Deny' }).addEventListener('click', () => this.service.deny(player.playerId));
+          item.createEl('button', { cls: 'mod-cta', text: 'Permitir' }).addEventListener('click', () => this.service.allow(player.playerId));
+          item.createEl('button', { text: 'Rechazar' }).addEventListener('click', () => this.service.deny(player.playerId));
         } else {
-          item.createEl('button', { text: 'Remove' }).addEventListener('click', () => this.service.kick(player.playerId));
+          item.createEl('button', { text: 'Quitar' }).addEventListener('click', () => this.service.kick(player.playerId));
         }
       }
     }
 
     const footer = el.createDiv({ cls: 'atlas-connect-session-modal__footer' });
     if (state.status === 'hosting') {
-      footer.createEl('button', { cls: 'mod-warning', text: 'Stop session' }).addEventListener('click', () => this.service.stop());
+      footer.createEl('button', { cls: 'mod-warning', text: 'Terminar sesión' }).addEventListener('click', () => this.service.stop());
     } else {
-      const start = footer.createEl('button', { cls: 'mod-cta', text: state.status === 'error' ? 'Try again' : 'Start session' });
+      const start = footer.createEl('button', { cls: 'mod-cta', text: state.status === 'error' ? 'Reintentar' : 'Empezar sesión' });
       start.disabled = state.status === 'starting';
       start.addEventListener('click', () => void this.service.start());
     }

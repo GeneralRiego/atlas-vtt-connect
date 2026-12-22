@@ -19,8 +19,8 @@ import { entryTokenId, sideName, sidesActing } from '../scene/initiativeSides';
 import type { PlayerInitiative, PlayerInitiativeEntry, PlayerScene } from '../scene/sceneTypes';
 
 /** The text of a fight's own banners (Atlas's `initiative.combatStarted` and `initiative.combatEnded`). */
-export const FIGHT_STARTED_TEXT = 'Combat has started';
-export const FIGHT_ENDED_TEXT = 'Combat has ended';
+export const FIGHT_STARTED_TEXT = '¡Empieza el combate!';
+export const FIGHT_ENDED_TEXT = 'Fin del combate';
 
 export interface PageBannerPortrait {
   /** The asset id of its art, as the page loads images by. */
@@ -48,7 +48,7 @@ export type BannerStep = { readonly show: readonly PageTurnBanner[] } | { readon
 
 interface TurnSeen { readonly key: string; readonly round: number }
 
-const LIST = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
+const LIST = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' });
 
 /** The entry holding the turn in a fight in turn order (a delayed combatant keeps the place but not the turn: it is never sent active). */
 function turnEntry(initiative: PlayerInitiative): PlayerInitiativeEntry | undefined {

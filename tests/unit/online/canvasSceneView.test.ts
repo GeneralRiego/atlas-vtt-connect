@@ -91,7 +91,7 @@ describe('CanvasSceneView', () => {
     expect(w.surface.calls.find((call) => call.op === 'begin')).toMatchObject({ width: 800, height: 600 });
     expect(w.surface.calls.some((call) => call.op === 'rect' || call.op === 'circle' || call.op === 'roundRect')).toBe(true);
     expect(view.contentEl.querySelector('.session-name')?.textContent).toBe('Vault');
-    expect(view.contentEl.querySelector('.connection')?.textContent).toBe('Connected');
+    expect(view.contentEl.querySelector('.connection')?.textContent).toBe('Conectado');
     expect(leaf.detach).not.toHaveBeenCalled();
   });
 
@@ -151,7 +151,7 @@ describe('CanvasSceneView', () => {
     expect(reached.at(-1)?.defaultPrevented).toBe(true);
     // An open tray takes Escape itself and closes; Obsidian never hears it.
     const tray = view.contentEl.querySelector<HTMLElement>('.dice-tray')!;
-    view.contentEl.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Dice"]')?.click();
+    view.contentEl.querySelector<HTMLButtonElement>('.toolbar button[aria-label="Dados"]')?.click();
     expect(tray.hidden).toBe(false);
     const before = reached.length;
     escape();
@@ -185,8 +185,8 @@ describe('CanvasSceneView', () => {
     const { view } = w.open();
     await view.onOpen();
     const toolbar = view.contentEl.querySelector<HTMLElement>('.toolbar')!;
-    const follow = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Follow GM"]')!;
-    const fit = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Fit map"]')!;
+    const follow = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Seguir al máster"]')!;
+    const fit = toolbar.querySelector<HTMLButtonElement>('button[aria-label="Ajustar mapa"]')!;
     // Icons, not words, and in the toolbar after the tools themselves.
     expect(follow.textContent).toBe('');
     expect(follow.querySelector('.tool-icon')).not.toBeNull();
@@ -194,7 +194,7 @@ describe('CanvasSceneView', () => {
     expect(toolbar.lastElementChild).toBe(follow.parentElement);
     expect(view.contentEl.querySelector('.top-stack ~ .view-buttons, .table > .view-buttons')).toBeNull();
     const header = view.contentEl.querySelector('.dice-log-header')!;
-    const close = header.querySelector<HTMLButtonElement>('button[aria-label="Close dice log"]')!;
+    const close = header.querySelector<HTMLButtonElement>('button[aria-label="Cerrar el historial"]')!;
     expect(header.firstElementChild).toBe(close);
     expect(close.textContent).toBe('');
     expect(close.querySelector('.tool-icon')).not.toBeNull();
@@ -270,7 +270,7 @@ describe('CanvasSceneView', () => {
     expect(w.sent.rolls).toEqual([[{ d20: 1 }, 2]]);
     vi.spyOn(w.service, 'sendDiceRoll').mockReturnValue(false);
     w.sinks[0]!.session({ ...admitted, status: 'waiting' });
-    expect(view.onlineControls()!.rollDice({ d20: 1 }, 0)).toBe("The GM hasn't let you in yet.");
+    expect(view.onlineControls()!.rollDice({ d20: 1 }, 0)).toBe("El máster aún no te ha dejado entrar.");
   });
 
   it('without the 3D board a GM that takes thrown dice still rolls the tray and the sheet', async () => {
@@ -285,7 +285,7 @@ describe('CanvasSceneView', () => {
     sink.sheets?.([{ tokenId: 't1', name: 'Anna', resources: [], sheet: { name: 'Anna', subtitle: null, ac: null, hp: null, speed: null, stats: [10, 14, 10, 10, 10, 10], saves: [], skills: [], lines: [], sections: [] } }]);
     expect(view.onlineControls()!.rollDice({ d20: 1 }, 2)).toBeNull();
     expect(w.sent.rolls).toEqual([[{ d20: 1 }, 2]]);
-    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Roll DEX check"]')!.click();
+    view.contentEl.querySelector<HTMLButtonElement>('[aria-label="Tirar Prueba de Destreza"]')!.click();
     expect(sheetRolls).toHaveBeenCalledWith('t1', { kind: 'check', index: 1 });
     expect(results).not.toHaveBeenCalled();
   });
@@ -309,7 +309,7 @@ describe('CanvasSceneView', () => {
     const { view } = w.open();
     await view.onOpen();
     const button = view.contentEl.querySelector<HTMLButtonElement>('button.secondary')!;
-    expect(button.textContent).toBe('Reconnect');
+    expect(button.textContent).toBe('Reconectar');
     expect(button.hidden).toBe(true);
     w.sinks[0]!.session({ ...admitted, status: 'lost', reason: 'connection-lost' });
     expect(button.hidden).toBe(false);
@@ -403,7 +403,7 @@ describe('CanvasSceneView', () => {
 
     it('keeps the dice tray open on Escape in another pane, and closes it in the tab', async () => {
       const { view, active } = await opened();
-      control(view, 'Dice').click();
+      control(view, 'Dados').click();
       const tray = view.contentEl.querySelector<HTMLElement>('.dice-tray')!;
       expect(tray.hidden).toBe(false);
       active(false);
@@ -438,11 +438,11 @@ describe('CanvasSceneView', () => {
     const text = (selector: string): string | undefined => view.contentEl.querySelector(selector)?.textContent ?? undefined;
     const reconnect = view.contentEl.querySelector<HTMLButtonElement>('button.secondary')!;
     w.sinks[0]!.session({ ...admitted, status: 'lost', reason: 'ended' });
-    expect(text('.connection')).toBe('Disconnected');
-    expect(text('.scene-message')).toBe('The session ended.');
+    expect(text('.connection')).toBe('Desconectado');
+    expect(text('.scene-message')).toBe('La sesión ha terminado.');
     expect(reconnect.hidden).toBe(true);
     w.sinks[0]!.session({ ...admitted, status: 'denied', reason: 'kicked' });
-    expect(text('.scene-message')).toBe('The GM removed you from the session.');
+    expect(text('.scene-message')).toBe('El máster te ha sacado de la sesión.');
     expect(reconnect.hidden).toBe(true);
   });
 });
@@ -581,7 +581,7 @@ describe('cutscenes in the player tab', () => {
     t.sink.cutscene?.(cutscene);
     const curtain = t.q('.atlas-connect-scene__cutscene-curtain');
     expect(curtain.hidden).toBe(false);
-    expect(curtain.textContent).toBe('The GM is showing a scene.');
+    expect(curtain.textContent).toBe('El máster está mostrando una escena.');
     expect(t.q('.toolbar').hidden).toBe(true);
     expect(t.ready).toEqual([]);
     t.sink.cutsceneScene?.('run1', 'k1', playerScene({ sceneId: 'cutscene:run1:k1' }), null);

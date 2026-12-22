@@ -25,11 +25,11 @@ export class PeopleModal extends Modal {
           people={this.people}
           ownTableId={this.ownTableId}
           confirmRemove={(who) => confirmAction({
-            title: `Remove ${who.name}?`,
+            title: `¿Quitar a ${who.name}?`,
             message: [who.placeholder
-              ? 'Notes and shares that name them reach nobody, and nobody else can take the name.'
-              : 'They join as new next time, and what you share with them by name stops reaching them.'],
-            confirmLabel: 'Remove', destructive: true,
+              ? 'Las notas compartidas con ese nombre no llegan a nadie, y nadie más puede usar el nombre.'
+              : 'La próxima vez entrará como alguien nuevo y dejará de recibir lo que compartes con su nombre.'],
+            confirmLabel: 'Quitar', destructive: true,
           })}
         />,
       );

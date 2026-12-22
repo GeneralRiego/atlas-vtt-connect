@@ -16,7 +16,7 @@ describe("a readable pin's note, as players are sent it", () => {
     const note = pinNote('  The   Cellar ', 'Cold.%% the GM only %%\n<!-- hidden -->\nSee [[Guard|the guard]].\n![[Secret map.png]]\n![alt](https://x.test/a.png)\n\n\n\nEnd');
     expect(note).toEqual({ title: 'The Cellar', body: 'Cold.\n\nSee [[Guard|the guard]].\n\nEnd' });
     expect(JSON.stringify(note)).not.toMatch(/GM only|hidden|Secret map|x\.test/);
-    expect(pinNote('', 'x').title).toBe('Note');
+    expect(pinNote('', 'x').title).toBe('Nota');
   });
 
   it('cuts a long note to fit a message, and says so', () => {

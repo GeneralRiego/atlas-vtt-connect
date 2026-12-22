@@ -124,9 +124,9 @@ async function writeBaseOf(pulled: PulledItems, record: PulledRecord, added: Add
 }
 
 /** Why a newer version went to a new scene, told when the receiver was not asked or was told Take theirs replaces. */
-const CANNOT_REPLACE = 'Atlas VTT cannot replace a scene yet.';
-const OLD_COPY = 'your copy came in before Atlas VTT could replace a received map.';
-const REFUSED = 'Atlas VTT did not replace your copy.';
+const CANNOT_REPLACE = 'Atlas VTT aún no puede sustituir una escena.';
+const OLD_COPY = 'tu copia llegó antes de que Atlas VTT pudiera sustituir un mapa recibido.';
+const REFUSED = 'Atlas VTT no ha sustituido tu copia.';
 
 /** The record of a scene Connect added where Atlas can replace it: `replaceMap` is there and Connect added it there. */
 function replaceable(deps: MapPullDeps, known: PulledRecord): (PulledRecord & { sceneId: string }) | null {
@@ -136,7 +136,7 @@ function replaceable(deps: MapPullDeps, known: PulledRecord): (PulledRecord & { 
 /** Marks a scene Connect adds now as one Atlas lets it replace (it has `replaceMap`, so it notes Connect as the scene's maker). */
 const addedHere = (deps: MapPullDeps): { replaceable?: true } => (typeof deps.scenes.replaceMap === 'function' ? { replaceable: true } : {});
 /** Told when the received map is open: the pull stays pending until it is closed. */
-export const CLOSE_TO_UPDATE = 'Close the scene to update it.';
+export const CLOSE_TO_UPDATE = 'Cierra la escena para actualizarla.';
 
 /**
  * The newer version as a new scene: `follow` moves the record onto it (Take theirs), else it stays on the first (Keep both).
@@ -144,7 +144,7 @@ export const CLOSE_TO_UPDATE = 'Close the scene to update it.';
  */
 async function installUpdate(deps: MapPullDeps, add: () => Promise<Added>, known: PulledRecord, follow: boolean, input: MapPullInput, why: string | null): Promise<PullOutcome> {
   const added = await add();
-  if (why) deps.notify?.(`The new version of ${input.item.title} is a new scene, ${added.mapPath}: ${why}`);
+  if (why) deps.notify?.(`La nueva versión de ${input.item.title} es una escena nueva, ${added.mapPath}: ${why}`);
   if (!follow) return { kind: 'both', path: added.mapPath };
   const record = deps.pulled.update(known.key, { path: added.mapPath, sceneId: added.sceneId, version: input.item.version, pulledAt: (deps.now ?? Date.now)(), ...addedHere(deps) }) ?? known;
   await writeBaseOf(deps.pulled, record, added);
@@ -159,7 +159,7 @@ const isOpenRefusal = (error: unknown): boolean => error instanceof Error && /op
 
 /** The received map is open in a map view: the receiver is told to close it, and the pull stays pending. */
 function closeFirst(deps: MapPullDeps, input: MapPullInput): PullOutcome {
-  deps.notify?.(`${input.item.title} is open in a map view. ${CLOSE_TO_UPDATE}`);
+  deps.notify?.(`${input.item.title} está abierto en una vista de mapa. ${CLOSE_TO_UPDATE}`);
   return { kind: 'cancelled' };
 }
 

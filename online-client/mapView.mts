@@ -381,31 +381,19 @@ export class MapView {
     this.watchPixelRatio();
   }
 
-  /**
-   * Whether the page is dark, as Atlas reads it: Obsidian's theme class on the body, or without one (the join page)
-   * the system's scheme, which the page's own colours follow.
-   */
+  /** Whether the map's labels are dark: Obsidian's theme class on the body, or without one (the join page, whose oak they match) always. */
   private isDark(): boolean {
-    const doc = this.options.doc ?? document;
-    const body = doc.body;
-    if (body?.classList.contains('theme-dark')) return true;
-    if (body?.classList.contains('theme-light')) return false;
-    const view = doc.defaultView;
-    return typeof view?.matchMedia === 'function' ? view.matchMedia('(prefers-color-scheme: dark)').matches : true;
+    return !(this.options.doc ?? document).body?.classList.contains('theme-light');
   }
 
-  /** Draws again when the theme changes: Obsidian swaps the body's class, the system its scheme. */
+  /** Draws again when the theme changes: Obsidian swaps the body's class. */
   private watchTheme(): void {
     const doc = this.options.doc ?? document;
     const view = doc.defaultView;
-    const { signal } = this.listeners;
-    if (typeof view?.matchMedia === 'function') {
-      view.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.renderer.invalidate(), { signal });
-    }
     if (doc.body && typeof view?.MutationObserver === 'function') {
       const observer = new view.MutationObserver(() => this.renderer.invalidate());
       observer.observe(doc.body, { attributes: true, attributeFilter: ['class'] });
-      signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      this.listeners.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
     }
   }
 
@@ -573,7 +561,7 @@ export class MapView {
     }
     // A pin the GM made readable names its note when no token is there.
     const pin = pinAt(scene, this.camera.toWorld(this.hover), this.camera.current().zoom);
-    if (pin) card.showText(pin.title ?? 'Note', rect.left + this.hover.x, rect.top + this.hover.y);
+    if (pin) card.showText(pin.title ?? 'Nota', rect.left + this.hover.x, rect.top + this.hover.y);
     else card.hide();
   }
 
@@ -594,7 +582,7 @@ export class MapView {
       this.note?.show(null);
     }, NOTE_WAIT_MS);
     this.awaitedNote = awaited;
-    this.note.loading(pin.title ?? 'Note');
+    this.note.loading(pin.title ?? 'Nota');
     return true;
   }
 

@@ -32,14 +32,14 @@ export function PlaceholderRow({ placeholder, people, confirmRemove }: Placehold
         <input
           className="atlas-people__name"
           value={name}
-          aria-label={`Name of ${placeholder.name}`}
+          aria-label={`Nombre de ${placeholder.name}`}
           onChange={(event) => setName(event.target.value)}
           onBlur={commit}
           onKeyDown={(event) => { if (event.key === 'Enter') commit(); }}
         />
-        <LabelTooltip label={`Remove ${placeholder.name}`}>
+        <LabelTooltip label={`Quitar a ${placeholder.name}`}>
           <Button
-            variant="ghost" size="sm" aria-label={`Remove ${placeholder.name}`}
+            variant="ghost" size="sm" aria-label={`Quitar a ${placeholder.name}`}
             onClick={() => { void confirmRemove({ name: placeholder.name, placeholder: true }).then((yes) => { if (yes) people.removePlaceholder(placeholder.name); }); }}
           >
             <X />

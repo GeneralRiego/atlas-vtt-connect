@@ -68,17 +68,17 @@ describe('Connect in Atlas\'s own toolbar', () => {
 
   it("puts a group of Atlas's own tool buttons in the toolbar's end slot, before its switch", () => {
     const t = setup();
-    const stop = t.ui.addToolbarItem({ id: 'online', icon: 'network', label: 'Online session', priority: 60, onClick: () => undefined });
+    const stop = t.ui.addToolbarItem({ id: 'online', icon: 'network', label: 'Sesión en línea', priority: 60, onClick: () => undefined });
     t.ui.addToolbarItem({ id: 'low', icon: 'dice', label: 'Low', priority: 10, onClick: () => undefined });
     const end = t.end()!;
     expect(end.firstElementChild?.classList.contains('atlas-connect-group')).toBe(true);
     expect(end.lastElementChild?.classList.contains('atlas-toggle')).toBe(true);
-    expect(t.labels()).toEqual(['Online session', 'Low']);
+    expect(t.labels()).toEqual(['Sesión en línea', 'Low']);
     const first = t.buttons()[0]!;
     // Atlas's markup: item > content > tool button > span > button with the icon first and a hidden label.
     expect(first.closest('.atlas-toolbar-item')?.querySelector('.atlas-toolbar-item__content .atlas-tool-button > span > button.btn.btn--toolbar.btn--icon')).toBe(first);
     expect(first.firstElementChild?.getAttribute('data-icon')).toBe('network');
-    expect(first.querySelector('.sr-only')?.textContent).toBe('Online session');
+    expect(first.querySelector('.sr-only')?.textContent).toBe('Sesión en línea');
     // The bar measures its own items only: ours is not a direct child with a toolbar item id.
     expect(t.bar()!.querySelectorAll(':scope > [data-toolbar-item]')).toHaveLength(1);
     stop();
@@ -92,7 +92,7 @@ describe('Connect in Atlas\'s own toolbar', () => {
     let active = false;
     t.ui.addToolbarItem({ id: 'a', icon: 'x', label: 'A', isActive: () => active, badge: () => 3, onClick: (ctx) => clicked.push(`${ctx.viewId}:${ctx.kind}`) });
     t.ui.addToolbarItem({ id: 'b', icon: 'x', label: 'B', priority: 1, badge: () => true, onClick: () => { throw new Error('boom'); } });
-    t.ui.addToolbarItem({ id: 'c', icon: 'x', label: 'Hidden', isVisible: () => false, onClick: () => undefined });
+    t.ui.addToolbarItem({ id: 'c', icon: 'x', label: 'Oculto', isVisible: () => false, onClick: () => undefined });
     t.ui.addToolbarItem({ id: 'd', icon: 'x', label: 'Remote only', views: ['remote'], onClick: () => undefined });
     expect(t.labels()).toEqual(['A', 'B']);
     expect(t.buttons()[0]!.querySelector('.atlas-connect-badge')?.textContent).toBe('3');
@@ -142,14 +142,14 @@ describe('Connect in Atlas\'s own toolbar', () => {
     it("rise over the group as Atlas's dice tray does, mount into it, and unmount when closed", () => {
       const t = setup();
       const log: string[] = [];
-      const handle = t.ui.addPanel({ id: 'online', title: 'Online session', mount: (container, ctx) => { log.push(`mount:${ctx.viewId}`); container.textContent = 'hello'; return () => log.push('unmount'); } });
+      const handle = t.ui.addPanel({ id: 'online', title: 'Sesión en línea', mount: (container, ctx) => { log.push(`mount:${ctx.viewId}`); container.textContent = 'hello'; return () => log.push('unmount'); } });
       t.ui.addToolbarItem({ id: 't', icon: 'x', label: 'Online', isActive: (ctx) => handle.isOpen(ctx.viewId), onClick: (ctx) => handle.toggle(ctx.viewId) });
       t.buttons()[0]!.click();
       vi.advanceTimersByTime(1);
       const tray = t.root.querySelector('.atlas-dice-tray.atlas-connect-tray')!;
       expect(tray.parentElement?.classList.contains('atlas-connect-group')).toBe(true);
       expect(tray.querySelector('.atlas-dice-panel')).not.toBeNull();
-      expect(tray.querySelector('.atlas-connect-tray__title')?.textContent).toBe('Online session');
+      expect(tray.querySelector('.atlas-connect-tray__title')?.textContent).toBe('Sesión en línea');
       expect(tray.querySelector('.atlas-connect-tray__content')?.textContent).toBe('hello');
       expect(log).toEqual(['mount:v1']);
       expect(t.buttons()[0]!.classList.contains('is-active')).toBe(true);
@@ -218,7 +218,7 @@ describe('Connect in Atlas\'s own toolbar', () => {
       handle.open('v1');
       handle.open('v1');
       expect(t.root.querySelectorAll('.atlas-connect-tray')).toHaveLength(1);
-      t.root.querySelector<HTMLElement>('.atlas-connect-tray button[aria-label="Close P"]')!.click();
+      t.root.querySelector<HTMLElement>('.atlas-connect-tray button[aria-label="Cerrar P"]')!.click();
       expect(handle.isOpen('v1')).toBe(false);
       handle.open('nope');
       expect(handle.isOpen('nope')).toBe(false);
@@ -247,14 +247,14 @@ describe('Connect in Atlas\'s own toolbar', () => {
       const ran: string[] = [];
       t.ui.addTokenMenuItems(() => [
         { label: 'Start', icon: 'play', onClick: () => ran.push('start') }, { label: 'Tick', checked: true, onClick: () => undefined },
-        { label: '-' }, { label: 'Online play', disabled: true }, { label: 'Stop', icon: 'x', onClick: () => ran.push('stop') },
+        { label: '-' }, { label: 'Juego en línea', disabled: true }, { label: 'Stop', icon: 'x', onClick: () => ran.push('stop') },
       ]);
       const open = (): void => t.buttons().find((button) => button.getAttribute('aria-label') === 'Token: Ana')!.click();
       open();
       const menu = t.root.querySelector('.atlas-dropdown-content.atlas-dropdown-content--top.atlas-connect-menu')!;
       expect(menu).not.toBeNull();
       expect([...menu.querySelectorAll('.atlas-dropdown-menu-item')].map((item) => item.textContent)).toEqual(['Start', 'Tick', 'Stop']);
-      expect(menu.querySelector('.atlas-connect-menu__heading')?.textContent).toBe('Online play');
+      expect(menu.querySelector('.atlas-connect-menu__heading')?.textContent).toBe('Juego en línea');
       expect(menu.querySelectorAll('.atlas-dropdown-section').length).toBeGreaterThan(1);
       expect(menu.querySelectorAll('.atlas-dropdown-menu-item__check svg')).toHaveLength(1);
       (menu.querySelectorAll<HTMLElement>('.atlas-dropdown-menu-item')[0]!).click();
@@ -271,7 +271,7 @@ describe('Connect in Atlas\'s own toolbar', () => {
     it('have no More options button: view menu items and palette sections are Obsidian commands too', () => {
       const t = setup();
       t.ui.addViewMenuItems(() => [{ label: 'Start', onClick: () => undefined }]);
-      t.ui.addPaletteSection({ id: 's', title: 'Online play', commands: () => [{ id: 'c', icon: 'play', label: 'Start', run: () => undefined }] });
+      t.ui.addPaletteSection({ id: 's', title: 'Juego en línea', commands: () => [{ id: 'c', icon: 'play', label: 'Start', run: () => undefined }] });
       t.ui.addToolbarItem({ id: 'a', icon: 'x', label: 'A', onClick: () => undefined });
       expect(t.labels()).toEqual(['A']);
     });
@@ -310,8 +310,8 @@ describe('Connect in Atlas\'s own toolbar', () => {
     it('offer the token menu for the selected tokens and the scene tab menu', () => {
       const t = setup({ selected: [{ id: 'k1', kind: 'character', label: 'Ana' }] });
       t.ui.addTokenMenuItems((ctx) => [{ label: `Controlled by ${ctx.tokenId}`, onClick: () => undefined }]);
-      t.ui.addSceneTabMenuSection!({ heading: 'Present to', items: (ctx) => [{ label: `Show ${ctx.name}`, onClick: () => undefined }] });
-      expect(t.labels()).toEqual(['Token: Ana', 'Scenes']);
+      t.ui.addSceneTabMenuSection!({ heading: 'Mostrar a', items: (ctx) => [{ label: `Show ${ctx.name}`, onClick: () => undefined }] });
+      expect(t.labels()).toEqual(['Token: Ana', 'Escenas']);
       t.buttons()[0]!.click();
       expect(t.root.querySelector('.atlas-connect-menu')?.textContent).toContain('Controlled by k1');
       t.buttons()[1]!.click();
@@ -324,8 +324,8 @@ describe('Connect in Atlas\'s own toolbar', () => {
     it('give every scene an eye, open or shut, and fold its list from the chevron, kept folded or open across a choice', () => {
       const t = setup();
       let ticked = false;
-      t.ui.addSceneTabMenuSection!({ heading: 'Present to', items: (ctx) => [{ label: `Ana on ${ctx.name}`, checked: ticked, keepOpen: true, onClick: () => { ticked = !ticked; } }] });
-      t.buttons().find((button) => button.getAttribute('aria-label') === 'Scenes')!.click();
+      t.ui.addSceneTabMenuSection!({ heading: 'Mostrar a', items: (ctx) => [{ label: `Ana on ${ctx.name}`, checked: ticked, keepOpen: true, onClick: () => { ticked = !ticked; } }] });
+      t.buttons().find((button) => button.getAttribute('aria-label') === 'Escenas')!.click();
       const menu = (): HTMLElement => t.root.querySelector<HTMLElement>('.atlas-connect-menu')!;
       const scenes = (): HTMLElement[] => [...menu().querySelectorAll<HTMLElement>('.atlas-dropdown-menu-item')].filter((row) => row.parentElement?.parentElement === menu());
       expect(scenes().map((row) => row.querySelector('.atlas-connect-menu__icon svg')?.getAttribute('data-icon'))).toEqual(['eye-off', 'eye']);
@@ -350,8 +350,8 @@ describe('Connect in Atlas\'s own toolbar', () => {
 
     it("open a menu of one scene with its list unfolded", () => {
       const t = setup();
-      t.ui.addSceneTabMenuSection!({ heading: 'Present to', items: (ctx) => (ctx.active ? [{ label: 'Ana', onClick: () => undefined }] : []) });
-      t.buttons().find((button) => button.getAttribute('aria-label') === 'Scenes')!.click();
+      t.ui.addSceneTabMenuSection!({ heading: 'Mostrar a', items: (ctx) => (ctx.active ? [{ label: 'Ana', onClick: () => undefined }] : []) });
+      t.buttons().find((button) => button.getAttribute('aria-label') === 'Escenas')!.click();
       expect([...t.root.querySelectorAll<HTMLElement>('.atlas-connect-menu__sub')].map((sub) => sub.hidden)).toEqual([false]);
     });
 
@@ -362,7 +362,7 @@ describe('Connect in Atlas\'s own toolbar', () => {
       strip.innerHTML = '<div class="atlas-scene-tab"><span class="atlas-scene-tab__name">One</span></div><div class="atlas-scene-tab"><span class="atlas-scene-tab__name">Two</span></div><button class="atlas-scene-tab atlas-scene-tab-bar__add"></button>';
       t.root.appendChild(strip);
       const chosen: string[] = [];
-      t.ui.addSceneTabMenuSection!({ heading: 'Present to', items: (ctx) => [{ label: `Ana on ${ctx.name}`, keepOpen: true, onClick: () => chosen.push(ctx.tabId) }] });
+      t.ui.addSceneTabMenuSection!({ heading: 'Mostrar a', items: (ctx) => [{ label: `Ana on ${ctx.name}`, keepOpen: true, onClick: () => chosen.push(ctx.tabId) }] });
       const rightClick = (target: Element): MouseEvent => {
         const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 5, clientY: 5 });
         target.dispatchEvent(event);
@@ -376,7 +376,7 @@ describe('Connect in Atlas\'s own toolbar', () => {
       // Not in the toolbar's group, which places its menus over the buttons.
       expect(menu.closest('.atlas-connect-group')).toBeNull();
       const row = menu.querySelector<HTMLElement>('.atlas-dropdown-menu-item')!;
-      expect(row.textContent).toBe('Present to');
+      expect(row.textContent).toBe('Mostrar a');
       expect(row.querySelector('.atlas-connect-menu__arrow svg')?.getAttribute('data-icon')).toBe('chevron-right');
       expect(menu.querySelector<HTMLElement>('.atlas-connect-menu__sub')!.hidden).toBe(false);
       const ana = [...menu.querySelectorAll<HTMLElement>('.atlas-connect-menu__nested')].find((item) => item.textContent === 'Ana on Two')!;
@@ -394,7 +394,7 @@ describe('Connect in Atlas\'s own toolbar', () => {
       const strip = document.createElement('div');
       strip.innerHTML = '<div class="atlas-scene-tab">One</div>';
       t.root.appendChild(strip);
-      t.ui.addSceneTabMenuSection!({ heading: 'Present to', items: () => [] });
+      t.ui.addSceneTabMenuSection!({ heading: 'Mostrar a', items: () => [] });
       const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
       strip.firstElementChild!.dispatchEvent(event);
       expect(event.defaultPrevented).toBe(false);
@@ -419,19 +419,19 @@ describe('Connect in Atlas\'s own toolbar', () => {
 
   it("shows Atlas's own tooltip after a moment over a button, and takes it away", () => {
     const t = setup();
-    t.ui.addToolbarItem({ id: 'a', icon: 'x', label: 'Online session', onClick: () => undefined });
+    t.ui.addToolbarItem({ id: 'a', icon: 'x', label: 'Sesión en línea', onClick: () => undefined });
     const button = t.buttons()[0]!;
     button.dispatchEvent(new MouseEvent('pointerenter'));
     expect(document.querySelector('.tooltip-content')).toBeNull();
     vi.advanceTimersByTime(300);
-    expect(document.querySelector('.tooltip-content .tooltip-label')?.textContent).toBe('Online session');
+    expect(document.querySelector('.tooltip-content .tooltip-label')?.textContent).toBe('Sesión en línea');
     button.dispatchEvent(new MouseEvent('pointerleave'));
     expect(document.querySelector('.tooltip-content')).toBeNull();
   });
 
   it('puts the tooltip over its button, never in the page flow where it would push the layout under the pointer', () => {
     const t = setup();
-    t.ui.addToolbarItem({ id: 'a', icon: 'x', label: 'Online session', onClick: () => undefined });
+    t.ui.addToolbarItem({ id: 'a', icon: 'x', label: 'Sesión en línea', onClick: () => undefined });
     const button = t.buttons()[0]!;
     const box = (left: number, top: number, width: number, height: number): DOMRect => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) });
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
@@ -473,10 +473,10 @@ describe('Connect in Atlas\'s own toolbar', () => {
     t.views.set('tabletop:1', { viewId: 'tabletop:1', contextViewId: 'v1', doc: document, root: boardRoot, selectedTokens: () => [], tabs: () => t.view.tabs() });
     const clicked: string[] = [];
     const log: string[] = [];
-    const panel = t.ui.addPanel({ id: 'online', title: 'Online session', mount: (container, ctx) => { log.push(`mount:${ctx.viewId}`); container.textContent = 'hello'; return () => undefined; } });
-    t.ui.addToolbarItem({ id: 'online', icon: 'network', label: 'Online session', onClick: (ctx) => { clicked.push(ctx.viewId); panel.open(ctx.viewId); } });
+    const panel = t.ui.addPanel({ id: 'online', title: 'Sesión en línea', mount: (container, ctx) => { log.push(`mount:${ctx.viewId}`); container.textContent = 'hello'; return () => undefined; } });
+    t.ui.addToolbarItem({ id: 'online', icon: 'network', label: 'Sesión en línea', onClick: (ctx) => { clicked.push(ctx.viewId); panel.open(ctx.viewId); } });
     t.native.sync();
-    const boardButton = boardRoot.querySelector<HTMLButtonElement>('.atlas-connect-group button[aria-label="Online session"]');
+    const boardButton = boardRoot.querySelector<HTMLButtonElement>('.atlas-connect-group button[aria-label="Sesión en línea"]');
     expect(boardButton).not.toBeNull();
     boardButton!.click();
     expect(clicked).toEqual(['v1']);

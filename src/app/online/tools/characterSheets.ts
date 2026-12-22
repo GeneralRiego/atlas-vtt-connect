@@ -1,6 +1,6 @@
 /**
  * Character sheets: what a player keeps about their own character beside its stat block (details, coins, inventory,
- * spells and features, notes). The GM keeps one per character name, as a note in the vault (`characterSheetNote.ts`);
+ * uses to tick off, spells and features, notes). The GM keeps one per character name, as a note in the vault (`characterSheetNote.ts`);
  * the players who control a token of that name read and edit it (`character-sheets`, `character-sheet-edit`).
  *
  * Shared with the web player page: imports nothing. Everything here is plain text and numbers, never markup.
@@ -17,6 +17,10 @@ export const CHARACTER_LIMITS = {
   items: 100,
   /** Spells and features. */
   features: 100,
+  /** Uses to tick off: spell slots of a level, a feature's uses. */
+  uses: 40,
+  /** The boxes of one of them. */
+  boxes: 40,
   /** A coin count or an item's quantity. */
   count: 9_999_999,
   /** Character sheets in one `character-sheets` message. */
@@ -35,6 +39,8 @@ export function characterSheetBytes(sheet: CharacterSheet): number {
 
 export const COIN_KINDS = ['cp', 'sp', 'ep', 'gp', 'pp'] as const;
 export type CoinKind = (typeof COIN_KINDS)[number];
+/** The coins as the Spanish rules write them. */
+export const COIN_NAMES: Readonly<Record<CoinKind, string>> = { cp: 'PC', sp: 'PP', ep: 'PE', gp: 'PO', pp: 'PPT' };
 
 export interface CharacterDetails {
   ancestry: string;
@@ -55,10 +61,18 @@ export interface CharacterFeature {
   text: string;
 }
 
+/** Something that is spent and comes back (spell slots, a feature's uses): `max` boxes, `used` of them ticked. */
+export interface CharacterUses {
+  name: string;
+  max: number;
+  used: number;
+}
+
 export interface CharacterSheet {
   details: CharacterDetails;
   coins: Record<CoinKind, number>;
   inventory: CharacterItem[];
+  uses: CharacterUses[];
   features: CharacterFeature[];
   notes: string;
 }
@@ -75,6 +89,7 @@ export function emptyCharacterSheet(): CharacterSheet {
     details: { ancestry: '', className: '', level: '', background: '' },
     coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
     inventory: [],
+    uses: [],
     features: [],
     notes: '',
   };
@@ -98,6 +113,11 @@ function isItem(value: unknown): value is CharacterItem {
   return isRecord(value) && isText(value.name, CHARACTER_LIMITS.short) && isCount(value.quantity) && isText(value.note, CHARACTER_LIMITS.text);
 }
 
+function isUses(value: unknown): value is CharacterUses {
+  return isRecord(value) && isText(value.name, CHARACTER_LIMITS.short) && isCount(value.max) && value.max >= 1 && value.max <= CHARACTER_LIMITS.boxes
+    && isCount(value.used) && value.used <= value.max;
+}
+
 function isFeature(value: unknown): value is CharacterFeature {
   return isRecord(value) && isText(value.name, CHARACTER_LIMITS.short) && isText(value.text, CHARACTER_LIMITS.text);
 }
@@ -106,6 +126,7 @@ function isFeature(value: unknown): value is CharacterFeature {
 export function isCharacterSheet(value: unknown): value is CharacterSheet {
   return isRecord(value) && isDetails(value.details) && isCoins(value.coins)
     && Array.isArray(value.inventory) && value.inventory.length <= CHARACTER_LIMITS.items && value.inventory.every(isItem)
+    && Array.isArray(value.uses) && value.uses.length <= CHARACTER_LIMITS.uses && value.uses.every(isUses)
     && Array.isArray(value.features) && value.features.length <= CHARACTER_LIMITS.features && value.features.every(isFeature)
     && isText(value.notes, CHARACTER_LIMITS.notes);
 }
@@ -144,6 +165,12 @@ export function cleanCharacterSheet(value: unknown): CharacterSheet {
       quantity: item.quantity === undefined ? 1 : count(item.quantity),
       note: text(item.note, CHARACTER_LIMITS.text),
     }));
+  }
+  if (Array.isArray(value.uses)) {
+    sheet.uses = value.uses.filter(isRecord).slice(0, CHARACTER_LIMITS.uses).map((uses) => {
+      const max = Math.min(CHARACTER_LIMITS.boxes, Math.max(1, count(uses.max)));
+      return { name: text(uses.name, CHARACTER_LIMITS.short), max, used: Math.min(max, count(uses.used)) };
+    });
   }
   if (Array.isArray(value.features)) {
     sheet.features = value.features.filter(isRecord).slice(0, CHARACTER_LIMITS.features).map((feature) => ({

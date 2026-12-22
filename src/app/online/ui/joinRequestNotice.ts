@@ -26,13 +26,13 @@ export function showJoinRequestNotice(player: SessionPlayer, answer: (allow: boo
   const sameName = identity?.kind === 'new' ? identity.sameName : null;
   const link = info?.link ?? null;
   const answers: NoticeAnswer[] = [
-    { label: 'Allow', cta: true, run: () => answer(true) },
+    { label: 'Permitir', cta: true, run: () => answer(true) },
     ...(sameName && link ? [{ label: linkToLabel(sameName.name), run: link }] : []),
-    { label: 'Deny', run: () => answer(false) },
+    { label: 'Rechazar', run: () => answer(false) },
   ];
   return showConfirmNotice({
     text: (line) => {
-      line.appendText(`${player.name} wants to join your online session.`);
+      line.appendText(`${player.name} quiere entrar en tu sesión.`);
       if (identity) line.createSpan({ cls: 'atlas-connect-request__mark', text: ` ${identity.kind === 'known' ? KNOWN_PERSON_MARK : NEW_PERSON_MARK}` });
     },
     warning: joinWarning(player, sameName),

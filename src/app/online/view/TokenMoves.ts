@@ -20,7 +20,7 @@ import { FULL_TEXT, LIMIT_TEXT, NOT_HELD_TEXT } from '../page/pageScreen';
 
 export const CONFIRM_TIMEOUT_MS = 2000;
 export const REFUSED_NOTICE_MS = 3000;
-export const MOVE_REFUSED_TEXT = 'Move not allowed.';
+export const MOVE_REFUSED_TEXT = 'Movimiento no permitido.';
 /** The notice of a refused move: the reason's own text where the GM gave one. */
 /** Why the GM turned something down: Atlas is on another map; the player or the scene has as many spells or templates as it may; the map's level is full. */
 export type RefusalReason = 'not-held' | 'limit' | 'full';

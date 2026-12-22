@@ -12,17 +12,18 @@
  * The markup and class names are Atlas's, so Atlas's own stylesheet (Obsidian) or its copy (`atlas-initiative.css`, the
  * join page) draws it. Text only, never markup: everything comes from the GM. Shared with the Obsidian scene tab.
  */
-import { SIDE_LABELS, sidesInOrder } from '@atlas-vtt/shared/rules';
+import { sidesInOrder } from '@atlas-vtt/shared/rules';
 import type { DecodedImage } from '../src/app/online/assets/AssetLoader';
-import { entryTokenId, listedSide } from '../src/app/online/scene/initiativeSides';
+import { inSpanish } from '../packages/atlas-host/src/sheets/spanish';
+import { entryTokenId, listedSide, sideName } from '../src/app/online/scene/initiativeSides';
 import type { PlayerCondition, PlayerInitiativeEntry, PlayerScene, PlayerSideRow, PlayerToken } from '../src/app/online/scene/sceneTypes';
 import { colorNumber, isLightBadgeColor, NEUTRAL_BADGE_COLOR } from '../src/app/online/view/layers/tokenUiDrawing';
 import { WIDGET_ICON_PATHS } from '../src/app/types/widgetIcons';
 
 /** The heading of the group of combatants that delayed their turn (Atlas's `playerInit.delayed`). */
-const DELAYED_LABEL = 'Delayed';
+const DELAYED_LABEL = 'Retrasados';
 /** The label of the skull on a defeated combatant's card (Atlas's `playerInit.defeated`). */
-const DEFEATED_LABEL = 'Defeated';
+const DEFEATED_LABEL = 'Derrotado';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** Atlas's widget icons are drawn in a 512 box (`WIDGET_ICON_VIEW_BOX`). */
 const WIDGET_ICON_VIEW_BOX = '0 0 512 512';
@@ -136,7 +137,7 @@ export class InitiativeView {
     if (sides) {
       // Atlas's own list of sides, in the order they act; from an older GM, the two built-in sides, `first` first.
       const rows: readonly PlayerSideRow[] = initiative.sideList
-        ?? sidesInOrder(sides.first).map((side) => ({ id: side, name: SIDE_LABELS[side], ...(sides.active === side && { turn: true as const }) }));
+        ?? sidesInOrder(sides.first).map((side) => ({ id: side, name: sideName({ id: side }), ...(sides.active === side && { turn: true as const }) }));
       for (const row of rows) {
         const members = initiative.entries.filter((entry) => listedSide(scene.tokens, entry) === row.id);
         if (members.length === 0) continue;
@@ -158,7 +159,7 @@ export class InitiativeView {
     if (initiative.active) {
       const round = doc.createElement('div');
       round.className = 'atlas-initiative-panel__round';
-      round.textContent = `Round ${initiative.round}`;
+      round.textContent = `Ronda ${initiative.round}`;
       children.push(round);
     } else {
       const bottom = doc.createElement('div');
@@ -284,8 +285,8 @@ export class InitiativeView {
     const row = doc.createElement('div');
     row.className = 'atlas-initiative-card__conditions';
     row.setAttribute('role', 'list');
-    row.setAttribute('aria-label', 'Conditions');
-    const nameOf = (condition: PlayerCondition): string => condition.name ?? condition.id;
+    row.setAttribute('aria-label', 'Estados');
+    const nameOf = (condition: PlayerCondition): string => inSpanish(condition.name ?? condition.id);
     for (const condition of conditions.slice(0, SHOWN_CARD_CONDITIONS)) {
       const item = doc.createElement('span');
       item.className = 'atlas-initiative-card__condition';
@@ -385,7 +386,7 @@ export class InitiativeView {
       if (mine === true) {
         const you = doc.createElement('span');
         you.className = 'atlas-initiative-card__you-badge';
-        you.textContent = 'You';
+        you.textContent = 'Tú';
         marks.append(you);
         card.classList.add('atlas-initiative-card--mine');
       }
@@ -393,7 +394,7 @@ export class InitiativeView {
         const instance = doc.createElement('span');
         instance.className = 'atlas-initiative-card__instance-badge';
         instance.textContent = String(token.instance);
-        instance.setAttribute('aria-label', `Number ${token.instance}`);
+        instance.setAttribute('aria-label', `Número ${token.instance}`);
         marks.append(instance);
       }
       card.append(marks);

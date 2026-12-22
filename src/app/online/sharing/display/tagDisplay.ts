@@ -6,7 +6,7 @@
  * are not tags: they stay as they are written.
  *
  * - A part covers from its tag to its end, or to the end of the text when it is never closed.
- * - A malformed tag hides its part from everyone, so it shows as an "Unreadable tag" label in the private colour.
+ * - A malformed tag hides its part from everyone, so it shows as an "Etiqueta ilegible" label in the private colour.
  * - A stray end tag (nothing open) is hidden and highlights nothing.
  */
 import type { BlockContext } from '../model/codeContext';
@@ -40,12 +40,12 @@ export interface TagDisplay {
   hidden: DisplayRange[];
 }
 
-export const UNREADABLE_TAG_LABEL = 'Unreadable tag';
+export const UNREADABLE_TAG_LABEL = 'Etiqueta ilegible';
 
-/** "Private", "Public", "Only Ana, Ben", "Except Cara". */
+/** "Privado", "Público", "Solo Ana, Ben", "Menos Cara". */
 export function labelOf(rule: PartRule): string {
-  if (!('names' in rule)) return rule.kind === 'private' ? 'Private' : 'Public';
-  return `${rule.kind === 'only' ? 'Only' : 'Except'} ${rule.names.join(', ')}`;
+  if (!('names' in rule)) return rule.kind === 'private' ? 'Privado' : 'Público';
+  return `${rule.kind === 'only' ? 'Solo' : 'Menos'} ${rule.names.join(', ')}`;
 }
 
 function labelFor(part: OpenPart): Omit<TagLabel, 'from' | 'to'> {

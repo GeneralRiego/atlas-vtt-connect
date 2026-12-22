@@ -110,7 +110,7 @@ describe('OnlineSessionService', () => {
     });
     await svc.start();
     expect(onlineSessionStore.getState()).toMatchObject({
-      status: 'hosting', error: 'Your relay (TURN) settings are too long for a join link — remove some.',
+      status: 'hosting', error: 'Tus servidores de retransmisión (TURN) son demasiados para un enlace. Quita alguno.',
     });
   });
 
@@ -122,7 +122,7 @@ describe('OnlineSessionService', () => {
       showRequest: () => ({ hide: () => {} }), ...atlasDeps(),
     });
     await expect(svc.start()).resolves.toBeUndefined();
-    expect(onlineSessionStore.getState()).toMatchObject({ status: 'error', error: expect.stringContaining('valid web address') });
+    expect(onlineSessionStore.getState()).toMatchObject({ status: 'error', error: expect.stringContaining('no es una dirección web válida') });
     expect(closeSpy).toHaveBeenCalled();
     expect(svc.session).toBeNull();
   });
@@ -439,7 +439,7 @@ describe('OnlineSessionService', () => {
     const svc = new OnlineSessionService(app, settings, { table: async () => null, createHost, isJoined: () => true, ...atlasDeps() });
     await svc.start();
     expect(createHost).not.toHaveBeenCalled();
-    expect(onlineSessionStore.getState()).toMatchObject({ status: 'error', error: 'Leave the online session you joined before hosting one.' });
+    expect(onlineSessionStore.getState()).toMatchObject({ status: 'error', error: 'Sal de la sesión en la que has entrado antes de abrir la tuya.' });
   });
 
   it('puts the table id in the link when it has a table key', async () => {

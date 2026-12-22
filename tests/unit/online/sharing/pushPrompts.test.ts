@@ -48,7 +48,7 @@ describe('push prompts', () => {
     answers[0]!(true);
     expect(shareSessionStore.getState().pushes).toEqual([]);
     expect(pullPushed).toHaveBeenCalledWith(PUSH);
-    await vi.waitFor(() => expect(deps.notify).toHaveBeenCalledWith('Pulled into Shared/Ana/Cave.md'));
+    await vi.waitFor(() => expect(deps.notify).toHaveBeenCalledWith('Guardado en Shared/Ana/Cave.md'));
     // The note let in opens, once.
     expect(deps.open).toHaveBeenCalledTimes(1);
     expect(deps.open).toHaveBeenCalledWith('Shared/Ana/Cave.md');
@@ -60,7 +60,7 @@ describe('push prompts', () => {
     pullPushed.mockResolvedValueOnce({ kind: 'created', path: 'Shared/Ana/Inn.md' });
     addPush({ ...PUSH, kind: 'map' });
     answers[0]!(true);
-    await vi.waitFor(() => expect(deps.notify).toHaveBeenCalledWith('Pulled into Shared/Ana/Inn.md'));
+    await vi.waitFor(() => expect(deps.notify).toHaveBeenCalledWith('Guardado en Shared/Ana/Inn.md'));
     expect(deps.open).not.toHaveBeenCalled();
     stop();
   });

@@ -48,7 +48,7 @@ function tokenLabel(token: UiToken): string {
   const name = token.kind === 'character' ? (token.name || token.statblockName || '').trim() : '';
   if (name !== '') return name;
   const file = token.imagePath?.split('/').pop()?.replace(/\.[^.]+$/, '') ?? '';
-  return file === '' ? 'Unnamed token' : file;
+  return file === '' ? 'Token sin nombre' : file;
 }
 
 function dockView(view: UiStockView, presentedTabId: () => string | null): DockView {

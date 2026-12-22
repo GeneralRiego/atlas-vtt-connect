@@ -31,9 +31,9 @@ describe('the Atlas version floor', () => {
   });
 
   it('words the notices', () => {
-    expect(floorNotice('Tabletop', '0.14.0')).toBe('Tabletop needs Atlas VTT 0.15 or later (found 0.14.0)');
-    expect(floorNotice('Connect', 'unknown')).toBe('Connect needs Atlas VTT 0.15 or later (found unknown)');
-    expect(pairingNotice('1.4.0', null)).toBe('Tabletop for Atlas VTT 1.4.0 and Connect for Atlas VTT unknown do not match: update both to the same release.');
+    expect(floorNotice('Tabletop', '0.14.0')).toBe('Tabletop necesita Atlas VTT 0.15 o posterior (tienes 0.14.0)');
+    expect(floorNotice('Connect', 'unknown')).toBe('Connect necesita Atlas VTT 0.15 o posterior (tienes unknown)');
+    expect(pairingNotice('1.4.0', null)).toBe('Tabletop for Atlas VTT 1.4.0 y Connect for Atlas VTT desconocida no coinciden: actualiza los dos a la misma versión.');
   });
 
   // The shared rules may come from a newer Atlas than the floor (0.16's reader of drawings reads 0.15's records too), never an older one.

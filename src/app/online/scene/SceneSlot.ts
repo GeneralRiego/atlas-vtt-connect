@@ -299,8 +299,8 @@ export class SceneSlot {
   private sendDiff(previous: PlayerScene, next: PlayerScene): void {
     const patch = diffScenes(previous, next);
     if (!patch) {
-      // Only the board changed (a door opened): players on the 3D board hear it; the scene stays as it was.
-      if (this.boardChanged) this.host.projected(this);
+      // Something only the 3D board shows (a door opened) or only a sheet does (HP other players do not see): the scene stays as it was.
+      this.host.projected(this);
       return;
     }
     this.setSent(next);
@@ -381,9 +381,6 @@ export class SceneSlot {
     return scene;
   }
 
-  /** Whether the last projection changed the board extras; read once. */
-  private boardChanged = false;
-
   /** Tabletop's board extras, by the same rules as the scene just projected (`visibleShows`). */
   private projectBoard(snapshot: SceneSnapshot, lighting: LightingFrame | null, coverage: FogCoverage, scene: PlayerScene): void {
     const board = this.host.options.board;
@@ -391,9 +388,7 @@ export class SceneSlot {
     const next = board?.available() && this.host.rules().curtain !== true
       ? projectBoard(snapshot, this.sceneId, visibleShows(snapshot, { lighting, coverage, mapSize: snapshot.mapSize }), scene.tokens, board.lookFor(this.mapPath), this.host.options.assets, belowContextOf(snapshot, lighting), lighting?.cones ?? null)
       : null;
-    const text = JSON.stringify(next);
-    this.boardChanged = text !== this.boardText;
-    this.boardText = text;
+    this.boardText = JSON.stringify(next);
     this.board = next;
   }
 

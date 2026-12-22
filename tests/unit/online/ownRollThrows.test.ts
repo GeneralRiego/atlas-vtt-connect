@@ -96,11 +96,11 @@ describe("the join page's roll display setting", () => {
     const view = new DiceDisplayView(root, 'full', (display) => changes.push(display));
     const buttons = [...root.querySelectorAll('button')];
     expect(buttons.map((button) => [button.textContent, button.getAttribute('aria-pressed')])).toEqual([
-      ['Result card', 'false'], ['Fast dice', 'false'], ['Dice', 'true'],
+      ['Tarjeta', 'false'], ['Dados rápidos', 'false'], ['Dados', 'true'],
     ]);
     buttons[0]!.click();
     expect(view.value).toBe('card');
     expect(changes).toEqual(['card']);
-    expect(root.querySelector('.menu-hint')?.textContent).toBe('Every roll shows its result on a card, without dice.');
+    expect(root.querySelector('.menu-hint')?.textContent).toBe('Cada tirada muestra su resultado en una tarjeta, sin dados.');
   });
 });

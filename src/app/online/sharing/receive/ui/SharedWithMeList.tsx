@@ -7,8 +7,8 @@ import { pullAcceptedPush } from '../pushPrompts';
 import { pullFailedText, shareErrorText } from '../shareErrors';
 import type { ItemState, ListedItem, SharedWithMe } from '../SharedWithMe';
 
-export const NOTHING_SHARED_TEXT = 'Nothing is shared with you yet.';
-const STATE_TEXT: Record<ItemState, string> = { new: 'New', updated: 'Updated', current: 'Up to date' };
+export const NOTHING_SHARED_TEXT = 'Aún no se comparte nada contigo.';
+const STATE_TEXT: Record<ItemState, string> = { new: 'Nuevo', updated: 'Actualizado', current: 'Al día' };
 
 type Service = Pick<SharedWithMe, 'refresh' | 'pull' | 'pullPushed'>;
 
@@ -36,17 +36,17 @@ function ItemRow({ item, onPull, titles }: { item: ListedItem; onPull: (linked: 
     <li className="atlas-shared__item">
       <div className="atlas-shared__row">
         <span className="atlas-shared__title">{item.title}</span>
-        {item.kind === 'map' && <span className="atlas-shared__kind">{item.mode === 'full' ? 'Map, full' : 'Map'}</span>}
+        {item.kind === 'map' && <span className="atlas-shared__kind">{item.mode === 'full' ? 'Mapa completo' : 'Mapa'}</span>}
         <span className={`atlas-shared__state atlas-shared__state--${item.state}`}>{STATE_TEXT[item.state]}</span>
         <Button variant={item.state === 'current' ? 'default' : 'cta'} size="sm" disabled={busy} onClick={pull}>
-          {item.state === 'updated' ? 'Pull update' : 'Pull'}
+          {item.state === 'updated' ? 'Traer cambios' : 'Traer'}
         </Button>
       </div>
       {item.kind === 'map' && (item.linked ?? []).length > 0 && (
-        <ul className="atlas-shared__linked" aria-label={`Linked notes of ${item.title}`}>
+        <ul className="atlas-shared__linked" aria-label={`Notas enlazadas de ${item.title}`}>
           {(item.linked ?? []).map((id) => (
             <li key={id}>
-              <LabelledCheck label={`Also pull ${titles.get(id) ?? 'a linked note'}`} checked={linked.includes(id)} onChange={() => toggle(id)} />
+              <LabelledCheck label={`Traer también ${titles.get(id) ?? 'una nota enlazada'}`} checked={linked.includes(id)} onChange={() => toggle(id)} />
             </li>
           ))}
         </ul>
@@ -85,12 +85,12 @@ function PersonSection({ person, service, onPulled }: { person: SessionPerson; s
 
 /** Push requests first, then everyone in the session with what they share. */
 export function SharedWithMeList({ service, people, pushes, dismissPush, onPulled, onProblem }: ListProps): React.ReactElement {
-  const nameOf = (personId: string): string => people.find((person) => person.personId === personId)?.name ?? 'Someone';
+  const nameOf = (personId: string): string => people.find((person) => person.personId === personId)?.name ?? 'Alguien';
   return (
     <div className="atlas-shared">
       {pushes.length > 0 && (
-        <section className="atlas-shared__person" aria-label="Sent to you">
-          <h3 className="atlas-shared__heading">Sent to you</h3>
+        <section className="atlas-shared__person" aria-label="Enviado a ti">
+          <h3 className="atlas-shared__heading">Enviado a ti</h3>
           <ul className="atlas-shared__items">
             {pushes.map((push) => (
               <li key={`${push.from}/${push.item}`} className="atlas-shared__row">
@@ -98,14 +98,14 @@ export function SharedWithMeList({ service, people, pushes, dismissPush, onPulle
                 <Button variant="cta" size="sm" onClick={() => {
                   dismissPush(push);
                   pullAcceptedPush(service, push, { pulled: (path) => onPulled(path, push.kind), failed: onProblem });
-                }}>Allow</Button>
-                <Button variant="default" size="sm" onClick={() => dismissPush(push)}>Decline</Button>
+                }}>Permitir</Button>
+                <Button variant="default" size="sm" onClick={() => dismissPush(push)}>Rechazar</Button>
               </li>
             ))}
           </ul>
         </section>
       )}
-      {people.length === 0 && <p className="atlas-shared__help">Nobody else in this session shares with Atlas in Obsidian.</p>}
+      {people.length === 0 && <p className="atlas-shared__help">Nadie más en esta sesión comparte con Atlas en Obsidian.</p>}
       {people.map((person) => <PersonSection key={person.personId} person={person} service={service} onPulled={onPulled} />)}
     </div>
   );

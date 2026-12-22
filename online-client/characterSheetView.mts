@@ -1,82 +1,78 @@
 // online-client/characterSheetView.mts
 /**
- * The player's character sheets: a drawer with the sheet of each character they control (details, coins, inventory,
- * spells and features, notes), which they edit in place. Each edit goes to the GM a moment after the typing stops, as
- * the whole sheet; the GM keeps it and sends it back to everyone who has that character. A sheet the GM sends while
- * the player is typing in it waits until they leave the drawer, so their typing is never overwritten under them.
- * Text only, never markup: everything comes from the GM or another player.
+ * The player's own part of the sheet drawer (`SheetView` draws the stat block above it): what they edit of the character
+ * the drawer shows, in three sections beside the rolls: uses and spells, inventory, notes. Each edit goes to the GM a
+ * moment after the typing stops, as the whole sheet; the GM keeps it and sends it back to everyone who has that
+ * character. A sheet the GM sends while the player is typing in it waits until they leave it, so their typing is never
+ * overwritten under them. The dice in a spell's or a feature's text roll. Text only, never markup: everything comes from
+ * the GM or another player.
  */
+import { textParts } from '../packages/atlas-host/src/sheets/sheets';
 import {
-  CHARACTER_LIMITS, CHARACTER_SHEET_MAX_BYTES, COIN_KINDS, characterSheetBytes, type CharacterSheet, type CharacterSheetEntry,
+  CHARACTER_LIMITS, CHARACTER_SHEET_MAX_BYTES, COIN_KINDS, COIN_NAMES, characterSheetBytes, type CharacterSheet, type CharacterSheetEntry, type CharacterUses,
 } from '../src/app/online/tools/characterSheets';
-import { toolIconUrl } from '../src/app/online/page/toolIcons';
-import { iconElement } from './icons.mts';
+import { mayHaveAdvantage, type RollMaker } from './sheetView.mts';
 
 export interface CharacterSheetViewOptions {
-  panel: HTMLElement;
   body: HTMLElement;
-  /** One button per character, shown with more than one. */
-  tabs: HTMLElement;
+  /** The stat block's part of the drawer, shown as the first section. */
+  rolls: HTMLElement;
+  /** One button per section, shown while the character has a sheet to edit. */
+  nav: HTMLElement;
   status: HTMLElement;
-  closeButton: HTMLButtonElement;
-  toggleButton: HTMLButtonElement;
   /** Sends the GM the whole sheet of `tokenId`; false when it could not be sent. */
   onEdit(tokenId: string, sheet: CharacterSheet): boolean;
-  /** The drawer opened: other drawers in its place may close. */
-  onOpen?(): void;
+  /** A button that asks the GM for a roll on the sheet of `tokenId`. */
+  rollButton(tokenId: string, ...roll: Parameters<RollMaker>): HTMLElement;
   /** How long typing must stop before an edit goes. */
   delayMs?: number;
 }
 
+const SECTIONS = [['rolls', 'Tiradas'], ['spells', 'Conjuros y usos'], ['items', 'Inventario'], ['notes', 'Notas']] as const;
+type Section = (typeof SECTIONS)[number][0];
+
 const DETAILS: ReadonlyArray<{ key: keyof CharacterSheet['details']; label: string }> = [
-  { key: 'ancestry', label: 'Ancestry' }, { key: 'className', label: 'Class' },
-  { key: 'level', label: 'Level' }, { key: 'background', label: 'Background' },
+  { key: 'ancestry', label: 'Especie' }, { key: 'className', label: 'Clase' },
+  { key: 'level', label: 'Nivel' }, { key: 'background', label: 'Trasfondo' },
 ];
 
 const copy = (sheet: CharacterSheet): CharacterSheet => JSON.parse(JSON.stringify(sheet)) as CharacterSheet;
 
 export class CharacterSheetView {
   private entries: readonly CharacterSheetEntry[] = [];
+  /** The token whose sheet the drawer shows; null while it is closed. */
   private picked: string | null = null;
-  private open = false;
+  private section: Section = 'rolls';
+  /** The entry open for editing; the others are for reading, their dice for rolling. */
+  private editing: { list: 'uses' | 'features'; index: number } | null = null;
   /** The sheet as this player edits it, while an edit of it has not been sent yet. */
   private draft: { tokenId: string; sheet: CharacterSheet } | null = null;
   private timer: number | null = null;
-  /** A sheet came while the player typed: drawn once they leave the drawer. */
+  /** A sheet came while the player typed: drawn once they leave it. */
   private stale = false;
   private readonly listeners = new AbortController();
 
   constructor(private readonly options: CharacterSheetViewOptions) {
-    const { signal } = this.listeners;
-    options.toggleButton.replaceChildren(iconElement(toolIconUrl('backpack')));
-    options.toggleButton.hidden = true;
-    options.panel.hidden = true;
-    options.toggleButton.addEventListener('click', () => this.setOpen(!this.open), { signal });
-    options.closeButton.addEventListener('click', () => this.setOpen(false), { signal });
     options.body.addEventListener('focusout', (event) => {
       if (this.stale && !options.body.contains(event.relatedTarget as Node | null)) this.render();
-    }, { signal });
+    }, { signal: this.listeners.signal });
+    this.render();
   }
 
-  /** The player's character sheets now (`character-sheets`); none hides the button and closes the drawer. */
+  /** The player's character sheets now (`character-sheets`). */
   receive(entries: readonly CharacterSheetEntry[]): void {
     this.entries = entries;
-    if (!entries.some((entry) => entry.tokenId === this.picked)) this.picked = entries[0]?.tokenId ?? null;
-    this.options.toggleButton.hidden = entries.length === 0;
-    if (entries.length === 0 && this.open) this.setOpen(false);
     if (this.typing()) this.stale = true;
     else this.render();
   }
 
-  setOpen(open: boolean): void {
-    if (!open) this.flush();
-    this.open = open;
-    this.options.panel.hidden = !open;
-    this.options.toggleButton.setAttribute('aria-expanded', String(open));
-    if (open) {
-      this.options.onOpen?.();
-      this.render();
-    }
+  /** The drawer shows the sheet of `tokenId` now, or closed (null). */
+  show(tokenId: string | null): void {
+    if (tokenId === this.picked) return;
+    this.flush();
+    this.picked = tokenId;
+    this.editing = null;
+    if (tokenId !== null) this.render();
   }
 
   dispose(): void {
@@ -91,16 +87,16 @@ export class CharacterSheetView {
     const draft = this.draft;
     if (!draft) return;
     if (characterSheetBytes(draft.sheet) > CHARACTER_SHEET_MAX_BYTES) {
-      this.setStatus('Too long to save: shorten the notes or remove some entries.');
+      this.setStatus('Es demasiado largo para guardarlo: acorta las notas o quita alguna entrada.');
       return;
     }
     this.draft = null;
-    this.setStatus(this.options.onEdit(draft.tokenId, draft.sheet) ? 'Saved' : 'Not connected: your change was not saved.');
+    this.setStatus(this.options.onEdit(draft.tokenId, draft.sheet) ? 'Guardado' : 'Sin conexión: tu cambio no se ha guardado.');
   }
 
   private typing(): boolean {
     const active = this.options.body.ownerDocument.activeElement;
-    return this.open && active !== null && this.options.body.contains(active);
+    return active !== null && this.options.body.contains(active);
   }
 
   private setStatus(text: string): void {
@@ -123,7 +119,7 @@ export class CharacterSheetView {
       this.draft = { tokenId: this.picked, sheet: copy(sheet) };
     }
     change(this.draft.sheet);
-    this.setStatus('Saving…');
+    this.setStatus('Guardando…');
     if (this.timer !== null) window.clearTimeout(this.timer);
     this.timer = window.setTimeout(() => this.flush(), this.options.delayMs ?? 600);
     if (redraw) this.render();
@@ -147,18 +143,18 @@ export class CharacterSheetView {
     return wrap;
   }
 
-  private number(label: string, value: number, onInput: (value: number) => void, className = 'character-field'): HTMLLabelElement {
+  private number(label: string, value: number, onInput: (value: number) => void, className = 'character-field', min = 0, max: number = CHARACTER_LIMITS.count): HTMLLabelElement {
     const wrap = this.el('label', className);
     wrap.append(this.el('span', 'character-field-label', label));
     const input = this.el('input', 'character-input character-number');
     input.type = 'number';
-    input.min = '0';
-    input.max = String(CHARACTER_LIMITS.count);
+    input.min = String(min);
+    input.max = String(max);
     input.inputMode = 'numeric';
     input.value = String(value);
     input.addEventListener('input', () => {
       const number = Math.trunc(Number(input.value));
-      onInput(Number.isFinite(number) ? Math.min(CHARACTER_LIMITS.count, Math.max(0, number)) : 0);
+      onInput(Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : min);
     });
     wrap.append(input);
     return wrap;
@@ -184,91 +180,178 @@ export class CharacterSheetView {
     return button;
   }
 
-  private section(title: string): HTMLElement {
+  private titled(title: string): HTMLElement {
     const section = this.el('section', 'character-section');
     section.append(this.el('h3', 'sheet-section', title));
     return section;
   }
 
-  private renderTabs(): void {
-    const { tabs } = this.options;
-    tabs.replaceChildren();
-    tabs.hidden = this.entries.length < 2;
-    for (const entry of this.entries) {
-      const tab = this.el('button', 'sheet-tab', entry.name);
-      tab.type = 'button';
-      tab.setAttribute('aria-pressed', String(entry.tokenId === this.picked));
-      tab.addEventListener('click', () => {
-        this.flush();
-        this.picked = entry.tokenId;
-        this.render();
-      });
-      tabs.append(tab);
-    }
+  /** The button that opens an entry for editing, or closes it. */
+  private editButton(list: 'uses' | 'features', index: number, name: string, editing: boolean): HTMLButtonElement {
+    return this.button(editing ? 'Listo' : 'Editar', editing ? `Terminar de editar ${name}` : `Editar ${name}`, () => {
+      this.editing = editing ? null : { list, index };
+      this.render();
+      if (!editing) this.options.body.querySelector<HTMLInputElement>('.character-row.is-editing input')?.focus();
+    });
+  }
+
+  /** Adds an entry to a list and opens it for editing. */
+  private add(list: 'uses' | 'features'): void {
+    this.edit((draft) => {
+      if (list === 'uses') draft.uses.push({ name: '', max: 1, used: 0 });
+      else draft.features.push({ name: '', text: '' });
+      this.editing = { list, index: draft[list].length - 1 };
+    }, true);
+    this.options.body.querySelector<HTMLInputElement>('.character-row.is-editing input')?.focus();
+  }
+
+  private removeButton(name: string, remove: (draft: CharacterSheet) => void): HTMLButtonElement {
+    return this.button('×', `Quitar ${name}`, () => {
+      this.editing = null;
+      this.edit(remove, true);
+    }, 'icon-button character-remove');
   }
 
   private render(): void {
     this.stale = false;
-    this.renderTabs();
-    const { body } = this.options;
-    body.replaceChildren();
+    const { body, nav, rolls } = this.options;
     const sheet = this.current();
-    const entry = this.entries.find((candidate) => candidate.tokenId === this.picked);
-    if (!sheet || !entry) {
-      body.append(this.el('p', 'sheet-empty', 'No character sheet yet.'));
-      return;
-    }
-    body.append(this.el('h3', 'sheet-name', entry.name));
+    // A token without a character sheet has its rolls alone.
+    const section = sheet ? this.section : 'rolls';
+    nav.hidden = !sheet;
+    nav.replaceChildren(...SECTIONS.map(([id, label]) => {
+      const tab = this.el('button', 'sheet-tab', label);
+      tab.type = 'button';
+      tab.setAttribute('aria-pressed', String(id === section));
+      tab.addEventListener('click', () => {
+        this.section = id;
+        this.render();
+      });
+      return tab;
+    }));
+    rolls.hidden = section !== 'rolls';
+    body.hidden = section === 'rolls';
+    body.replaceChildren(...(sheet && this.picked ? {
+      rolls: () => [],
+      spells: () => [this.usesSection(sheet), this.featuresSection(sheet, this.picked!)],
+      items: () => [this.coinsSection(sheet), this.inventorySection(sheet)],
+      notes: () => [this.detailsSection(sheet), this.notesSection(sheet)],
+    }[section]() : []));
+  }
 
-    const details = this.el('div', 'character-grid');
-    for (const { key, label } of DETAILS) {
-      details.append(this.input(label, sheet.details[key], CHARACTER_LIMITS.short, (value) => this.edit((draft) => { draft.details[key] = value; })));
-    }
-    body.append(details);
+  private usesSection(sheet: CharacterSheet): HTMLElement {
+    const section = this.titled('Espacios de conjuro y usos');
+    sheet.uses.forEach((uses, index) => {
+      const name = uses.name || 'Usos';
+      const editing = this.editing?.list === 'uses' && this.editing.index === index;
+      const row = this.el('div', `character-row${editing ? ' is-editing' : ''}`);
+      if (editing) {
+        const change = (apply: (at: CharacterUses) => void): void => this.edit((draft) => { const at = draft.uses[index]; if (at) apply(at); });
+        row.append(
+          this.input('Nombre', uses.name, CHARACTER_LIMITS.short, (value) => change((at) => { at.name = value; }), 'character-field character-grow'),
+          this.number('Usos', uses.max, (value) => change((at) => { at.max = value; at.used = Math.min(at.used, value); }), 'character-field character-qty', 1, CHARACTER_LIMITS.boxes),
+          this.removeButton(name, (draft) => { draft.uses.splice(index, 1); }),
+        );
+      } else row.append(this.el('strong', 'character-grow', name), this.boxes(uses, index, name));
+      row.append(this.editButton('uses', index, name, editing));
+      section.append(row);
+    });
+    if (sheet.uses.length < CHARACTER_LIMITS.uses) section.append(this.button('+ Añadir usos', 'Añadir espacios de conjuro o usos', () => this.add('uses')));
+    return section;
+  }
 
-    const coins = this.section('Coins');
-    const coinRow = this.el('div', 'character-coins');
+  /** The boxes of a use, the spent ones ticked from the left: ticking one spends up to it, clearing one gets it and those after it back. */
+  private boxes(uses: CharacterUses, index: number, name: string): HTMLElement {
+    const group = this.el('span', 'character-boxes');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', `${name}: gastados`);
+    const boxes = Array.from({ length: uses.max }, (_, at) => {
+      const box = this.el('input', 'character-box');
+      box.type = 'checkbox';
+      box.checked = at < uses.used;
+      box.setAttribute('aria-label', `${name}, uso ${at + 1} de ${uses.max}`);
+      box.addEventListener('change', () => {
+        const used = box.checked ? at + 1 : at;
+        this.edit((draft) => { const kept = draft.uses[index]; if (kept) kept.used = Math.min(kept.max, used); });
+        boxes.forEach((other, place) => { other.checked = place < used; });
+      });
+      return box;
+    });
+    group.append(...boxes);
+    return group;
+  }
+
+  private featuresSection(sheet: CharacterSheet, tokenId: string): HTMLElement {
+    const section = this.titled('Conjuros y rasgos');
+    sheet.features.forEach((feature, index) => {
+      const name = feature.name || 'Sin nombre';
+      const editing = this.editing?.list === 'features' && this.editing.index === index;
+      const row = this.el('div', `character-row${editing ? ' is-editing' : ''}`);
+      if (editing) {
+        const text = this.textarea('Qué hace (los dados que escribas, como +5 o 2d6+3, se podrán tirar)', feature.text, CHARACTER_LIMITS.text, (value) => this.edit((draft) => { const at = draft.features[index]; if (at) at.text = value; }), 5);
+        text.classList.add('character-wide');
+        row.append(
+          this.input('Nombre', feature.name, CHARACTER_LIMITS.short, (value) => this.edit((draft) => { const at = draft.features[index]; if (at) at.name = value; }), 'character-field character-grow'),
+          this.removeButton(name, (draft) => { draft.features.splice(index, 1); }),
+          this.editButton('features', index, name, true),
+          text,
+        );
+      } else {
+        const text = this.el('p', 'character-text character-wide');
+        for (const part of textParts(feature.text)) {
+          text.append('roll' in part
+            ? this.options.rollButton(tokenId, { kind: 'feature', item: index, index: part.roll, text: part.text }, part.text, `${name}: ${part.formula}`, mayHaveAdvantage(part.formula))
+            : part.text);
+        }
+        row.append(this.el('strong', 'character-grow', name), this.editButton('features', index, name, false), text);
+      }
+      section.append(row);
+    });
+    if (sheet.features.length < CHARACTER_LIMITS.features) section.append(this.button('+ Añadir conjuro o rasgo', 'Añadir un conjuro o un rasgo', () => this.add('features')));
+    return section;
+  }
+
+  private coinsSection(sheet: CharacterSheet): HTMLElement {
+    const section = this.titled('Monedas');
+    const row = this.el('div', 'character-coins');
     for (const kind of COIN_KINDS) {
-      coinRow.append(this.number(kind.toUpperCase(), sheet.coins[kind], (value) => this.edit((draft) => { draft.coins[kind] = value; })));
+      row.append(this.number(COIN_NAMES[kind], sheet.coins[kind], (value) => this.edit((draft) => { draft.coins[kind] = value; })));
     }
-    coins.append(coinRow);
-    body.append(coins);
+    section.append(row);
+    return section;
+  }
 
-    const inventory = this.section('Inventory');
+  private inventorySection(sheet: CharacterSheet): HTMLElement {
+    const section = this.titled('Inventario');
     sheet.inventory.forEach((item, index) => {
       const row = this.el('div', 'character-row');
       row.append(
-        this.number('Qty', item.quantity, (value) => this.edit((draft) => { const at = draft.inventory[index]; if (at) at.quantity = value; }), 'character-field character-qty'),
-        this.input('Item', item.name, CHARACTER_LIMITS.short, (value) => this.edit((draft) => { const at = draft.inventory[index]; if (at) at.name = value; }), 'character-field character-grow'),
-        this.button('×', `Remove ${item.name || 'item'}`, () => this.edit((draft) => { draft.inventory.splice(index, 1); }, true), 'icon-button character-remove'),
-        this.input('Note', item.note, CHARACTER_LIMITS.text, (value) => this.edit((draft) => { const at = draft.inventory[index]; if (at) at.note = value; }), 'character-field character-wide'),
+        this.number('Cant.', item.quantity, (value) => this.edit((draft) => { const at = draft.inventory[index]; if (at) at.quantity = value; }), 'character-field character-qty'),
+        this.input('Objeto', item.name, CHARACTER_LIMITS.short, (value) => this.edit((draft) => { const at = draft.inventory[index]; if (at) at.name = value; }), 'character-field character-grow'),
+        this.removeButton(item.name || 'objeto', (draft) => { draft.inventory.splice(index, 1); }),
+        this.input('Nota', item.note, CHARACTER_LIMITS.text, (value) => this.edit((draft) => { const at = draft.inventory[index]; if (at) at.note = value; }), 'character-field character-wide'),
       );
-      inventory.append(row);
+      section.append(row);
     });
     if (sheet.inventory.length < CHARACTER_LIMITS.items) {
-      inventory.append(this.button('+ Add item', 'Add an item', () => this.edit((draft) => { draft.inventory.push({ name: '', quantity: 1, note: '' }); }, true)));
+      section.append(this.button('+ Añadir objeto', 'Añadir un objeto', () => this.edit((draft) => { draft.inventory.push({ name: '', quantity: 1, note: '' }); }, true)));
     }
-    body.append(inventory);
+    return section;
+  }
 
-    const features = this.section('Spells and features');
-    sheet.features.forEach((feature, index) => {
-      const row = this.el('div', 'character-row');
-      row.append(
-        this.input('Name', feature.name, CHARACTER_LIMITS.short, (value) => this.edit((draft) => { const at = draft.features[index]; if (at) at.name = value; }), 'character-field character-grow'),
-        this.button('×', `Remove ${feature.name || 'entry'}`, () => this.edit((draft) => { draft.features.splice(index, 1); }, true), 'icon-button character-remove'),
-      );
-      const text = this.textarea('What it does', feature.text, CHARACTER_LIMITS.text, (value) => this.edit((draft) => { const at = draft.features[index]; if (at) at.text = value; }), 2);
-      text.classList.add('character-wide');
-      row.append(text);
-      features.append(row);
-    });
-    if (sheet.features.length < CHARACTER_LIMITS.features) {
-      features.append(this.button('+ Add spell or feature', 'Add a spell or feature', () => this.edit((draft) => { draft.features.push({ name: '', text: '' }); }, true)));
+  private detailsSection(sheet: CharacterSheet): HTMLElement {
+    const section = this.titled('Datos');
+    const grid = this.el('div', 'character-grid');
+    for (const { key, label } of DETAILS) {
+      grid.append(this.input(label, sheet.details[key], CHARACTER_LIMITS.short, (value) => this.edit((draft) => { draft.details[key] = value; })));
     }
-    body.append(features);
+    section.append(grid);
+    return section;
+  }
 
-    const notes = this.section('Notes');
-    notes.append(this.textarea('Notes', sheet.notes, CHARACTER_LIMITS.notes, (value) => this.edit((draft) => { draft.notes = value; }), 6));
-    body.append(notes);
+  private notesSection(sheet: CharacterSheet): HTMLElement {
+    const section = this.titled('Notas');
+    section.append(this.textarea('Notas', sheet.notes, CHARACTER_LIMITS.notes, (value) => this.edit((draft) => { draft.notes = value; }), 14));
+    return section;
   }
 }

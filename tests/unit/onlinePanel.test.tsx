@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('online panel', () => {
-  it('is the registered panel "Online session", rendered with Connect\'s own React root, and unmounted when it closes', async () => {
+  it('is the registered panel "Sesión en línea", rendered with Connect\'s own React root, and unmounted when it closes', async () => {
     const container = await harness.openPanel();
     expect(harness.ui.counts().panel).toBe(1);
     expect(container.querySelector('.atlas-connect-panel')).not.toBeNull();
@@ -49,58 +49,58 @@ describe('online panel', () => {
 
   it('offers to start a session while not hosting', async () => {
     const panel = within(await harness.openPanel());
-    expect(panel.getByText(/Start a session to get a link/)).toBeTruthy();
-    fireEvent.click(panel.getByRole('button', { name: 'Start online session' }));
+    expect(panel.getByText(/Empieza una sesión para obtener un enlace/)).toBeTruthy();
+    fireEvent.click(panel.getByRole('button', { name: 'Empezar sesión en línea' }));
     expect(harness.service.start).toHaveBeenCalledOnce();
-    expect(panel.queryByRole('button', { name: 'Stop online session' })).toBeNull();
+    expect(panel.queryByRole('button', { name: 'Terminar sesión en línea' })).toBeNull();
   });
 
   it('waits while starting and shows a failed start with the button back', async () => {
     act(() => { onlineSessionStore.setState({ status: 'starting' }); });
     const panel = within(await harness.openPanel());
-    expect((panel.getByRole('button', { name: 'Starting…' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((panel.getByRole('button', { name: 'Empezando…' }) as HTMLButtonElement).disabled).toBe(true);
     act(() => { onlineSessionStore.setState({ status: 'error', error: 'Timed out reaching the signaling server' }); });
     expect(panel.getByRole('alert').textContent).toBe('Timed out reaching the signaling server');
-    expect((panel.getByRole('button', { name: 'Start online session' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((panel.getByRole('button', { name: 'Empezar sesión en línea' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('shows the status, the link and no players yet while hosting, and stops the session', async () => {
     harness.host();
     const panel = within(await harness.openPanel());
-    expect(panel.getByText('Connected')).toBeTruthy();
-    expect((panel.getByRole('textbox', { name: 'Join link' }) as HTMLInputElement).value).toBe('https://example.org/join/#abc');
-    fireEvent.click(panel.getByRole('button', { name: 'Copy link' }));
+    expect(panel.getByText('Conectado')).toBeTruthy();
+    expect((panel.getByRole('textbox', { name: 'Enlace para entrar' }) as HTMLInputElement).value).toBe('https://example.org/join/#abc');
+    fireEvent.click(panel.getByRole('button', { name: 'Copiar enlace' }));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('https://example.org/join/#abc');
-    expect(panel.getByText('No players yet. Share the link to invite them.')).toBeTruthy();
-    fireEvent.click(panel.getByRole('button', { name: 'Stop online session' }));
+    expect(panel.getByText('Aún no hay jugadores. Comparte el enlace para invitarlos.')).toBeTruthy();
+    fireEvent.click(panel.getByRole('button', { name: 'Terminar sesión en línea' }));
     expect(harness.service.stop).toHaveBeenCalledOnce();
   });
 
   it('shows the join link as a QR code to scan with a phone, and hides it again', async () => {
     harness.host();
     const panel = within(await harness.openPanel());
-    expect(panel.queryByRole('img', { name: 'QR code of the join link' })).toBeNull();
-    fireEvent.click(panel.getByRole('button', { name: 'Show QR code' }));
-    const code = panel.getByRole('img', { name: 'QR code of the join link' });
+    expect(panel.queryByRole('img', { name: 'Código QR del enlace para entrar' })).toBeNull();
+    fireEvent.click(panel.getByRole('button', { name: 'Mostrar código QR' }));
+    const code = panel.getByRole('img', { name: 'Código QR del enlace para entrar' });
     expect(code.querySelector('path')?.getAttribute('d')?.length).toBeGreaterThan(100);
-    expect(panel.getByRole('button', { name: 'Hide QR code' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(panel.getByRole('button', { name: 'Hide QR code' }));
-    expect(panel.queryByRole('img', { name: 'QR code of the join link' })).toBeNull();
+    expect(panel.getByRole('button', { name: 'Ocultar código QR' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(panel.getByRole('button', { name: 'Ocultar código QR' }));
+    expect(panel.queryByRole('img', { name: 'Código QR del enlace para entrar' })).toBeNull();
   });
 
   it('shows a hosting error under the status', async () => {
     harness.host();
     const panel = within(await harness.openPanel());
     act(() => { onlineSessionStore.setState({ error: 'Lost the signaling server' }); });
-    expect(panel.getByText('Connected')).toBeTruthy();
+    expect(panel.getByText('Conectado')).toBeTruthy();
     expect(panel.getByRole('status').textContent).toBe('Lost the signaling server');
   });
 
   it('lets the GM allow or deny waiting players', async () => {
     harness.host([{ playerId: 'p2', name: 'Bob', status: 'pending' }]);
     const bob = within(within(await harness.openPanel()).getByRole('listitem', { name: 'Bob' }));
-    fireEvent.click(bob.getByRole('button', { name: 'Allow' }));
-    fireEvent.click(bob.getByRole('button', { name: 'Deny' }));
+    fireEvent.click(bob.getByRole('button', { name: 'Permitir' }));
+    fireEvent.click(bob.getByRole('button', { name: 'Rechazar' }));
     expect(harness.service.allow).toHaveBeenCalledWith('p2');
     expect(harness.service.deny).toHaveBeenCalledWith('p2');
   });
@@ -117,34 +117,34 @@ describe('online panel', () => {
     act(() => { control.set('goblin', 'p1', true); });
     expect(row.getByText('Goblin')).toBeTruthy();
 
-    fireEvent.click(row.getByRole('button', { name: 'Remove player Anna' }));
+    fireEvent.click(row.getByRole('button', { name: 'Sacar al jugador Anna' }));
     expect(harness.service.kick).toHaveBeenCalledWith('p1');
-    expect(within(panel.getByRole('listitem', { name: 'Dan' })).getByText('Disconnected')).toBeTruthy();
+    expect(within(panel.getByRole('listitem', { name: 'Dan' })).getByText('Desconectado')).toBeTruthy();
   });
 
   it('presents this view or stops presenting', async () => {
     harness.host();
     const panel = within(await harness.openPanel());
-    expect(panel.getByText('Players see no scene.')).toBeTruthy();
-    expect(panel.queryByRole('button', { name: 'Stop presenting' })).toBeNull();
+    expect(panel.getByText('Los jugadores no ven ninguna escena.')).toBeTruthy();
+    expect(panel.queryByRole('button', { name: 'Dejar de mostrar' })).toBeNull();
 
-    await act(async () => { fireEvent.click(panel.getByRole('button', { name: 'Present to players' })); });
+    await act(async () => { fireEvent.click(panel.getByRole('button', { name: 'Mostrar a los jugadores' })); });
     expect(harness.atlas.presentation.current()).toMatchObject({ viewId: harness.scene.view, tabId: 'tavern' });
-    expect(panel.getByText('Players see Tavern.')).toBeTruthy();
-    expect(panel.queryByRole('button', { name: 'Present to players' })).toBeNull();
+    expect(panel.getByText('Los jugadores ven Tavern.')).toBeTruthy();
+    expect(panel.queryByRole('button', { name: 'Mostrar a los jugadores' })).toBeNull();
 
-    fireEvent.click(panel.getByRole('button', { name: 'Stop presenting' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Dejar de mostrar' }));
     expect(harness.atlas.presentation.current()).toBeNull();
-    expect(panel.getByText('Players see no scene.')).toBeTruthy();
+    expect(panel.getByText('Los jugadores no ven ninguna escena.')).toBeTruthy();
   });
 
   it('offers Present to players again when the view moves to another tab', async () => {
     harness.host();
     harness.present(harness.scene.view, harness.scene.tavern);
     const panel = within(await harness.openPanel());
-    expect(panel.queryByRole('button', { name: 'Present to players' })).toBeNull();
+    expect(panel.queryByRole('button', { name: 'Mostrar a los jugadores' })).toBeNull();
     act(() => { harness.scene.tabs.getState().setActiveTab(harness.scene.dungeon); });
-    expect(panel.getByRole('button', { name: 'Present to players' })).toBeTruthy();
+    expect(panel.getByRole('button', { name: 'Mostrar a los jugadores' })).toBeTruthy();
   });
 
   // Review Focus
@@ -164,27 +164,27 @@ describe('online panel', () => {
     harness.host([anna]);
     const panel = within(await harness.openPanel());
     act(() => { resetOnlineSessionStore(); });
-    expect(panel.getByRole('button', { name: 'Start online session' })).toBeTruthy();
+    expect(panel.getByRole('button', { name: 'Empezar sesión en línea' })).toBeTruthy();
     expect(panel.queryByRole('listitem', { name: 'Anna' })).toBeNull();
   });
 
   it('offers to join a session from here when Connect can join, and not otherwise', async () => {
     const panel = within(await harness.openPanel());
-    fireEvent.click(panel.getByRole('button', { name: 'Join online session…' }));
+    fireEvent.click(panel.getByRole('button', { name: 'Entrar en una sesión…' }));
     expect(harness.joinSession).toHaveBeenCalledOnce();
 
     harness.gm();
     cleanup();
     harness = gmUiHarness();
-    expect(within(await harness.openPanel()).queryByRole('button', { name: 'Join online session…' })).toBeNull();
+    expect(within(await harness.openPanel()).queryByRole('button', { name: 'Entrar en una sesión…' })).toBeNull();
   });
 
   it('does not offer a second join while already in a session', async () => {
     joinedSessionStore.setState({ session: { status: 'admitted', playerId: 'p', title: 'T', players: [], reason: null } });
     const panel = within(await harness.openPanel());
-    expect((panel.getByRole('button', { name: 'Join online session…' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((panel.getByRole('button', { name: 'Entrar en una sesión…' }) as HTMLButtonElement).disabled).toBe(true);
     act(() => { joinedSessionStore.setState({ session: null }); });
-    expect((panel.getByRole('button', { name: 'Join online session…' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((panel.getByRole('button', { name: 'Entrar en una sesión…' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('marks a player who joined from Obsidian', async () => {
@@ -201,8 +201,8 @@ describe('online panel', () => {
     });
     const eve = within(within(await harness.openPanel()).getByRole('listitem', { name: 'Eve' }));
     expect(eve.getByText('(new)')).toBeTruthy();
-    expect(eve.getByRole('note').textContent).toBe('Someone named Eve is already in your people list');
-    fireEvent.click(eve.getByRole('button', { name: 'Link to Eve' }));
+    expect(eve.getByRole('note').textContent).toBe('Ya hay alguien llamado Eve en tu lista de personas');
+    fireEvent.click(eve.getByRole('button', { name: 'Enlazar con Eve' }));
     expect(harness.service.link).toHaveBeenCalledWith('p5', 'person-eve');
   });
 

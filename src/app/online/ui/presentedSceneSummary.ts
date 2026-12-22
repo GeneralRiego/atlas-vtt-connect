@@ -43,7 +43,7 @@ interface Cached {
 
 /** A character's name as the panel lists it, like the nameplate's fallback. */
 export function characterName(token: Character): string {
-  return token.name || token.statblockName || 'Unnamed character';
+  return token.name || token.statblockName || 'Personaje sin nombre';
 }
 
 function charactersOf(tokens: Readonly<Record<string, TokenEntity>>): PresentedCharacter[] {

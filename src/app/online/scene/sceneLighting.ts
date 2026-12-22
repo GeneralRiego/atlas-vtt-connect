@@ -7,7 +7,7 @@ import type { LightingApi, SceneSnapshot } from '@atlas-vtt/api-types';
 import { LiveLighting } from './LiveLighting';
 import { closedFrame, OPEN_FRAME, type LightingFrame } from './lightingFrame';
 
-export const LIT_SCENE_NEEDS_UPDATE_NOTICE = 'Update Atlas VTT to show lit scenes to online players.';
+export const LIT_SCENE_NEEDS_UPDATE_NOTICE = 'Actualiza Atlas VTT para mostrar escenas con iluminación a los jugadores.';
 
 /** The lighting of one shown presentation. */
 export interface PresentationLighting {

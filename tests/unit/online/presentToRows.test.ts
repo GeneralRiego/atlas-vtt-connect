@@ -35,7 +35,7 @@ describe('the Present to rows (spec 3.4)', () => {
   it('lists admitted and disconnected players in the panel order, never waiting ones', () => {
     const menu = presentToMenu(rowTab('b'), view(), actions());
     expect(menu.rows.map((row) => row.playerId)).toEqual(['p1', 'p2', 'p4']);
-    expect(menu.heading).toBe('Present to');
+    expect(menu.heading).toBe('Mostrar a');
   });
 
   it('a follower on the presented tab is checked and disabled (D16)', () => {
@@ -93,14 +93,14 @@ describe('the Present to rows (spec 3.4)', () => {
     const menu = presentToMenu(rowTab('e'), view({ p2: 'b' }), act);
     expect(rowOf(menu, 'p1')).toMatchObject({ checked: false, disabled: true });
     expect(rowOf(menu, 'p2').disabled).toBe(false);
-    expect(menu.capNote).toBe('At most 4 scenes at once');
+    expect(menu.capNote).toBe('Como máximo 4 escenas a la vez');
     rowOf(menu, 'p1').choose();
     expect(act.assign).not.toHaveBeenCalled();
     expect(presentToMenu(rowTab('b'), view({ p2: 'b' }), actions()).capNote).toBeNull();
   });
 
   it('everyone back is disabled with nothing assigned or nothing presented (D9)', () => {
-    expect(presentToMenu(rowTab('a'), view(), actions()).everyoneBack).toMatchObject({ label: 'Everyone back to the presented scene', disabled: true });
+    expect(presentToMenu(rowTab('a'), view(), actions()).everyoneBack).toMatchObject({ label: 'Todos de vuelta a la escena mostrada', disabled: true });
     expect(presentToMenu(rowTab('a'), view({ p2: 'b' }, null), actions()).everyoneBack.disabled).toBe(true);
     const act = actions();
     const back = presentToMenu(rowTab('a'), view({ p2: 'b' }), act).everyoneBack;

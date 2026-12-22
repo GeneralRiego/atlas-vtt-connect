@@ -9,7 +9,7 @@ function setup() {
   document.body.innerHTML = [
     '<button id="dice-log-button" aria-expanded="false"></button>',
     '<aside id="dice-log" hidden><button id="dice-log-close"></button>',
-    '<p id="dice-log-empty">No rolls yet</p><ol id="dice-log-list"></ol></aside>',
+    '<p id="dice-log-empty">Aún no hay tiradas</p><ol id="dice-log-list"></ol></aside>',
     '<button id="dice-toast" hidden></button>',
   ].join('');
   const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -69,7 +69,7 @@ describe('the join page dice log', () => {
     }], true);
     const item = element('dice-log-list').querySelector('li')!;
     expect(item.className).toBe('dice-entry is-crit-fail');
-    expect([...item.querySelectorAll('.die-badge')].map((badge) => badge.textContent)).toEqual(['d10: 1!', '−d10: 7', '+2 more']);
+    expect([...item.querySelectorAll('.die-badge')].map((badge) => badge.textContent)).toEqual(['d10: 1!', '−d10: 7', '+2 más']);
   });
 
   it('throws its own new roll instead of toasting it, and toasts it when it could not be thrown', () => {
@@ -124,7 +124,7 @@ describe('the join page dice log', () => {
     const card = element('dice-toast').querySelector('.dice-card')!;
     expect(card.querySelector('.dice-card-name')?.textContent).toBe('Anna');
     expect(card.querySelector('.dice-card-ability')?.textContent).toBe('Mace');
-    expect(card.querySelector('.dice-card-advantage')?.textContent).toBe('Advantage');
+    expect(card.querySelector('.dice-card-advantage')?.textContent).toBe('Ventaja');
     (card.querySelector('.dice-card-toggle') as HTMLButtonElement).click();
     expect([...card.querySelectorAll('.dice-card-die')].map((die) => die.classList.contains('is-dropped'))).toEqual([true, false]);
   });

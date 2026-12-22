@@ -43,8 +43,8 @@ import type { SheetRollExtras, SheetRollLabels } from './tools/DiceHost';
 import type { OfferedDiceRules } from './tools/toolMessages';
 import { ArViewRelay } from './tools/ArViewRelay';
 
-const BAD_PAGE_URL = "The player page address in Connect for Atlas VTT's settings isn't a valid web address.";
-const RELAY_TOO_LONG = 'Your relay (TURN) settings are too long for a join link — remove some.';
+const BAD_PAGE_URL = "La dirección de la página de jugadores en los ajustes de Connect for Atlas VTT no es una dirección web válida.";
+const RELAY_TOO_LONG = 'Tus servidores de retransmisión (TURN) son demasiados para un enlace. Quita alguno.';
 
 /** Sharing joins a hosted session that has a table; `started` returns what stops it. */
 export interface HostedSharingHooks {
@@ -97,7 +97,7 @@ export interface OptionalParts {
   /** The notes of readable pins, sent to a player who opens one. Without it opening a pin shows nothing. */
   notes?: (context: HostedContext) => HostedPart;
   /** Players' character sheets, which they edit and the GM keeps. Needs token control; without it no character sheet is sent. */
-  characterSheets?: (context: HostedContext & { control: TokenControl }) => HostedPart;
+  characterSheets?: (context: HostedContext & { control: TokenControl; rollFor?: (player: SessionPlayer, formula: string, extras?: SheetRollExtras) => boolean }) => HostedPart;
 }
 
 export interface HostEnvironment extends OptionalParts {
@@ -119,7 +119,7 @@ export interface HostEnvironment extends OptionalParts {
   isCurrent(): boolean;
   /** Hands the session to Tabletop's 3D board on the GM's side; returns the release. Without it the board knows no session. */
   attachBoard?(session: BoardSession): () => void;
-  /** What players see of a token's resources (Atlas's Edit Token "Players see"), for Tabletop's token menu. */
+  /** What players see of a token's resources (Atlas's Edit Token "Los jugadores ven"), for Tabletop's token menu. */
   resourceShows?(mapPath: string, tokenId: string): EditTokenSectionSpec | null;
 }
 
@@ -182,7 +182,7 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
     throw new Error(BAD_PAGE_URL);
   }
   const parts: HostedPart[] = [];
-  // Diagnostics (Connect's "Log online play events" setting), read on every event.
+  // Diagnostics (Connect's "Registrar los eventos del juego en línea" setting), read on every event.
   const log = createOnlineLog(() => env.settings.get().logEvents);
   const session = new GmSession(host, {
     title: env.vaultName,
@@ -252,17 +252,17 @@ export async function hostSession(env: HostEnvironment, sharing: HostedSharingHo
     templates.useAsks(tokenControl ? { controls: (playerId, tokenId) => tokenControl.control.controls(playerId, tokenId), notify } : null);
   }
   // A token the GM moves to another scene on Tabletop's board stays its players', and they are shown that scene.
-  // The "Controlled by" menu on Tabletop's board, as on Atlas's own.
+  // The "Controlado por" menu on Tabletop's board, as on Atlas's own.
   boardHub?.useControl(tokenControl ? { control: tokenControl.control, players: () => session.getPlayers() } : null);
-  // The "Present to" menu of Tabletop's scene tabs, as the eye's on Atlas's own (a split party needs Atlas's scene tabs).
+  // The "Mostrar a" menu of Tabletop's scene tabs, as the eye's on Atlas's own (a split party needs Atlas's scene tabs).
   boardHub?.useSplit(tabs ? { scenes: hub, players: () => session.getPlayers(), nameOf: (tab) => tabs.tab(tab)?.name ?? null } : null);
-  // And "Players see" in Tabletop's token menu, as in Atlas's Edit Token dialog.
+  // And "Los jugadores ven" in Tabletop's token menu, as in Atlas's Edit Token dialog.
   boardHub?.useResourceShows(env.resourceShows ? (mapPath, tokenId) => env.resourceShows?.(mapPath, tokenId) ?? null : null);
 
   const notes = env.notes?.(context) ?? null;
   const rollFor = dice?.rollFor ? (player: SessionPlayer, formula: string, extras?: SheetRollExtras): boolean => dice.rollFor?.(player, formula, extras) ?? false : null;
   const sheets = tokenControl && env.sheets ? env.sheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
-  const characterSheets = tokenControl && env.characterSheets ? env.characterSheets({ ...context, control: tokenControl.control }) : null;
+  const characterSheets = tokenControl && env.characterSheets ? env.characterSheets({ ...context, control: tokenControl.control, ...(rollFor ? { rollFor } : {}) }) : null;
   // Players' physical sheet rolls are named from the GM's own copy of their sheets.
   dice?.useSheets?.(sheets && typeof sheets.rollLabel === 'function' ? { rollLabel: sheets.rollLabel.bind(sheets) } : null);
   const given = (list: Array<HostedPart | null>): HostedPart[] => list.filter((part): part is HostedPart => part !== null);

@@ -98,4 +98,4 @@ export function strayEndLineIn(source: string, sections: readonly NoteSection[] 
 }
 
 export const strayEndProblem = (line: number): string =>
-  `This note is not shared: the ${END_TAG} on line ${line} closes no part, so its start tag may have been deleted. Fix or remove it to share the note again.`;
+  `Esta nota no se comparte: el ${END_TAG} de la línea ${line} no cierra ninguna parte, quizá porque se borró su etiqueta inicial. Corrígelo o quítalo para volver a compartir la nota.`;

@@ -69,8 +69,8 @@ describe('PeopleBook', () => {
     const ana = people.admit(T, 'Ana', D1);
     people.admit(T, 'Ben', D2);
     const key = personKey(T, ana.personId);
-    expect(people.rename(key, 'Ben')).toBe('Someone in your people list is already called Ben.');
-    expect(people.rename(key, '   ')).toBe('Enter a name of up to 40 characters.');
+    expect(people.rename(key, 'Ben')).toBe('Ya hay alguien en tu lista de personas que se llama Ben.');
+    expect(people.rename(key, '   ')).toBe('Escribe un nombre de 40 caracteres como máximo.');
     expect(people.rename(key, 'Anna')).toBeNull();
     expect(people.byName('Anna')?.formerNames).toEqual(['Ana']);
     // Notes that still say Ana reach her.
@@ -174,7 +174,7 @@ describe('PeopleBook', () => {
     expect(second.name).toBe('Ana (2)');
     expect(people.seen(U, 'x'.repeat(22), 'ANA').name).toBe('ANA (3)');
     const ben = people.admit(T, 'Ben', 'c'.repeat(43));
-    expect(people.rename(personKey(T, ben.personId), 'ana')).toBe('Someone in your people list is already called ana.');
+    expect(people.rename(personKey(T, ben.personId), 'ana')).toBe('Ya hay alguien en tu lista de personas que se llama ana.');
     // The renamed person may take their own former name back.
     expect(people.rename(personKey(T, ana.personId), 'Ana')).toBeNull();
     expect(people.allByName('Ana').map((person) => person.personId)).toEqual([ana.personId]);

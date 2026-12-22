@@ -13,15 +13,15 @@ import type { AdvantageSide } from '../../../../packages/atlas-host/src/sheets/s
 import { DICE_LIMITS } from '../tools/toolMessages';
 
 /** Atlas's tray copy. */
-export const ROLL_LABEL = 'Roll';
-export const CLEAR_LABEL = 'Clear';
-export const MODIFIER_LABEL = 'Modifier';
-export const EMPTY_TRAY_TEXT = 'The tray is empty.';
-export const SIDE_LABEL = 'Roll with';
-export const SIDE_NAMES: Readonly<Record<'normal' | AdvantageSide, string>> = { normal: 'Normal', advantage: 'Advantage', disadvantage: 'Disadvantage' };
+export const ROLL_LABEL = 'Tirar';
+export const CLEAR_LABEL = 'Vaciar';
+export const MODIFIER_LABEL = 'Modificador';
+export const EMPTY_TRAY_TEXT = 'La bandeja está vacía.';
+export const SIDE_LABEL = 'Tirar con';
+export const SIDE_NAMES: Readonly<Record<'normal' | AdvantageSide, string>> = { normal: 'Normal', advantage: 'Ventaja', disadvantage: 'Desventaja' };
 
-export const addDieLabel = (sides: TrayDie, count: number): string => (count === 0 ? `Add a d${sides}` : `Add a d${sides}, ${count} in the tray`);
-export const removeDieLabel = (sides: TrayDie): string => `Take one d${sides} back`;
+export const addDieLabel = (sides: TrayDie, count: number): string => (count === 0 ? `Añadir un d${sides}` : `Añadir un d${sides}, hay ${count} en la bandeja`);
+export const removeDieLabel = (sides: TrayDie): string => `Quitar un d${sides}`;
 
 export class DiceTray {
   private pool: TrayPool = {};

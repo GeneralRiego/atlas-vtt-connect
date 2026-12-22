@@ -38,7 +38,7 @@ export function pushPromptListener(deps: PushPromptDeps): PushPromptListener {
   const prompts = new Map<string, { hide(): void }>();
   const report = (push: PushRequest): { pulled(path: string): void; failed(text: string): void } => ({
     pulled: (path) => {
-      deps.notify(`Pulled into ${path}`);
+      deps.notify(`Guardado en ${path}`);
       // The receiver let this one note in: it opens. A map goes to Atlas as a scene.
       if (push.kind === 'note') deps.open?.(path);
     },
@@ -48,7 +48,7 @@ export function pushPromptListener(deps: PushPromptDeps): PushPromptListener {
     for (const push of state.pushes) {
       const key = keyOf(push);
       if (prompts.has(key)) continue;
-      const name = state.people.find((person) => person.personId === push.from)?.name ?? 'Someone';
+      const name = state.people.find((person) => person.personId === push.from)?.name ?? 'Alguien';
       prompts.set(key, deps.show(push, name, (pull) => {
         dismissPush(push.from, push.item);
         if (pull) pullAcceptedPush(deps.service(), push, report(push));

@@ -5,8 +5,7 @@
  * or tray hangs from it, never move. Shared with the web page; the DOM is
  * `online-client/toolbar.mts`.
  */
-// The swatches' names and the hint are Atlas's texts: they come from the older bundle, which carries them in English.
-import { LASER_COLOR_HINT, LASER_COLOR_SWATCHES } from '@atlas-vtt/shared/rules';
+import { LASER_COLOR_SWATCHES } from '@atlas-vtt/shared/rules';
 import { LASER_SIZE_MAX, LASER_SIZE_MIN } from '../../../../packages/atlas-shared/src/index';
 import { overflowingToolbarItems, type ToolbarFitLayout } from '../../packages/components/toolbar/toolbarFit';
 import type { MeasureChoice } from '../view/tools/MeasureTool';
@@ -24,27 +23,32 @@ export interface ToolbarControl {
   priority: number;
 }
 
-export const MORE_TOOLS_LABEL = 'More tools';
-export const MEASURE_OPTIONS_LABEL = 'Measure options';
-export const LASER_OPTIONS_LABEL = 'Laser color options';
-export const MOVE_OPTIONS_LABEL = 'Move options';
-export const TEMPLATE_OPTIONS_LABEL = 'Template options';
-export const CLEAR_OWN_TEMPLATES_LABEL = 'Clear my templates';
-export { LASER_COLOR_HINT, LASER_SIZE_MAX, LASER_SIZE_MIN };
+export const MORE_TOOLS_LABEL = 'Más herramientas';
+export const MEASURE_OPTIONS_LABEL = 'Opciones de medir';
+export const LASER_OPTIONS_LABEL = 'Opciones de color del láser';
+export const MOVE_OPTIONS_LABEL = 'Opciones de mover';
+export const TEMPLATE_OPTIONS_LABEL = 'Opciones de plantilla';
+export const CLEAR_OWN_TEMPLATES_LABEL = 'Borrar mis plantillas';
+export { LASER_SIZE_MAX, LASER_SIZE_MIN };
+/** Atlas's hint and swatch names, which its bundle carries in English only. */
+export const LASER_COLOR_HINT = 'El azul cielo, el azul y el blanco se distinguen bien con daltonismo.';
+const SWATCH_NAMES: Readonly<Record<string, string>> = {
+  '#ff0059': 'Rojo', '#ff9f2e': 'Naranja', '#fff133': 'Amarillo', '#66ffa9': 'Menta', '#00a9ff': 'Azul cielo', '#3d6bff': 'Azul', '#e85aa8': 'Rosa', '#ffffff': 'Blanco',
+};
 
 /** Atlas's priorities (`MainToolbar.tsx`). The laser lives in Atlas's Move group, so it ranks between Measure and Dice. */
 export const TOOLBAR_CONTROLS: readonly ToolbarControl[] = [
-  { id: 'move', label: 'Move', icon: 'hand', priority: 100 },
-  { id: 'measure', label: 'Measure', icon: 'ruler', priority: 90 },
-  { id: 'template', label: 'Template', icon: 'shapes', priority: 85 },
-  { id: 'dice', label: 'Dice', icon: 'dices', priority: 75 },
+  { id: 'move', label: 'Mover', icon: 'hand', priority: 100 },
+  { id: 'measure', label: 'Medir', icon: 'ruler', priority: 90 },
+  { id: 'template', label: 'Plantilla', icon: 'shapes', priority: 85 },
+  { id: 'dice', label: 'Dados', icon: 'dices', priority: 75 },
 ];
 
 /** The tools of the Move group, as Atlas's Move group holds Move/Select and its laser: its menu lists them. */
 export const MOVE_TOOL_OPTIONS: ReadonlyArray<{ tool: 'move' | 'laser' | 'ping'; label: string; menuLabel: string; icon: ToolIconName }> = [
-  { tool: 'move', label: 'Move', menuLabel: 'Move/Select', icon: 'hand' },
-  { tool: 'laser', label: 'Laser', menuLabel: 'Laser Pointer', icon: 'flashlight' },
-  { tool: 'ping', label: 'Ping', menuLabel: 'Ping', icon: 'radar' },
+  { tool: 'move', label: 'Mover', menuLabel: 'Mover/Seleccionar', icon: 'hand' },
+  { tool: 'laser', label: 'Láser', menuLabel: 'Puntero láser', icon: 'flashlight' },
+  { tool: 'ping', label: 'Señal', menuLabel: 'Señalar un punto', icon: 'radar' },
 ];
 
 /** Whether `tool` is one of the Move group's. */
@@ -59,17 +63,17 @@ export function moveIcon(tool: PlayerTool): ToolIconName {
 
 /** Atlas's measure flyout. */
 export const MEASURE_SHAPE_OPTIONS: ReadonlyArray<{ shape: MeasureChoice; label: string; icon: ToolIconName }> = [
-  { shape: 'line', label: 'Line', icon: 'ruler' },
-  { shape: 'circle', label: 'Circle/Sphere', icon: 'circle' },
-  { shape: 'cone', label: 'Cone', icon: 'triangle' },
+  { shape: 'line', label: 'Línea', icon: 'ruler' },
+  { shape: 'circle', label: 'Círculo/Esfera', icon: 'circle' },
+  { shape: 'cone', label: 'Cono', icon: 'triangle' },
 ];
 
 /** The Template tool's shapes, in its own flyout. */
 export const TEMPLATE_SHAPE_OPTIONS: ReadonlyArray<{ shape: TemplateShape; label: string; icon: ToolIconName }> = [
-  { shape: 'line', label: 'Line', icon: 'ruler' },
-  { shape: 'circle', label: 'Circle/Sphere', icon: 'circle' },
-  { shape: 'square', label: 'Square/Cube', icon: 'square' },
-  { shape: 'cone', label: 'Cone', icon: 'triangle' },
+  { shape: 'line', label: 'Línea', icon: 'ruler' },
+  { shape: 'circle', label: 'Círculo/Esfera', icon: 'circle' },
+  { shape: 'square', label: 'Cuadrado/Cubo', icon: 'square' },
+  { shape: 'cone', label: 'Cono', icon: 'triangle' },
 ];
 
 export interface ToolbarState {
@@ -100,7 +104,10 @@ export interface LaserSwatch {
 /** The laser flyout's swatches, `selected` marking the one in use. */
 export function laserSwatches(selected: string): LaserSwatch[] {
   const current = selected.toLowerCase();
-  return LASER_COLOR_SWATCHES.map(({ value, label }) => ({ value, label, ariaLabel: label, selected: value === current }));
+  return LASER_COLOR_SWATCHES.map(({ value, label: english }) => {
+    const label = SWATCH_NAMES[value] ?? english;
+    return { value, label, ariaLabel: label, selected: value === current };
+  });
 }
 
 /** The Measure button shows the shape in use, as Atlas's does. */

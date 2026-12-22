@@ -261,12 +261,12 @@ describe('projectForPlayers', () => {
     expect(projectForPlayers(gmState({ grid: { ...grid, snapToGrid: false } }), context()).measurement.snapToGrid).toBe(false);
     const collectionGrid = {
       unitType: 'feet' as const, unitDistance: 5, measurementMode: 'abstract' as const, diagonalRule: 'alternating' as const,
-      abstractRangeBands: [{ name: 'Close', maxSquares: 1 }, { name: 'x'.repeat(300), maxSquares: Number.NaN }],
+      abstractRangeBands: [{ name: 'Cerrar', maxSquares: 1 }, { name: 'x'.repeat(300), maxSquares: Number.NaN }],
     };
     expect(projectForPlayers(gmState({ grid }), context({ collectionGrid })).measurement).toEqual({
       mode: 'abstract', unitType: 'feet', unitDistance: 5, ruleDistance: 5, diagonalRule: 'alternating', snapToGrid: true, coneAngle: 90,
       snapGrid: { type: 'square', size: 70, offsetX: 0, offsetY: 0 },
-      rangeBands: [{ name: 'Close', maxSquares: 1 }, { name: 'x'.repeat(128), maxSquares: 1 }],
+      rangeBands: [{ name: 'Cerrar', maxSquares: 1 }, { name: 'x'.repeat(128), maxSquares: 1 }],
     });
   });
 
@@ -335,7 +335,7 @@ describe('projectForPlayers fix round 1', () => {
     const unlinked = hero({ name: '', statblockName: 'Goblin boss' });
     expect(projectForPlayers(withTokens({ hero: unlinked }), context()).tokens.hero?.name).toBeNull();
     const linked = hero({ name: '', statblockPath: 'b.md' });
-    expect(projectForPlayers(withTokens({ hero: linked }), context()).tokens.hero?.name).toBe('Unknown Creature');
+    expect(projectForPlayers(withTokens({ hero: linked }), context()).tokens.hero?.name).toBe('Criatura desconocida');
   });
 
   it("names, colours and draws a character's conditions as the collection does, and drops one it no longer defines, as Atlas", () => {
@@ -448,7 +448,7 @@ describe("the map as Atlas aligned it (Atlas 0.7.1 and 0.10)", () => {
 describe('the curtain (Atlas 0.12 "Hide the map", or Connect\'s own)', () => {
   const curtained = (): ReturnType<typeof projectForPlayers> => projectForPlayers(
     { ...withTokens({ hero: hero() }), background: 'maps/secret.png' } as SceneSnapshot,
-    context({ rules: { ...ALL_ON, curtain: true }, handout: { path: 'handouts/note.png', title: 'Note' } }),
+    context({ rules: { ...ALL_ON, curtain: true }, handout: { path: 'handouts/note.png', title: 'Nota' } }),
   );
 
   it('sends players no map image, grid, tokens, initiative, widgets or handout', () => {

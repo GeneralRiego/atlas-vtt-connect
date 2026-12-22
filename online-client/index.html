@@ -1,152 +1,146 @@
 <!-- online-client/index.html -->
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Defence in depth (GitHub Pages sets no headers). connect-src stays broad: the join link names the signalling server, which may be a plain http/ws one on a LAN. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https: wss: http: ws: blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Atlas VTT · Join</title>
+  <title>Atlas VTT · Entrar</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./atlas-initiative.css">
   <link rel="stylesheet" href="./atlas-turn-banner.css">
+  <link rel="stylesheet" href="./medieval.css">
 </head>
 <body>
   <div id="screen" class="screen">
     <main class="card">
-      <h1>Join the table</h1>
+      <h1>Entrar en la mesa</h1>
       <form id="join" hidden>
-        <label for="name">Your name</label>
+        <label for="name">Tu nombre</label>
         <input id="name" maxlength="40" autocomplete="nickname" required>
-        <label class="remember"><input id="remember-name" type="checkbox" checked> Remember this name</label>
-        <button type="submit">Join</button>
+        <label class="remember"><input id="remember-name" type="checkbox" checked> Recordar este nombre</label>
+        <button type="submit">Entrar</button>
       </form>
       <div class="status-row">
         <div id="loader" class="loader" hidden aria-hidden="true"></div>
         <p id="status" role="status"></p>
       </div>
-      <button id="rejoin-button" class="rejoin-button" type="button" hidden>Reconnect</button>
+      <button id="rejoin-button" class="rejoin-button" type="button" hidden>Reconectar</button>
     </main>
     <footer class="links">
-      Atlas VTT online play · <a href="https://github.com/evolJoaoBento/atlas-vtt-connect" target="_blank" rel="noopener">Source code (AGPL-3.0)</a>
-      · <a href="https://github.com/evolJoaoBento/atlas-vtt-connect/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Licences</a>
+      Atlas VTT en línea · <a href="https://github.com/GeneralRiego/atlas-vtt-connect" target="_blank" rel="noopener">Código fuente (AGPL-3.0)</a>
+      · <a href="https://github.com/GeneralRiego/atlas-vtt-connect/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Licencias</a>
     </footer>
   </div>
-  <section id="table" class="table" hidden aria-label="Scene">
-    <canvas id="map" role="img" aria-label="Map"></canvas>
+  <section id="table" class="table" hidden aria-label="Escena">
+    <canvas id="map" role="img" aria-label="Mapa"></canvas>
     <!-- Augmented reality: the phone's back camera, under the board. -->
     <video id="ar-video" class="ar-video" playsinline muted autoplay hidden></video>
     <div id="board-3d" class="board-3d atlas-tabletop-atlas" hidden></div>
     <header class="top-bar">
       <div class="top-pill top-info">
         <span id="connection" class="connection" role="status"></span>
-        <button id="reconnect-button" class="reconnect-button" type="button" hidden>Reconnect</button>
+        <button id="reconnect-button" class="reconnect-button" type="button" hidden>Reconectar</button>
         <span id="session-name" class="session-name"></span>
         <div id="image-progress" class="image-progress" hidden>
-          <progress id="image-progress-bar" aria-label="Loading images"></progress>
+          <progress id="image-progress-bar" aria-label="Cargando imágenes"></progress>
           <span id="image-progress-text" role="status"></span>
         </div>
       </div>
       <div class="top-pill top-actions">
-        <button id="dice-log-button" class="icon-button" type="button" aria-label="Dice log" aria-expanded="false" aria-controls="dice-log"></button>
-        <button id="sheet-button" class="icon-button" type="button" aria-label="Your sheets" aria-expanded="false" aria-controls="sheet-panel" hidden></button>
-        <button id="character-button" class="icon-button" type="button" aria-label="Character sheet" aria-expanded="false" aria-controls="character-panel" hidden></button>
-        <button id="handout-button" class="icon-button" type="button" aria-label="Shown image" aria-expanded="false" aria-controls="handout" hidden></button>
-        <button id="menu-button" class="icon-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
+        <button id="dice-log-button" class="icon-button" type="button" aria-label="Historial de tiradas" aria-expanded="false" aria-controls="dice-log"></button>
+        <button id="sheet-button" class="icon-button" type="button" aria-label="Ficha de personaje" aria-expanded="false" aria-controls="sheet-panel" hidden></button>
+        <button id="handout-button" class="icon-button" type="button" aria-label="Imagen mostrada" aria-expanded="false" aria-controls="handout" hidden></button>
+        <button id="menu-button" class="icon-button" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu">☰</button>
       </div>
     </header>
     <!-- A cutscene: the black the 2D map fades into, the curtain of a browser that cannot draw it, and Back to AR for room AR. -->
     <div id="cutscene-overlay" class="cutscene-overlay" hidden></div>
     <div id="cutscene-curtain" class="cutscene-curtain" role="status" hidden></div>
-    <button id="back-to-ar" class="back-to-ar" type="button" hidden>Back to AR</button>
+    <button id="back-to-ar" class="back-to-ar" type="button" hidden>Volver a la RA</button>
     <div id="view-buttons" class="view-buttons" hidden>
-      <button id="follow-gm" type="button">Follow GM</button>
-      <button id="fit-map" class="secondary" type="button">Fit map</button>
+      <button id="follow-gm" type="button">Seguir al máster</button>
+      <button id="fit-map" class="secondary" type="button">Ajustar mapa</button>
     </div>
     <!-- The 3D board's own buttons, at the end of the toolbar: 2D/3D, seeing through one of your tokens' eyes, and AR
          (its settings in its menu while it is on). -->
     <div id="board-buttons" class="board-buttons">
       <button id="dimension-button" class="tool-button" type="button" hidden></button>
       <button id="eye-button" class="tool-button" type="button" aria-haspopup="menu" aria-pressed="false" hidden></button>
-      <div id="eye-menu" class="eye-menu toolbar-menu" role="menu" aria-label="See through" hidden></div>
+      <div id="eye-menu" class="eye-menu toolbar-menu" role="menu" aria-label="Ver por los ojos de" hidden></div>
       <button id="ar-button" class="tool-button" type="button" aria-haspopup="menu" aria-pressed="false" hidden></button>
-      <div id="ar-panel" class="ar-panel toolbar-menu" role="menu" aria-label="AR settings" hidden></div>
+      <div id="ar-panel" class="ar-panel toolbar-menu" role="menu" aria-label="Ajustes de RA" hidden></div>
     </div>
     <!-- What shows at the top of the map, one under another so none covers another: a refused move, a roll, your own throw. -->
     <div class="top-stack">
       <div class="top-notes">
         <p id="turn-notice" class="turn-notice" role="status" hidden></p>
         <p id="move-notice" class="move-notice" role="status" hidden></p>
-        <p id="board-notice" class="move-notice" role="status" hidden>The 3D board closed this page last time (too little memory). The map is in 2D; tap 3D to try again.</p>
+        <p id="board-notice" class="move-notice" role="status" hidden>El tablero 3D cerró esta página la última vez (faltaba memoria). El mapa está en 2D; pulsa 3D para volver a probar.</p>
         <div id="dice-toast" class="dice-toasts" aria-live="polite" hidden></div>
       </div>
       <div id="dice-throws" class="dice-throws"></div>
     </div>
-    <div id="dice-tray" class="dice-tray" role="group" aria-label="Dice tray" hidden></div>
-    <nav id="toolbar" class="toolbar" aria-label="Tools"></nav>
+    <div id="dice-tray" class="dice-tray" role="group" aria-label="Bandeja de dados" hidden></div>
+    <nav id="toolbar" class="toolbar" aria-label="Herramientas"></nav>
     <div id="hover-card" class="hover-card" hidden></div>
-    <div id="initiative-panel" class="initiative-panel" role="region" aria-label="Initiative order" hidden></div>
+    <div id="initiative-panel" class="initiative-panel" role="region" aria-label="Orden de iniciativa" hidden></div>
     <!-- The turn banner: Atlas's players' overlay over the whole table, empty between turns. -->
     <div id="turn-banner" class="turn-banner"></div>
     <div id="statblock-preview" class="statblock-preview" hidden></div>
-    <section id="handout" class="handout" hidden aria-label="Shown image">
+    <section id="handout" class="handout" hidden aria-label="Imagen mostrada">
       <div class="handout-header">
         <h2 id="handout-title"></h2>
-        <button id="handout-close" class="icon-button" type="button" aria-label="Close image">×</button>
+        <button id="handout-close" class="icon-button" type="button" aria-label="Cerrar la imagen">×</button>
       </div>
-      <p id="handout-status" class="handout-status">Loading…</p>
-      <canvas id="handout-canvas" class="handout-canvas" role="img" aria-label="Shown image"></canvas>
+      <p id="handout-status" class="handout-status">Cargando…</p>
+      <canvas id="handout-canvas" class="handout-canvas" role="img" aria-label="Imagen mostrada"></canvas>
     </section>
-    <aside id="dice-log" class="dice-log" hidden aria-label="Dice log">
+    <aside id="dice-log" class="dice-log" hidden aria-label="Historial de tiradas">
       <div class="dice-log-header">
-        <h2>Dice log</h2>
-        <button id="dice-log-close" class="icon-button" type="button" aria-label="Close dice log">×</button>
+        <h2>Historial de tiradas</h2>
+        <button id="dice-log-close" class="icon-button" type="button" aria-label="Cerrar el historial">×</button>
       </div>
-      <p id="dice-log-empty" class="dice-log-empty">No rolls yet</p>
-      <ol id="dice-log-list" class="dice-log-list" aria-label="Rolls"></ol>
+      <p id="dice-log-empty" class="dice-log-empty">Todavía no hay tiradas</p>
+      <ol id="dice-log-list" class="dice-log-list" aria-label="Tiradas"></ol>
     </aside>
-    <aside id="sheet-panel" class="sheet-panel" hidden aria-label="Your sheets">
+    <aside id="sheet-panel" class="sheet-panel character-panel" hidden aria-label="Ficha de personaje">
       <div class="sheet-header">
-        <h2>Your sheets</h2>
-        <button id="sheet-close" class="icon-button" type="button" aria-label="Close sheets">×</button>
+        <h2>Ficha de personaje</h2>
+        <span id="character-status" class="character-status" role="status"></span>
+        <button id="sheet-close" class="icon-button" type="button" aria-label="Cerrar la ficha">×</button>
       </div>
       <div id="sheet-tabs" class="sheet-tabs" hidden></div>
+      <div id="character-nav" class="sheet-tabs" role="group" aria-label="Partes de la ficha" hidden></div>
       <div id="sheet-body" class="sheet-body"></div>
-    </aside>
-    <aside id="character-panel" class="sheet-panel character-panel" hidden aria-label="Character sheet">
-      <div class="sheet-header">
-        <h2>Character sheet</h2>
-        <span id="character-status" class="character-status" role="status"></span>
-        <button id="character-close" class="icon-button" type="button" aria-label="Close character sheet">×</button>
-      </div>
-      <div id="character-tabs" class="sheet-tabs" hidden></div>
-      <div id="character-body" class="sheet-body character-body"></div>
+      <div id="character-body" class="sheet-body character-body" hidden></div>
     </aside>
     <aside id="note-panel" class="sheet-panel note-panel" hidden aria-labelledby="note-title">
       <div class="sheet-header">
-        <h2 id="note-title">Note</h2>
-        <button id="note-close" class="icon-button" type="button" aria-label="Close note">×</button>
+        <h2 id="note-title">Nota</h2>
+        <button id="note-close" class="icon-button" type="button" aria-label="Cerrar la nota">×</button>
       </div>
       <div id="note-body" class="note-body"></div>
     </aside>
-    <aside id="menu" class="menu" hidden aria-label="Menu">
+    <aside id="menu" class="menu" hidden aria-label="Menú">
       <div class="menu-header">
-        <h2>Players</h2>
-        <button id="menu-close" class="icon-button" type="button" aria-label="Close menu">×</button>
+        <h2>Jugadores</h2>
+        <button id="menu-close" class="icon-button" type="button" aria-label="Cerrar el menú">×</button>
       </div>
-      <ul id="players" aria-label="Players"></ul>
-      <ul id="widgets" aria-label="Widgets" hidden></ul>
+      <ul id="players" aria-label="Jugadores"></ul>
+      <ul id="widgets" aria-label="Marcadores" hidden></ul>
       <div id="dice-display" class="dice-display"></div>
       <div class="image-settings">
         <label class="keep-images">
           <input id="keep-images" type="checkbox" role="switch" checked>
-          <span id="keep-images-label">Keep images on this device</span>
+          <span id="keep-images-label">Guardar las imágenes en este equipo</span>
         </label>
-        <button id="clear-images" class="secondary" type="button" disabled>Clear saved images</button>
+        <button id="clear-images" class="secondary" type="button" disabled>Borrar las imágenes guardadas</button>
       </div>
       <footer class="links">
-        Atlas VTT online play · <a href="https://github.com/evolJoaoBento/atlas-vtt-connect" target="_blank" rel="noopener">Source code (AGPL-3.0)</a>
-        · <a href="https://github.com/evolJoaoBento/atlas-vtt-connect/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Licences</a>
+        Atlas VTT en línea · <a href="https://github.com/GeneralRiego/atlas-vtt-connect" target="_blank" rel="noopener">Código fuente (AGPL-3.0)</a>
+        · <a href="https://github.com/GeneralRiego/atlas-vtt-connect/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Licencias</a>
       </footer>
     </aside>
   </section>

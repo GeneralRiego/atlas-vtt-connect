@@ -154,14 +154,14 @@ export class DiceToastView {
     content.className = 'dice-card-content';
     content.append(span(doc, 'dice-card-name', name));
     if (entry.ability) content.append(span(doc, 'dice-card-ability', entry.ability));
-    if (entry.advantage) content.append(span(doc, 'dice-card-advantage', entry.advantage === 'advantage' ? 'Advantage' : 'Disadvantage'));
+    if (entry.advantage) content.append(span(doc, 'dice-card-advantage', entry.advantage === 'advantage' ? 'Ventaja' : 'Desventaja'));
     content.append(span(doc, 'dice-card-formula', entry.formula));
     main.append(avatar, content);
     const toggle = doc.createElement('button');
     toggle.type = 'button';
     toggle.className = 'dice-card-toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.append(iconElement(toolIconUrl('chevron-down')), span(doc, 'dice-card-toggle-label', 'Details'));
+    toggle.append(iconElement(toolIconUrl('chevron-down')), span(doc, 'dice-card-toggle-label', 'Detalles'));
     const details = doc.createElement('div');
     details.className = 'dice-card-details';
     details.hidden = true;
@@ -180,7 +180,7 @@ export class DiceToastView {
       if (tag) badge.append(tag);
       details.append(badge);
     });
-    if (entry.unlisted) details.append(span(doc, 'dice-card-die is-more', `+${entry.unlisted} more`));
+    if (entry.unlisted) details.append(span(doc, 'dice-card-die is-more', `+${entry.unlisted} más`));
     toggle.addEventListener('click', (event) => {
       event.stopPropagation();
       details.hidden = !details.hidden;

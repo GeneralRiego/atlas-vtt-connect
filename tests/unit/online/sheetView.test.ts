@@ -23,6 +23,8 @@ describe('the sheet drawer', () => {
     const t = setup();
     t.view.receive([{
       ...entry('a', 'Anna'),
+      // Not a 5e stat block: one of those is drawn here, in Spanish, card or no card.
+      sheet: buildSheet({ name: 'Anna' }),
       card: {
         html: '<div class="atlas-statblock"><h1>Anna</h1><span class="atlas-dice-link" data-connect-roll="0" role="button" tabindex="0">Claws</span></div>',
         css: '', variables: {}, rolls: [{ formula: '+4', text: 'Claws', label: 'Attack' }],
@@ -36,7 +38,7 @@ describe('the sheet drawer', () => {
     expect(t.body.querySelectorAll('.sheet-roll')).toHaveLength(0);
     expect(t.body.textContent).not.toContain('HP7 / 12');
     const link = host.shadowRoot!.querySelector<HTMLElement>('.atlas-dice-link')!;
-    expect(link.getAttribute('aria-label')).toBe('Roll Attack: +4');
+    expect(link.getAttribute('aria-label')).toBe('Tirar Attack: +4');
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
     expect(t.onRoll).toHaveBeenLastCalledWith('a', { kind: 'card', index: 0, text: 'Claws', side: 'advantage' });
   });
@@ -55,7 +57,7 @@ describe('the sheet drawer', () => {
     t.view.receive([entry('a', 'Anna')]);
     t.toggleButton.click();
     expect(t.panel.hidden).toBe(false);
-    expect(t.body.textContent).toContain('HP7 / 12');
+    expect(t.body.textContent).toContain('PG7 / 12');
     expect(t.body.querySelector('b')).toBeNull();
     expect(t.body.textContent).toContain('<b>x</b>');
     const rolls = [...t.body.querySelectorAll<HTMLButtonElement>('.sheet-roll')];
@@ -90,7 +92,7 @@ describe('the sheet drawer', () => {
     const check = [...t.body.querySelectorAll<HTMLButtonElement>('.sheet-roll')].find((button) => button.textContent === '+3')!;
     check.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 10, clientY: 10 }));
     const entries = () => [...t.panel.querySelectorAll<HTMLButtonElement>('.sheet-roll-menu .menu-entry')];
-    expect(entries().map((entry) => entry.textContent)).toEqual(['Roll', 'Roll with advantage', 'Roll with disadvantage']);
+    expect(entries().map((entry) => entry.textContent)).toEqual(['Tirar', 'Tirar con ventaja', 'Tirar con desventaja']);
     entries()[2]!.click();
     expect(t.onRoll).toHaveBeenLastCalledWith('a', { kind: 'check', index: 1, side: 'disadvantage' });
     expect(entries()).toHaveLength(0);
@@ -102,7 +104,7 @@ describe('the sheet drawer', () => {
 
     const damage = [...t.body.querySelectorAll<HTMLButtonElement>('.sheet-roll')].find((button) => button.textContent === '1d4 + 4')!;
     damage.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
-    expect(entries().map((entry) => entry.textContent)).toEqual(['Roll']);
+    expect(entries().map((entry) => entry.textContent)).toEqual(['Tirar']);
   });
 
   it('switches between tokens with tabs, and closes on Escape', () => {

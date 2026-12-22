@@ -24,17 +24,17 @@ const QUIET = 4;
  */
 export function JoinQrCode({ url }: { url: string }): React.ReactElement {
   const modules = React.useMemo(() => qrModules(url), [url]);
-  if (!modules) return <p className="atlas-connect-panel__help" role="note">The join link is too long for a QR code. Copy it instead.</p>;
+  if (!modules) return <p className="atlas-connect-panel__help" role="note">El enlace es demasiado largo para un código QR. Cópialo.</p>;
   const size = modules.length + QUIET * 2;
   let path = '';
   modules.forEach((row, y) => row.forEach((dark, x) => { if (dark) path += `M${x + QUIET} ${y + QUIET}h1v1h-1z`; }));
   return (
     <figure className="atlas-connect-panel__qr">
-      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="QR code of the join link" shapeRendering="crispEdges">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Código QR del enlace para entrar" shapeRendering="crispEdges">
         <rect width={size} height={size} fill="#ffffff" />
         <path d={path} fill="#000000" />
       </svg>
-      <figcaption>Scan with a phone&apos;s camera to open the join page.</figcaption>
+      <figcaption>Escanéalo con la cámara de un móvil para abrir la página de jugadores.</figcaption>
     </figure>
   );
 }

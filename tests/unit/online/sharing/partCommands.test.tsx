@@ -62,7 +62,7 @@ describe('Share part commands and menu', () => {
   it('the menu offers the four items only with a selection in a Markdown note', () => {
     const { plugin, menu } = fakePlugin();
     registerPartCommands(plugin, people);
-    expect(menu(fakeEditor('abc', 0, 2).editor, note).titles).toEqual(['Share part: Private', 'Share part: Only…', 'Share part: Except…', 'Share part: Everyone']);
+    expect(menu(fakeEditor('abc', 0, 2).editor, note).titles).toEqual(['Compartir parte: privada', 'Compartir parte: solo con…', 'Compartir parte: todos menos…', 'Compartir parte: todos']);
     expect(menu(fakeEditor('abc', 1, 1).editor, note).titles).toEqual([]);
     expect(menu(fakeEditor('abc', 0, 2).editor, { file: { extension: 'canvas' } }).titles).toEqual([]);
   });
@@ -71,7 +71,7 @@ describe('Share part commands and menu', () => {
     const { plugin, commands } = fakePlugin();
     registerPartCommands(plugin, people);
     const command = commands.get('part-private')!;
-    expect(command.name).toBe('Mark selection as private');
+    expect(command.name).toBe('Marcar la selección como privada');
     const fake = fakeEditor('a secret b', 2, 8);
     expect(command.editorCheckCallback(true, fake.editor, note)).toBe(true);
     command.editorCheckCallback(false, fake.editor, note);
@@ -94,7 +94,7 @@ describe('Share part commands and menu', () => {
     const { plugin, commands } = fakePlugin();
     registerPartCommands(plugin, people);
     expect([...commands.values()].map((command) => command.name)).toEqual([
-      'Mark selection as private', 'Share selection only with…', 'Share selection with everyone except…', 'Share selection with everyone',
+      'Marcar la selección como privada', 'Compartir la selección solo con…', 'Compartir la selección con todos menos…', 'Compartir la selección con todos',
     ]);
   });
 });
@@ -103,17 +103,17 @@ describe('the people picker', () => {
   it('lists the session’s people, keeps a name a tag cannot hold unpickable, and applies the ticked ones', () => {
     const apply = vi.fn();
     render(<PartPeopleForm choice={{ people: [{ name: 'Ana' }, { name: 'Ben' }, { name: 'Odd, name', problem: UNWRITABLE_NAME_HINT }], inSession: true }} onApply={apply} onCancel={() => {}} />);
-    expect(screen.getByText('People in this session')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Apply' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Personas en esta sesión')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Aplicar' }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByLabelText('Odd, name') as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Ben'));
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
     expect(apply).toHaveBeenCalledWith(['Ben']);
   });
 
   it('says when it shows the people list because there is no session', () => {
     render(<PartPeopleForm choice={{ people: [{ name: 'Ana' }], inSession: false }} onApply={() => {}} onCancel={() => {}} />);
-    expect(screen.getByText('Not in a session: your people list')).toBeTruthy();
+    expect(screen.getByText('Sin sesión: tu lista de personas')).toBeTruthy();
   });
 });
 

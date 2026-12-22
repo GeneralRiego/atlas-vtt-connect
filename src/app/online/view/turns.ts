@@ -74,7 +74,7 @@ export function nextTurnOf(scene: PlayerScene | null, controlled: ReadonlySet<st
 
 /** The note a player reads on their turn, and on the turn before it ("Your turn is next"). */
 export function turnNotice(turn: Turn, next: Turn = NO_TURN): string | null {
-  if (turn.mine) return turn.name ? `Your turn: ${turn.name}` : 'Your turn';
-  if (next.mine) return next.name ? `Your turn is next: ${next.name}` : 'Your turn is next';
+  if (turn.mine) return turn.name ? `Tu turno: ${turn.name}` : 'Tu turno';
+  if (next.mine) return next.name ? `El siguiente turno es tuyo: ${next.name}` : 'El siguiente turno es tuyo';
   return null;
 }

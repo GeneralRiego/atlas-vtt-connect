@@ -19,7 +19,7 @@ describe('RemoteSceneClient', () => {
     const t = await setup({ images: { background: (id) => (id ? `blob:map/${id}` : null), token: (id) => (id ? `blob:token/${id}` : null) } });
     expect(t.attached).toBe(true);
     t.sink().session(admitted());
-    expect(t.handle.status).toMatchObject({ title: 'Table', connection: 'Connected', tone: 'connected', message: 'Waiting for the GM to show a scene.' });
+    expect(t.handle.status).toMatchObject({ title: 'Table', connection: 'Conectado', tone: 'connected', message: 'Esperando a que el máster muestre una escena.' });
     expect(t.handle.status).not.toHaveProperty('action');
     t.sink().scene(playerScene());
     expect(Object.keys(t.handle.scene?.objects.tokens ?? {})).toEqual(['t1']);
@@ -146,7 +146,7 @@ describe('RemoteSceneClient', () => {
     t.sink().session(admitted());
     t.sink().scene(playerScene());
     t.sink().session({ ...admitted(), status: 'lost', reason: 'connection-lost' });
-    expect(t.handle.status).toMatchObject({ tone: 'ended', connection: 'Disconnected', message: 'Lost the connection to your GM.', action: { label: RECONNECT_LABEL } });
+    expect(t.handle.status).toMatchObject({ tone: 'ended', connection: 'Desconectado', message: 'Se ha perdido la conexión con el máster.', action: { label: RECONNECT_LABEL } });
     expect(Object.keys(t.handle.scene?.objects.tokens ?? {})).toEqual(['t1']);
     t.handle.status?.action?.run();
     expect(t.fake.reconnect).toHaveBeenCalledOnce();
@@ -157,7 +157,7 @@ describe('RemoteSceneClient', () => {
   it('offers Shared with me beside Reconnect, within 3 buttons, and opens the dialog when it is chosen', async () => {
     const t = await setup();
     t.sink().session(admitted());
-    expect(t.handle.status?.actions).toEqual([{ id: 'shared-with-me', label: 'Shared with me…', icon: 'inbox' }]);
+    expect(t.handle.status?.actions).toEqual([{ id: 'shared-with-me', label: 'Compartido conmigo…', icon: 'inbox' }]);
     expect(t.handle.status).not.toHaveProperty('action');
     t.sink().session({ ...admitted(), status: 'lost', reason: 'connection-lost' });
     expect(t.handle.status?.action?.label).toBe(RECONNECT_LABEL);

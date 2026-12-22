@@ -17,7 +17,7 @@ import type { BoardCutscene, BoardExtras, CutsceneCamera } from '../scene/boardT
 import type { PlayerScene } from '../scene/sceneTypes';
 import type { BoardSceneView } from './BoardSceneView';
 
-export const CURTAIN_TEXT = 'The GM is showing a scene.';
+export const CURTAIN_TEXT = 'El máster está mostrando una escena.';
 
 /** How long a handed-back board has, after the run ends, to reach its black before the map is put back anyway. */
 const LEAVE_PATIENCE_MS = 15_000;

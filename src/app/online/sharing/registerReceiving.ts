@@ -20,9 +20,9 @@ import { shareSessionStore, type ShareSession } from './shareSessionStore';
 import type { VaultChanges } from './vaultChanges';
 
 const UNDO_NOTICE: Record<UndoOutcome, string> = {
-  undone: 'Merge undone.',
-  declined: 'Undo cancelled.',
-  nothing: 'There is no merge to undo for this note.',
+  undone: 'Combinación deshecha.',
+  declined: 'No se ha deshecho nada.',
+  nothing: 'Esta nota no tiene ninguna combinación que deshacer.',
 };
 
 /**
@@ -33,14 +33,14 @@ const UNDO_NOTICE: Record<UndoOutcome, string> = {
  */
 export const mapUpdateDialog = (title: string, replaces = false): ChoiceDialogOptions<'both' | 'theirs'> => (replaces
   ? {
-    title: `${title} changed here and was shared again`,
-    message: ['Keep both saves the new version as a second scene. Take theirs replaces your copy.'],
-    choices: [{ label: 'Keep both', value: 'both' as const }, { label: 'Take theirs', value: 'theirs' as const, style: 'warning' }],
+    title: `${title} ha cambiado aquí y se ha vuelto a compartir`,
+    message: ['Conservar las dos guarda la nueva versión como una segunda escena. Usar la suya sustituye tu copia.'],
+    choices: [{ label: 'Conservar las dos', value: 'both' as const }, { label: 'Usar la suya', value: 'theirs' as const, style: 'warning' }],
   }
   : {
-    title: `${title} changed here and was shared again`,
-    message: ['Both answers add the new version as a new scene; your copy stays as it is. Take theirs makes later pulls follow the new scene; Keep both keeps them on yours.'],
-    choices: [{ label: 'Keep both', value: 'both' as const }, { label: 'Take theirs', value: 'theirs' as const }],
+    title: `${title} ha cambiado aquí y se ha vuelto a compartir`,
+    message: ['Las dos opciones añaden la nueva versión como una escena nueva y tu copia queda igual. Con Usar la suya, los próximos cambios irán a la escena nueva. Con Conservar las dos, a la tuya.'],
+    choices: [{ label: 'Conservar las dos', value: 'both' as const }, { label: 'Usar la suya', value: 'theirs' as const }],
   });
 
 const confirmMapUpdate = (title: string, replaces: boolean): Promise<'both' | 'theirs' | null> => chooseAction(mapUpdateDialog(title, replaces));
@@ -52,10 +52,10 @@ const confirmMapUpdate = (title: string, replaces: boolean): Promise<'both' | 't
 export const pulledCodeDialog = (title: string, personName: string, kinds: readonly CodeKind[]): ChoiceDialogOptions<PulledCodeChoice> => ({
   title: `${title} holds code`,
   message: [
-    `This note from ${personName} has known kinds of code or remote content: ${codeKindsText(kinds)}. If plugins such as Dataview, Datacore, JS Engine or Templater are installed, they can run this code with full access to your vault and computer.`,
-    'Pull without code keeps the text but stops these known kinds from running or loading; code examples in the note may change slightly. Other plugins can run other code, so pull as is only from people you trust.',
+    `Esta nota de ${personName} tiene código o contenido remoto: ${codeKindsText(kinds)}. Si tienes plugins como Dataview, Datacore, JS Engine o Templater, pueden ejecutar ese código con acceso completo a tu bóveda y a tu ordenador.`,
+    'Traer sin código conserva el texto, pero impide que ese código se ejecute o cargue. Los ejemplos de código de la nota pueden cambiar un poco. Otros plugins pueden ejecutar otro código, así que tráela tal cual solo si te fías de la persona.',
   ],
-  choices: [{ label: `Pull as is (I trust ${personName})`, value: 'as-is', style: 'warning' }, { label: 'Pull without code', value: 'without', style: 'cta' }],
+  choices: [{ label: `Traer tal cual (me fío de ${personName})`, value: 'as-is', style: 'warning' }, { label: 'Traer sin código', value: 'without', style: 'cta' }],
 });
 
 const confirmCode = (title: string, personName: string, kinds: readonly CodeKind[]): Promise<PulledCodeChoice | null> =>
@@ -68,7 +68,7 @@ export interface ReceivingServices {
   pulled: PulledItems;
   people: PeopleBook;
   history: MergeHistory;
-  /** Where received maps are added (`Shared with me`), and replaced where Atlas can (`replaceMap`). */
+  /** Where received maps are added (`Compartido conmigo`), and replaced where Atlas can (`replaceMap`). */
   scenes: Pick<ScenesApi, 'addToCollection' | 'list' | 'replaceMap'>;
   /** Whether a map file is open in a GM map view, where Atlas will not replace it; unknown without Atlas's `views`. */
   isOpen?: (mapPath: string) => boolean;
@@ -93,7 +93,7 @@ function sharedWithMeFor(app: App, services: ReceivingServices): () => SharedWit
         node: session.node,
         service: new SharedWithMe({
           app, pulled, node: session.node, tableId: session.tableId, policy, replaced, rehomed: (record) => history.clear(record),
-          nameOf: (personId) => sessionName(personId) ?? 'Someone',
+          nameOf: (personId) => sessionName(personId) ?? 'Alguien',
           nameAt: peopleListNames(people, session.tableId),
           scenes, confirmMapUpdate, confirmCode, notify: (text) => new Notice(text), ...(isOpen ? { isOpen } : {}),
         }),
@@ -109,32 +109,32 @@ export function registerReceiving(plugin: SharingScope, services: ReceivingServi
   void people.ready();
   const sharedWithMe = sharedWithMeFor(plugin.app, services);
   const open = (app: App): void => openSharedWithMeModal(app, sharedWithMe());
-  plugin.addCommand({ id: 'shared-with-me', name: 'Shared with me…', callback: () => open(plugin.app) });
+  plugin.addCommand({ id: 'shared-with-me', name: 'Compartido conmigo…', callback: () => open(plugin.app) });
   plugin.addCommand({
-    id: 'undo-shared-merge', name: 'Undo last merge',
+    id: 'undo-shared-merge', name: 'Deshacer la última combinación',
     checkCallback: (checking) => {
       const file = plugin.app.workspace.getActiveFile();
       const record = file ? pulled.byPath(file.path) : null;
       if (!record || record.kind !== 'note') return false;
       if (!checking) {
         void undoLastMerge(plugin.app, history, record, () => confirmAction({
-          title: 'Undo the last merge?',
-          message: ['This note changed after that merge. Undoing replaces it with the text from before the merge.'],
-          confirmLabel: 'Undo', destructive: true,
+          title: '¿Deshacer la última combinación?',
+          message: ['Esta nota ha cambiado después de combinarla. Al deshacer, vuelve al texto de antes de la combinación.'],
+          confirmLabel: 'Deshacer', destructive: true,
         })).then((outcome) => new Notice(UNDO_NOTICE[outcome]));
       }
       return true;
     },
   });
   plugin.addCommand({
-    id: 'forget-shared-choice', name: 'Forget remembered choice',
+    id: 'forget-shared-choice', name: 'Olvidar la opción recordada',
     checkCallback: (checking) => {
       const file = plugin.app.workspace.getActiveFile();
       const record = file ? pulled.byPath(file.path) : null;
       if (!record || record.kind !== 'note' || (record.choice === undefined && record.silent === undefined)) return false;
       if (!checking) {
         pulled.forgetChoice(record.key);
-        new Notice('Forgot the remembered choice. The next update of this note asks again.');
+        new Notice('Opción olvidada. El próximo cambio de esta nota volverá a preguntar.');
       }
       return true;
     },

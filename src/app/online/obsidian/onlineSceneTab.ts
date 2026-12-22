@@ -2,7 +2,7 @@ import type { App, WorkspaceLeaf } from 'obsidian';
 
 /** The Canvas 2D scene tab: the presented scene of a session joined from Obsidian. */
 export const ONLINE_SCENE_VIEW_TYPE = 'atlas-vtt-connect-scene';
-export const ONLINE_SCENE_TITLE = 'Online scene';
+export const ONLINE_SCENE_TITLE = 'Escena en línea';
 
 /**
  * Opens the scene tab in a new tab, or shows the one already open. While its window is hidden (the player tabbed

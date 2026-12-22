@@ -787,7 +787,7 @@ export function stockAtlasApi(app: App, atlasPlugin: StockPlugin): AtlasApi {
         });
         return made;
       };
-      // Connect's "Controlled by", kept across sessions: a token given to a player is theirs again next session, and a player
+      // Connect's "Controlado por", kept across sessions: a token given to a player is theirs again next session, and a player
       // character on every scene.
       // Maps the GM shows players without Atlas's view (the presented one, Tabletop's boards) are read from their file:
       // after a restart Atlas's tab stays deferred, and a GM on Tabletop's board never shows it.

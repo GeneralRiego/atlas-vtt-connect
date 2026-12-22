@@ -164,11 +164,11 @@ describe('pulling without code', () => {
 
   it('names what was found in the dialog as known kinds, with Pull without code focused last', () => {
     const kinds: CodeKind[] = ['code-block', 'templater'];
-    expect(codeKindsText(kinds)).toBe('code blocks other plugins run (such as Dataview, Datacore or JS Engine); and Templater commands');
+    expect(codeKindsText(kinds)).toBe('bloques de código que ejecutan otros plugins (como Dataview, Datacore o JS Engine); y comandos de Templater');
     const dialog = pulledCodeDialog('Cave', 'Ana', kinds);
-    expect(dialog.message[0]).toContain('Templater commands');
-    expect(dialog.message.join(' ')).toContain('known kinds');
-    expect(dialog.choices.map((choice) => choice.label)).toEqual(['Pull as is (I trust Ana)', 'Pull without code']);
+    expect(dialog.message[0]).toContain('comandos de Templater');
+    expect(dialog.message.join(' ')).toContain('código o contenido remoto');
+    expect(dialog.choices.map((choice) => choice.label)).toEqual(['Traer tal cual (me fío de Ana)', 'Traer sin código']);
     expect(dialog.choices.at(-1)?.value).toBe('without');
   });
 });

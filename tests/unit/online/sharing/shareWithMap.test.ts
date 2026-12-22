@@ -43,12 +43,12 @@ describe('Share with… for a map', () => {
       readMap: async () => { throw new Error('Unexpected token'); },
     });
     expect(notices).toEqual([MAP_UNREADABLE_TEXT]);
-    expect(MAP_UNREADABLE_TEXT).toBe("This map couldn't be read.");
+    expect(MAP_UNREADABLE_TEXT).toBe("No se ha podido leer este mapa.");
     expect(setData).not.toHaveBeenCalled();
   });
 
   it('says the map has no scene when no scene record names it', async () => {
     await shareMap({ findByMap: async () => null, getData: async () => undefined, setData: vi.fn(), readMap: async () => null });
-    expect(notices).toEqual(['This map has no scene in a collection, so it cannot be shared.']);
+    expect(notices).toEqual(['Este mapa no tiene escena en ninguna colección, así que no se puede compartir.']);
   });
 });

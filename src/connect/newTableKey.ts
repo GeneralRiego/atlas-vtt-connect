@@ -1,5 +1,5 @@
 /**
- * "New table key": replaces the GM's table key with a new one, for when a copy of the old one may have reached
+ * "Nueva clave de mesa": replaces the GM's table key with a new one, for when a copy of the old one may have reached
  * someone else (a vault, sync history or backup made before keys moved out of the settings file, or the online play
  * preview's settings). Every player then joins as a new device and must be approved again.
  */
@@ -11,21 +11,21 @@ import type { ConnectSettingsStore } from './settingsStore';
 import { onlineSessionStore } from '../app/online/onlineSessionStore';
 import { confirmAction, type ConfirmDialogOptions } from '../app/ui/confirmDialog';
 
-export const NEW_TABLE_KEY_LABEL = 'New table key';
+export const NEW_TABLE_KEY_LABEL = 'Nueva clave de mesa';
 export const NEW_TABLE_KEY_CONFIRM: ConfirmDialogOptions = {
-  title: 'Make a new table key?',
+  title: '¿Crear una nueva clave de mesa?',
   message: [
-    'Your table gets a new key, kept on this device only. The old key stops working for your table.',
-    'Every player must be approved again: they join as new devices, which you can link to their people.',
+    'Tu mesa recibe una clave nueva, guardada solo en este equipo. La antigua deja de servir.',
+    'Tendrás que dar paso otra vez a cada jugador: entran como equipos nuevos, que puedes enlazar con sus personas.',
   ],
-  confirmLabel: 'Make a new key',
+  confirmLabel: 'Crear una clave nueva',
   destructive: true,
 };
-export const STOP_HOSTING_FIRST = 'Stop the online session first, then make a new table key.';
-export const NEW_TABLE_KEY_DONE = 'Made a new table key. Approve your players again when they next join.';
-export const NEW_TABLE_KEY_NOT_KEPT = "Couldn't save a new table key on this device, so your table keeps its old key.";
+export const STOP_HOSTING_FIRST = 'Termina primero la sesión y luego crea la clave nueva.';
+export const NEW_TABLE_KEY_DONE = 'Clave nueva creada. Da paso otra vez a tus jugadores cuando entren.';
+export const NEW_TABLE_KEY_NOT_KEPT = "No se ha podido guardar una clave nueva en este equipo, así que tu mesa conserva la antigua.";
 /** Shown once after a table key moved out of the settings file or came over from the online play preview. */
-export const KEY_MOVED_NOTICE = 'Connect for Atlas VTT now keeps your table key on this device only. If a copy of your vault, its sync history or a backup reached someone else, choose New table key in the settings.';
+export const KEY_MOVED_NOTICE = 'Connect for Atlas VTT guarda ahora la clave de tu mesa solo en este equipo. Si una copia de tu bóveda, su historial de sincronización o una copia de seguridad ha llegado a otra persona, elige Nueva clave de mesa en los ajustes.';
 
 type KeySettings = Pick<ConnectSettingsStore, 'replaceTable'>;
 

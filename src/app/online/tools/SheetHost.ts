@@ -184,7 +184,7 @@ export class SheetHost implements SessionHandler {
       const roll = card ? card.rolls[ref.index] : undefined;
       const formula = card ? cardRollFormula(card, ref.index, ref.text) : null;
       if (!roll || !formula) return null;
-      return { ...withoutWrittenSide(formula), label: (roll.label || displayName(token) || 'Roll').slice(0, SHEET_LIMITS.name) };
+      return { ...withoutWrittenSide(formula), label: (roll.label || displayName(token) || 'Tirada').slice(0, SHEET_LIMITS.name) };
     }
     // Read afresh: the roll is what the stat block says now.
     const sheet = buildPlayerSheet(this.read(token), displayName(token));

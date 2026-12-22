@@ -73,7 +73,7 @@ describe('the GM\'s UI in Atlas\'s slots', () => {
       });
     });
     const items = atlas.ui!.tokenMenu('v1', 't', 'character');
-    expect(items.map((item) => item.label)).toEqual(['Controlled by']);
+    expect(items.map((item) => item.label)).toEqual(['Controlado por']);
     expect(items[0]!.submenu!.map((item) => item.label)).toEqual(['Ana', 'Ben']);
     expect(atlas.ui!.tokenMenu('v1', 't', 'token')).toEqual([]);
     atlas.unload();

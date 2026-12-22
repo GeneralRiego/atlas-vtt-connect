@@ -192,7 +192,7 @@ export class FloatingDock implements PanelHost {
     this.env.setIcon(gripIcon, 'grip-vertical');
     grip.append(gripIcon, make('span', 'atlas-connect-window__title', spec.title));
     const closeButton = make('button', 'atlas-connect-window__close');
-    closeButton.setAttribute('aria-label', `Close ${spec.title}`);
+    closeButton.setAttribute('aria-label', `Cerrar ${spec.title}`);
     this.env.setIcon(closeButton, 'x');
     header.append(grip, closeButton);
     const container = make('div', 'atlas-connect-window__content');
@@ -249,7 +249,7 @@ export class FloatingDock implements PanelHost {
     this.env.setIcon(gripIcon, 'grip-vertical');
     grip.append(gripIcon, make('span', 'atlas-connect-dock__title', 'Connect for Atlas VTT'));
     const collapse = make('button', 'atlas-connect-dock__collapse');
-    collapse.setAttribute('aria-label', 'Collapse or expand the Connect panel');
+    collapse.setAttribute('aria-label', 'Plegar o desplegar el panel de Connect');
     this.env.setIcon(collapse, 'chevrons-up-down');
     collapse.addEventListener('click', () => {
       this.env.memory.set('dock.collapsed', this.env.memory.get('dock.collapsed') !== true);
@@ -290,7 +290,7 @@ export class FloatingDock implements PanelHost {
       body.appendChild(this.menuButton(doc, 'user', tokens.length === 1 ? `Token: ${tokens[0]!.label}` : `${tokens.length} tokens`, () => this.tokenItems(this.env.view(view.viewId) ?? view, (this.env.view(view.viewId) ?? view).selectedTokens())));
     }
     if (this.records.sceneTabSections.size > 0 && view.tabs().length > 0 && this.sceneItems(view).length > 0) {
-      body.appendChild(this.menuButton(doc, 'layout-list', 'Scenes', () => { const live = this.env.view(view.viewId) ?? view; return this.sceneItems(live); }));
+      body.appendChild(this.menuButton(doc, 'layout-list', 'Escenas', () => { const live = this.env.view(view.viewId) ?? view; return this.sceneItems(live); }));
     }
   }
 

@@ -19,7 +19,7 @@ const viewWith = (settings: Record<string, unknown>): RulesView => ({
 describe('the game system presets a stock Atlas collection follows (Atlas 0.21)', () => {
   it('reads a user preset file: its id and initiative rules, never a built-in id', () => {
     const file = (id: unknown, name: unknown, rules: unknown = {}): string => JSON.stringify({ format: 1, id, name, rules });
-    expect(readUserPreset(file('p1', 'Mine', { initiative: { mode: 'sides' } }))).toEqual({ id: 'p1', initiative: { mode: 'sides' } });
+    expect(readUserPreset(file('p1', 'La mía', { initiative: { mode: 'sides' } }))).toEqual({ id: 'p1', initiative: { mode: 'sides' } });
     expect(readUserPreset(file('builtin:cairn', 'Copy'))).toBeNull();
     expect(readUserPreset(file('p2', ''))).toBeNull();
     expect(readUserPreset('{')).toBeNull();

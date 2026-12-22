@@ -53,11 +53,11 @@ describe('people added by name', () => {
     people.remove(personKey(T, ben.personId));
     expect(people.addPlaceholder('Dave')).toBeNull();
     for (const taken of ['anna', 'ANA', 'Ben', 'dave']) {
-      expect(people.addPlaceholder(taken)).toBe(`Someone in your people list is already called ${taken}.`);
+      expect(people.addPlaceholder(taken)).toBe(`Ya hay alguien en tu lista de personas que se llama ${taken}.`);
     }
     expect(people.placeholders().map((placeholder) => placeholder.name)).toEqual(['Dave']);
-    expect(people.addPlaceholder('   ')).toBe('Enter a name of up to 40 characters.');
-    expect(people.addPlaceholder('x'.repeat(41))).toBe('Enter a name of up to 40 characters.');
+    expect(people.addPlaceholder('   ')).toBe('Escribe un nombre de 40 caracteres como máximo.');
+    expect(people.addPlaceholder('x'.repeat(41))).toBe('Escribe un nombre de 40 caracteres como máximo.');
   });
 
   it('keeps its name away from people who join with it: they become "Dave (2)"', async () => {
@@ -74,7 +74,7 @@ describe('people added by name', () => {
     await people.ready();
     people.addPlaceholder('Dave');
     people.addPlaceholder('Eve');
-    expect(people.renamePlaceholder('Dave', 'Eve')).toBe('Someone in your people list is already called Eve.');
+    expect(people.renamePlaceholder('Dave', 'Eve')).toBe('Ya hay alguien en tu lista de personas que se llama Eve.');
     expect(people.renamePlaceholder('Dave', 'David')).toBeNull();
     expect(people.placeholderByName('Dave')?.name).toBe('David');
     expect(people.addPlaceholder('Dave')).not.toBeNull();
@@ -254,7 +254,7 @@ describe('meeting a placeholder', () => {
     expect(people.placeholders()).toEqual([]);
     for (const name of ['David', 'Dave', 'Dave (2)']) expect(people.byName(name)?.personId).toBe('dave1');
     expect(isPerson(linked, { tableId: U, personId: 'dave1' })).toBe(true);
-    expect(people.linkPlaceholder(personKey(U, 'dave1'), 'x'.repeat(22))).toBe('Pick another person.');
+    expect(people.linkPlaceholder(personKey(U, 'dave1'), 'x'.repeat(22))).toBe('Elige a otra persona.');
   });
 });
 

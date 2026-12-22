@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chooseAction } from '../../src/app/ui/confirmDialog';
 import { dismissOpenDialog } from '../../src/app/ui/dialogShell';
 
-const ask = (title = 'Send to…'): Promise<string | null> => chooseAction({ title, message: ['Pick someone.'], choices: [{ label: 'Ana', value: 'ana' }, { label: 'Ben', value: 'ben', style: 'cta' }] });
+const ask = (title = 'Enviar a…'): Promise<string | null> => chooseAction({ title, message: ['Pick someone.'], choices: [{ label: 'Ana', value: 'ana' }, { label: 'Ben', value: 'ben', style: 'cta' }] });
 const backdrops = (): number => document.querySelectorAll('.atlas-text-dialog-backdrop').length;
 const backdrop = (): HTMLElement => document.querySelector<HTMLElement>('.atlas-text-dialog-backdrop')!;
 

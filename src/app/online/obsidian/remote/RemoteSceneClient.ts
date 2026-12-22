@@ -27,11 +27,11 @@ import { RemoteSceneMemo, remotePlayerState } from './toRemoteScene';
 
 export type RemoteSceneService = Pick<OnlineJoinService, 'attach' | 'images' | 'reconnect' | 'sendDiceRoll' | 'sendTokenMove' | 'sendLaser' | 'leave'>;
 
-export const RECONNECT_LABEL = 'Reconnect';
+export const RECONNECT_LABEL = 'Reconectar';
 /** The status bar's second button (API 1.15 `actions`): opens Shared with me, as the fork's bar did. */
 export const SHARED_ACTION_ID = 'shared-with-me';
 /** Why a pick of the wrong size is not sent; Atlas's tray already offers at most `maxDice` (the wire limit). */
-export const ROLL_DICE_COUNT_TEXT = `Roll 1 to ${DICE_LIMITS.dicePerRoll} dice.`;
+export const ROLL_DICE_COUNT_TEXT = `Tira entre 1 y ${DICE_LIMITS.dicePerRoll} dados.`;
 
 /** Why a modifier outside what the GM's Atlas rolls (a whole number within the wire's limit) is not sent. */
 export const ROLL_MODIFIER_TEXT = `Use a whole modifier from -${DICE_LIMITS.modifier} to ${DICE_LIMITS.modifier}.`;

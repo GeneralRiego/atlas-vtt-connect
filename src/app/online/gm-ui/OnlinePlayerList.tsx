@@ -62,7 +62,7 @@ function SameNameRow({ identity, onLink }: { identity: JoinIdentity | null; onLi
 
 /**
  * Players waiting to join, and the players in the session with the tokens they control.
- * Tokens are given on the map, with a token's "Controlled by" menu.
+ * Tokens are given on the map, with a token's "Controlado por" menu.
  */
 export function OnlinePlayerList({ players, requests, control, service, summaries, sceneChips = {} }: OnlinePlayerListProps): React.ReactElement {
   const scene = usePresentedSceneSummary(summaries);
@@ -75,8 +75,8 @@ export function OnlinePlayerList({ players, requests, control, service, summarie
   return (
     <>
       {waiting.length > 0 && (
-        <section className="atlas-connect-panel__section" aria-label="Waiting to join">
-          <h3 className="atlas-connect-panel__heading">Waiting to join</h3>
+        <section className="atlas-connect-panel__section" aria-label="Esperando para entrar">
+          <h3 className="atlas-connect-panel__heading">Esperando para entrar</h3>
           <ul className="atlas-connect-panel__players">
             {waiting.map((player) => (
               <li key={player.playerId} className="atlas-connect-panel__player" aria-label={player.name}>
@@ -84,8 +84,8 @@ export function OnlinePlayerList({ players, requests, control, service, summarie
                   <span className="atlas-connect-panel__name">{player.name}</span>
                   {player.client === 'obsidian' && <ObsidianMark />}
                   <IdentityMark identity={requests[player.playerId] ?? null} />
-                  <Button variant="cta" size="sm" onClick={() => service.allow(player.playerId)}>Allow</Button>
-                  <Button size="sm" onClick={() => service.deny(player.playerId)}>Deny</Button>
+                  <Button variant="cta" size="sm" onClick={() => service.allow(player.playerId)}>Permitir</Button>
+                  <Button size="sm" onClick={() => service.deny(player.playerId)}>Rechazar</Button>
                 </div>
                 {player.sameNameAs && (
                   <div className="atlas-connect-panel__player-row atlas-connect-panel__same-name">
@@ -98,10 +98,10 @@ export function OnlinePlayerList({ players, requests, control, service, summarie
           </ul>
         </section>
       )}
-      <section className="atlas-connect-panel__section" aria-label="Players">
-        <h3 className="atlas-connect-panel__heading">Players</h3>
+      <section className="atlas-connect-panel__section" aria-label="Jugadores">
+        <h3 className="atlas-connect-panel__heading">Jugadores</h3>
         {joined.length === 0 ? (
-          <p className="atlas-connect-panel__help">No players yet. Share the link to invite them.</p>
+          <p className="atlas-connect-panel__help">Aún no hay jugadores. Comparte el enlace para invitarlos.</p>
         ) : (
           <ul className="atlas-connect-panel__players">
             {joined.map((player) => {
@@ -116,7 +116,7 @@ export function OnlinePlayerList({ players, requests, control, service, summarie
                   <div className="atlas-connect-panel__player-row">
                     <span className="atlas-connect-panel__name">{player.name}</span>
                     {player.client === 'obsidian' && <ObsidianMark />}
-                    {player.status === 'gone' && <span className="atlas-connect-panel__note">Disconnected</span>}
+                    {player.status === 'gone' && <span className="atlas-connect-panel__note">Desconectado</span>}
                     {sceneChips[player.playerId] && <span className="atlas-connect-panel__chip atlas-connect-panel__scene-chip">{sceneChips[player.playerId]}</span>}
                     <LabelTooltip label={`${REMOVE_PLAYER_LABEL} ${player.name}`}>
                       <Button variant="ghost" size="sm" aria-label={`${REMOVE_PLAYER_LABEL} ${player.name}`} onClick={() => service.kick(player.playerId)}>
@@ -125,7 +125,7 @@ export function OnlinePlayerList({ players, requests, control, service, summarie
                     </LabelTooltip>
                   </div>
                   {tokens.length > 0 && (
-                    <ul className="atlas-connect-panel__chips" aria-label={`Tokens of ${player.name}`}>
+                    <ul className="atlas-connect-panel__chips" aria-label={`Tokens de ${player.name}`}>
                       {tokens.map((token) => <li key={token.id} className="atlas-connect-panel__chip">{token.name}</li>)}
                     </ul>
                   )}

@@ -8,8 +8,8 @@ import { LabelTooltip } from '../../src/app/ui/primitives/LabelTooltip';
 describe('primitives', () => {
   it('Button uses Obsidian classes and calls onClick', () => {
     const onClick = vi.fn();
-    const { getByRole } = render(<Button variant="cta" onClick={onClick}>Allow</Button>);
-    const button = getByRole('button', { name: 'Allow' });
+    const { getByRole } = render(<Button variant="cta" onClick={onClick}>Permitir</Button>);
+    const button = getByRole('button', { name: 'Permitir' });
     expect(button.className).toContain('mod-cta');
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
@@ -23,9 +23,9 @@ describe('primitives', () => {
   });
 
   it('LabelTooltip is rendered into the document body, so no panel (transformed or blurred) grows or scrolls by it', () => {
-    const { container, getByText } = render(<div className="panel" style={{ transform: 'translateY(0)' }}><LabelTooltip label="Copy link"><span>x</span></LabelTooltip></div>);
+    const { container, getByText } = render(<div className="panel" style={{ transform: 'translateY(0)' }}><LabelTooltip label="Copiar enlace"><span>x</span></LabelTooltip></div>);
     fireEvent.mouseEnter(getByText('x'));
-    const tip = getByText('Copy link');
+    const tip = getByText('Copiar enlace');
     expect(container.contains(tip)).toBe(false);
     expect(tip.parentElement).toBe(document.body);
     fireEvent.mouseLeave(getByText('x'));
@@ -40,9 +40,9 @@ describe('primitives', () => {
     const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
       return this.getAttribute('role') === 'tooltip' ? rects.get('tip')! : this.className === 'atlas-connect-tooltip-anchor' ? rects.get('anchor')! : box(0, 0, 0, 0);
     });
-    const { getByText } = render(<LabelTooltip label="Stop online session"><span>x</span></LabelTooltip>);
+    const { getByText } = render(<LabelTooltip label="Terminar sesión en línea"><span>x</span></LabelTooltip>);
     fireEvent.mouseEnter(getByText('x'));
-    const tip = getByText('Stop online session');
+    const tip = getByText('Terminar sesión en línea');
     // Over the anchor, and pulled in from the window's right edge (1024 wide): 1024 - 160 - 8.
     expect(tip.style.left).toBe('856px');
     expect(tip.style.top).toBe('372px');

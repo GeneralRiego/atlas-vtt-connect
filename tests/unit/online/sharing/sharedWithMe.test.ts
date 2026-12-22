@@ -30,7 +30,7 @@ async function setup() {
   return { files, service, node, bump: (next: string) => { version = next; } };
 }
 
-describe('Shared with me', () => {
+describe('Compartido conmigo', () => {
   it('lists per person as new, then up to date after a pull, then updated', async () => {
     const { service, bump } = await setup();
     expect((await service.refresh('ana')).items.map((item) => item.state)).toEqual(['new']);
@@ -89,7 +89,7 @@ describe('Shared with me', () => {
       })),
     };
     const { atlas, scenes } = scenesOver(vault);
-    atlas.scenes.collections.set('Shared with me', 'Shared with me');
+    atlas.scenes.collections.set('Compartido conmigo', 'Compartido conmigo');
     const service = new SharedWithMe({ app, pulled, node: node as never, tableId: TABLE_ID, policy: keepBothPolicy, nameOf: () => 'Ana', nameAt: () => 'Ana', scenes, confirmMapUpdate: async () => 'theirs', confirmCode: async () => 'without' });
     const [map] = (await service.refresh('ana')).items;
     await service.pull('ana', map!, [NOTE]);

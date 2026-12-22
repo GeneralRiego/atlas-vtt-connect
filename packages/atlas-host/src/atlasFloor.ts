@@ -76,5 +76,5 @@ export function watchAtlasFloor(app: App, listener: (floor: AtlasFloor) => void,
 
 /** The notice a plugin shows when Atlas is older than the floor. */
 export function floorNotice(plugin: 'Tabletop' | 'Connect', found: string): string {
-  return `${plugin} needs Atlas VTT 0.15 or later (found ${found})`;
+  return `${plugin} necesita Atlas VTT 0.15 o posterior (tienes ${found})`;
 }

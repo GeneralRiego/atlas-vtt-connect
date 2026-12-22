@@ -1,5 +1,5 @@
 /**
- * "Join online session…": the GM's join link and the player's name, then the session's progress
+ * "Entrar en una sesión…": the GM's join link and the player's name, then the session's progress
  * until the GM lets them in (the Online scene tab opens and this closes) or not (the reason
  * shows and Join is offered again). Closing it before admission cancels the join.
  */
@@ -11,7 +11,7 @@ import { joinedSessionStore } from '../joinedSessionStore';
 import { JOIN_PROBLEM_TEXT } from '../onlineJoinTypes';
 import { OnlineJoinService } from '../OnlineJoinService';
 
-export const JOIN_DIALOG_TITLE = 'Join online session';
+export const JOIN_DIALOG_TITLE = 'Entrar en una sesión';
 
 type JoinPort = Pick<OnlineJoinService, 'join' | 'leave'>;
 
@@ -39,28 +39,28 @@ export class JoinSessionModal extends Modal {
     this.setTitle(JOIN_DIALOG_TITLE);
     const { contentEl } = this;
     new Setting(contentEl)
-      .setName('Join link')
-      .setDesc('The join link you were sent. The same link works in a browser.')
+      .setName('Enlace para entrar')
+      .setDesc('El enlace que te han enviado. También funciona en un navegador.')
       .addText((text) => {
-        text.setPlaceholder('Paste the link here').onChange((value) => { this.link = value; });
-        text.inputEl.setAttribute('aria-label', 'Join link');
+        text.setPlaceholder('Pega aquí el enlace').onChange((value) => { this.link = value; });
+        text.inputEl.setAttribute('aria-label', 'Enlace para entrar');
         text.inputEl.addEventListener('keydown', (event) => this.submitOnEnter(event));
         this.linkInput = text.inputEl;
       });
     new Setting(contentEl)
-      .setName('Your name')
-      .setDesc('How the game master and the other players see you.')
+      .setName('Tu nombre')
+      .setDesc('Cómo te ven el máster y los demás jugadores.')
       .addText((text) => {
         text.setValue(this.name).onChange((value) => { this.name = value; });
-        text.inputEl.setAttribute('aria-label', 'Your name');
+        text.inputEl.setAttribute('aria-label', 'Tu nombre');
         text.inputEl.addEventListener('keydown', (event) => this.submitOnEnter(event));
       });
     new Setting(contentEl)
-      .setName('Remember this name')
-      .setDesc('Offer it again next time, so you do not retype it.')
+      .setName('Recordar este nombre')
+      .setDesc('La próxima vez ya estará escrito.')
       .addToggle((toggle) => {
         toggle.setValue(this.remember).onChange((value) => { this.remember = value; });
-        toggle.toggleEl.setAttribute('aria-label', 'Remember this name');
+        toggle.toggleEl.setAttribute('aria-label', 'Recordar este nombre');
       });
     // The spinner is an element of its own beside the words: a pseudo-element here is positioned by Obsidian's and Atlas's
     // modal styles, which put it over the text.
@@ -69,9 +69,9 @@ export class JoinSessionModal extends Modal {
     this.spinnerEl.hidden = true;
     this.statusEl = statusRow.createEl('p', { cls: 'atlas-join-modal__status', attr: { role: 'status', 'aria-live': 'polite' } });
     const buttons = contentEl.createDiv({ cls: 'modal-button-container' });
-    this.joinButton = buttons.createEl('button', { cls: 'mod-cta', text: 'Join' });
+    this.joinButton = buttons.createEl('button', { cls: 'mod-cta', text: 'Entrar' });
     this.joinButton.addEventListener('click', () => this.submit());
-    buttons.createEl('button', { text: 'Cancel' }).addEventListener('click', () => this.close());
+    buttons.createEl('button', { text: 'Cancelar' }).addEventListener('click', () => this.close());
     this.unsubscribe = joinedSessionStore.subscribe((state) => this.show(state.session));
     this.linkInput?.focus();
   }
@@ -105,11 +105,11 @@ export class JoinSessionModal extends Modal {
     if (!this.joining || !session) return;
     switch (session.status) {
       case 'connecting':
-        this.setStatus('Connecting…', false);
+        this.setStatus('Conectando…', false);
         this.setBusy(true);
         break;
       case 'waiting':
-        this.setStatus('Waiting for the GM to let you in…', false);
+        this.setStatus('Esperando a que el máster te deje entrar…', false);
         this.setBusy(true);
         break;
       case 'admitted':
@@ -148,7 +148,7 @@ export class JoinSessionModal extends Modal {
 export function openJoinSessionModal(app: App): void {
   const service = OnlineJoinService.forApp(app);
   if (!service) {
-    new Notice('Online play is not ready yet. Try again in a moment.');
+    new Notice('El juego en línea aún no está listo. Vuelve a intentarlo en un momento.');
     return;
   }
   new JoinSessionModal(app, service, service.rememberedName(), service.remembersName()).open();

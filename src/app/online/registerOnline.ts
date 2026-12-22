@@ -27,7 +27,7 @@ export interface RegisterOnlineOptions {
 function statusText(state: OnlineSessionState): string {
   const connected = state.players.filter((player) => player.status === 'admitted').length;
   const waiting = state.players.filter((player) => player.status === 'pending').length;
-  return `Online · ${connected} ${connected === 1 ? 'player' : 'players'}${waiting ? ` · ${waiting} waiting` : ''}`;
+  return `En línea · ${connected} ${connected === 1 ? 'jugador' : 'jugadores'}${waiting ? ` · ${waiting} esperando` : ''}`;
 }
 
 interface StatusItem {
@@ -56,7 +56,7 @@ function statusItemOf(plugin: Plugin): StatusItem {
 /**
  * The commands, the status bar item and the presentation target, for as long as Atlas is connected. The
  * returned disposer stops the session and removes them all; Connect binds again when Atlas comes back.
- * "Present to players" and "Stop presenting" are Atlas's own commands: they present to this target.
+ * "Mostrar a los jugadores" and "Dejar de mostrar" are Atlas's own commands: they present to this target.
  */
 export function registerOnline(plugin: Plugin, service: OnlineSessionService, options: RegisterOnlineOptions): Disposer {
   const commands = ['online-session', 'start-online-session', 'stop-online-session'];
@@ -127,7 +127,7 @@ export function registerOnline(plugin: Plugin, service: OnlineSessionService, op
       if (!checking) {
         new HandoutModal(plugin.app, (file) => {
           handouts.show({ path: file.path, title: file.basename });
-          new Notice(`Showing ${file.basename} to your players.`);
+          new Notice(`Tus jugadores están viendo ${file.basename}.`);
         }).open();
       }
       return true;
