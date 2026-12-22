@@ -8,7 +8,7 @@ function setup() {
   last?.dispose();
   document.body.replaceChildren();
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K): HTMLElementTagNameMap[K] => document.body.appendChild(document.createElement(tag));
-  const parts = { panel: make('aside'), body: make('div'), tabs: make('div'), closeButton: make('button'), toggleButton: make('button') };
+  const parts = { panel: make('aside'), body: make('div'), tabs: make('div'), sides: make('div'), closeButton: make('button'), toggleButton: make('button') };
   const onRoll = vi.fn(() => true);
   const view = new SheetView({ ...parts, onRoll });
   last = view;
@@ -83,6 +83,38 @@ describe('the sheet drawer', () => {
     const damage = [...t.body.querySelectorAll<HTMLButtonElement>('.sheet-roll')].find((button) => button.textContent === '1d4 + 4')!;
     damage.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
     expect(t.onRoll).toHaveBeenLastCalledWith('a', { kind: 'text', section: 0, item: 0, index: 1, text: '1d4 + 4' });
+  });
+
+  it('keeps a side on for plain clicks while its switch is on, one side at a time', () => {
+    const t = setup();
+    t.view.receive([entry('a', 'Anna')]);
+    t.toggleButton.click();
+    const [up, down] = [...t.sides.querySelectorAll<HTMLButtonElement>('[role="switch"]')];
+    const click = (text: string, init: MouseEventInit = {}): void => {
+      [...t.body.querySelectorAll<HTMLButtonElement>('.sheet-roll')].find((button) => button.textContent === text)!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
+    };
+    const side = (value: string) => expect.objectContaining({ side: value });
+    const checked = (): Array<string | null> => [up!, down!].map((button) => button.getAttribute('aria-checked'));
+    up!.click();
+    expect(checked()).toEqual(['true', 'false']);
+    click('+3');
+    expect(t.onRoll).toHaveBeenLastCalledWith('a', side('advantage'));
+    // Alt asks for this one click; damage takes no side.
+    click('+3', { altKey: true });
+    expect(t.onRoll).toHaveBeenLastCalledWith('a', side('disadvantage'));
+    click('1d4 + 4');
+    expect(t.onRoll).toHaveBeenLastCalledWith('a', expect.not.objectContaining({ side: expect.anything() }));
+    down!.click();
+    expect(checked()).toEqual(['false', 'true']);
+    // The sheet drawn again (the GM changed the hit points) keeps the switch.
+    t.view.receive([entry('a', 'Anna')]);
+    click('+3');
+    expect(t.onRoll).toHaveBeenLastCalledWith('a', side('disadvantage'));
+    down!.click();
+    expect(checked()).toEqual(['false', 'false']);
+    click('+3');
+    expect(t.onRoll).toHaveBeenLastCalledWith('a', { kind: 'check', index: 1 });
   });
 
   it('offers the roll and its sides on a right-click, and Escape closes that menu before the drawer', () => {
