@@ -5,19 +5,20 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 ## Para los jugadores
 
 1. Abre en un ordenador el enlace que te pasa el máster, escribe tu nombre y espera a que te deje entrar.
-2. Cuando el máster te asigne tu token, aparece arriba a la derecha el botón del **pergamino**. Abre tu ficha, que tiene cuatro partes:
+2. Cuando el máster te asigne tu token, aparece arriba a la derecha el botón del **pergamino**. Abre tu ficha, que tiene cinco partes:
    - **Tiradas:** tus PG, las características, las salvaciones, las habilidades y los ataques. Pulsa un número para tirar. Si el máster dice "tirad Investigación", pulsa *Investigación*. Nada de esta parte se edita, y los PG los cambia el máster.
    - **Conjuros y usos:** una casilla por cada espacio de conjuro o uso. Márcala al gastarlo y desmárcala al recuperarlo. Debajo están tus conjuros y rasgos, y sus dados también se pulsan.
    - **Inventario:** monedas y objetos.
    - **Notas:** especie, clase, nivel, trasfondo y texto libre.
-3. **Ventaja y desventaja:** arriba en la ficha hay dos interruptores. Con uno activado, todas las tiradas de d20 salen así hasta que lo apagues. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja), o usa el clic derecho.
+   - **Manual:** cómo se usa la página y un resumen de las reglas: tu turno, acciones, conjuros, caer a 0 PG, descansos y estados. El texto está en `online-client/manual.mts`.
+3. **Ventaja y desventaja:** junto a la clase de armadura, y también encima de los conjuros, hay dos interruptores. Con uno activado, todas las tiradas de d20 salen así hasta que lo apagues. Para una sola tirada, pulsa con Mayús (ventaja) o con Alt (desventaja), o usa el clic derecho.
 4. **Historial:** el botón de los dados, arriba a la derecha, tiene dos partes. *Tiradas* enseña todas las tiradas y *Combate* cuenta la pelea: rondas, turnos, tiradas, daño, curas, condiciones y quién cae.
 5. **Tu turno:** en combate sale un panel abajo, como en Baldur's Gate 3. Primero tiras iniciativa.
    - **Arriba** ves tus espacios de conjuro y usos (pulsa un punto para gastarlo o recuperarlo), tu acción (verde), tu acción adicional (naranja), tu reacción (violeta), los metros que te quedan y *Terminar turno*. Pulsa *Acción*, *Adicional* o *Reacción* para ver solo lo que la gasta. Si una está gastada, su **+** la recupera.
    - **Debajo** hay una tarjeta por cada cosa que puedes hacer: armas, acciones, conjuros y rasgos, y objetos. *Correr* te da otra vez tu velocidad. La flecha de la derecha esconde las tarjetas.
 6. **Atacar:** pulsa el arma (o **V** con ventaja y **D** con desventaja) y luego al enemigo, en el mapa o en su retrato de arriba. Sale si impacta y, si es así, el daño se tira solo. *Sin objetivo* tira como siempre. También vale pulsar el ataque en la ficha.
-5. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
-6. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
+7. Lo que escribes se guarda solo. El aviso junto al título dice si se ha guardado.
+8. Si llevas más de un personaje, arriba sale una pestaña por cada uno.
 
 ## Para el máster
 

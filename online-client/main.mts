@@ -273,7 +273,7 @@ function showAttack(text: string, outcome: string): void {
   }, DICE_ROLL_MS);
 }
 const sheets = new SheetView({
-  panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: element('sheet-sides'),
+  panel: element('sheet-panel'), body: element('sheet-body'), tabs: element('sheet-tabs'), sides: true,
   closeButton: element('sheet-close'), toggleButton: element('sheet-button'),
   onRoll: (tokenId, roll) => rollSheet(tokenId, roll),
   // One drawer at a time on the left: the dice log gives way.
@@ -283,7 +283,7 @@ const sheets = new SheetView({
 const characterSheets = new CharacterSheetView({
   body: element('character-body'), rolls: element('sheet-body'), nav: element('character-nav'), status: element('character-status'),
   onEdit: (tokenId, sheet) => session?.sendCharacterSheet(tokenId, sheet) ?? false,
-  rollButton: (tokenId, ...roll) => sheets.rollButton(tokenId, ...roll),
+  rollButton: (tokenId, ...roll) => sheets.rollButton(tokenId, ...roll), sideSwitches: () => sheets.sideSwitches(),
 });
 // And the sheet gives way to the dice log.
 element('dice-log-button').addEventListener('click', () => sheets.setOpen(false));
