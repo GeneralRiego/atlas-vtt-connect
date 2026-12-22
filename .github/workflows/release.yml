@@ -2,6 +2,8 @@ name: Release
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+', '[0-9]+.[0-9]+.[0-9]+-*']
+  # Run by hand on main to release the version in manifest.json: the release makes the tag.
+  workflow_dispatch:
 permissions:
   contents: write
   # Build provenance for the release assets, which Obsidian's community directory checks.
@@ -13,12 +15,16 @@ jobs:
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with: { node-version-file: .nvmrc, cache: npm }
+      # A pushed tag names the release; run by hand, manifest.json's version does.
+      - name: Tag
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then tag="$GITHUB_REF_NAME"; else tag="$(node -p "require('./manifest.json').version")"; fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run check:vendor
       - run: npx tsc --noEmit
@@ -44,4 +50,4 @@ jobs:
         run: |
           flags=""
           case "$TAG" in *-*) flags="--prerelease";; esac
-          gh release create "$TAG" dist/main.js dist/styles.css dist-release/manifest.json --title "$TAG" --notes "Release notes to follow: the maintainer replaces this line with what changed." $flags
+          gh release create "$TAG" --target "$GITHUB_SHA" dist/main.js dist/styles.css dist-release/manifest.json --title "$TAG" --notes "Release notes to follow: the maintainer replaces this line with what changed." $flags
