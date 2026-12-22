@@ -21,6 +21,7 @@ Atlas VTT, © Fabian Urbanek, is licensed under AGPL-3.0-only. Source: <https://
 - The token ring texture `src/app/assets/token-ring.webp` is Atlas's own file, unmodified (Atlas commit `d380c39f`), an original work by the Atlas VTT author covered by Atlas's AGPL-3.0-only licence. The player view draws it as Atlas does, tinted by each token's ring colour.
 - Map icons are [Lucide](https://lucide.dev) markup (ISC), taken from Atlas's shared drawing module.
 - The knotwork in the corners of the roll result card (`src/app/online/page/diceToastOrnament.ts`) is "Celtic knot border" by pitr, from [ClipSafari](https://www.clipsafari.com/), dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), as Atlas uses it.
+- The player page's fonts (`online-client/fonts/`) are [Almendra](https://fonts.google.com/specimen/Almendra) by Ana Sanfelippo and [Alegreya](https://github.com/huertatipografica/Alegreya) by The Alegreya Project Authors, licensed under the SIL Open Font License 1.1 (the licence texts lie beside them), as packaged by [Fontsource](https://fontsource.org).
 - Connect ships none of Atlas's starter class tokens (icons by [Sketch Studio](https://www.fiverr.com/sketchstudioart), CC BY 4.0), sounds or fonts. If a later version vendors any of them, this file must credit them first.
 
 ## Tabletop for Atlas VTT

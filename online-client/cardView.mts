@@ -80,7 +80,7 @@ export function renderCard(host: HTMLElement, card: SheetCard, bind: CardRollBin
   body.className = doc.body.className;
   // A page outside Obsidian names no theme: the one it is drawn in.
   if (!/\btheme-(?:dark|light)\b/.test(`${html.className} ${body.className}`)) {
-    body.classList.add(doc.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'theme-dark' : 'theme-light');
+    body.classList.add('theme-light');
   }
   const local = doc.defaultView?.getComputedStyle(doc.body);
   for (const [name, value] of Object.entries(card.variables)) {

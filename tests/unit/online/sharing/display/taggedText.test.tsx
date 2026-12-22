@@ -9,8 +9,8 @@ const piecesOf = (text: string): ReturnType<typeof taggedPieces> => taggedPieces
 describe('the Share with… preview shows tags as labels', () => {
   it('a forwarded tag ("only you") is a label, its text highlighted, the end tag gone', () => {
     const { container } = render(<pre><TaggedText text={'Open.\n%%[!only|you, Ben]%%\nFor two.\n%%[!end]%%\nAfter'} /></pre>);
-    expect(container.textContent).toBe('Open.\nOnly you, Ben\nFor two.\nAfter');
-    expect(container.querySelector('.atlas-share-tag--only')?.textContent).toBe('Only you, Ben');
+    expect(container.textContent).toBe('Open.\nSolo you, Ben\nFor two.\nAfter');
+    expect(container.querySelector('.atlas-share-tag--only')?.textContent).toBe('Solo you, Ben');
     expect(container.querySelector('.atlas-share-tag-hl--only')?.textContent).toBe('\nFor two.\n');
     expect(container.textContent).not.toContain('%%');
   });

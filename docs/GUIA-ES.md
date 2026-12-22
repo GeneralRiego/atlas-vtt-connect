@@ -21,13 +21,14 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 1. **Publicar la página de jugadores:** en GitHub, ve a *Settings → Pages → Source* y elige **GitHub Actions**. Cada vez que se sube a `main` un cambio de la página, la acción `pages.yml` la publica en `https://generalriego.github.io/atlas-vtt-connect/`.
 2. **Instalar el plugin en tu Obsidian:** con *BRAT*, pulsa "Add beta plugin" y pega la dirección de este repositorio. O a mano: copia `main.js`, `styles.css` y `manifest.json` de la última release a `.obsidian/plugins/atlas-vtt-connect/` de tu bóveda.
    - **Ojo:** el plugin tiene el mismo id que el Connect original. Si actualizas Connect desde *Community plugins*, el fork se sobrescribe.
+   - Los menús de Atlas siguen el idioma de Obsidian: ponlo en *Settings → General → Language → Español*.
    - La página y el plugin van juntos: con un plugin anterior a la 0.15.1, la página nueva no recibe la parte editable de la ficha.
 
 ### En la partida
 
-1. Abre el mapa y pulsa **Online session… → Start session → Copy link**. Pasa el enlace por Discord.
-2. Cuando un jugador pida entrar, pulsa **Allow**.
-3. Asígnale su token: clic derecho en el token y luego *Controlled by*.
+1. Abre el mapa y pulsa **Sesión en línea… → Empezar sesión → Copiar enlace**. Pasa el enlace por Discord.
+2. Cuando un jugador pida entrar, pulsa **Permitir**.
+3. Asígnale su token: clic derecho en el token y luego *Controlado por*.
 
 ### De dónde sale la ficha
 
@@ -40,4 +41,4 @@ Este repositorio es un fork de [Connect for Atlas VTT](https://github.com/evolJo
 - La parte editable solo está en la **página web**, no en el Obsidian de un jugador.
 - Si dos jugadores escriben a la vez en la ficha del mismo personaje, se queda lo último que se guardó.
 - No hay un botón que recupere todos los usos tras un descanso: se desmarcan a mano.
-- Siguen en inglés el tablero 3D, el modo de realidad aumentada y lo que ve el máster en Obsidian.
+- Siguen en inglés el modo de realidad aumentada (solo para móviles) y los nombres de las carpetas `Character sheets/` y `Shared/`.
