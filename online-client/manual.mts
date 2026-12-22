@@ -17,7 +17,7 @@ export const MANUAL: ReadonlyArray<readonly [chapter: string, entries: readonly 
     ['Medir', 'Arrastra sobre el mapa para saber una distancia. La medida se borra sola.'],
     ['Plantilla', 'Arrastra para dejar en el mapa la zona de un conjuro. Para quitarla, púlsala con la herramienta Plantilla.'],
     ['Señalar algo', 'En la flecha junto a Mover están el puntero láser y Señalar un punto. Los ve toda la mesa.'],
-    ['Historial', 'El botón de los dados, arriba a la derecha, guarda las tiradas. En su parte Combate está lo que ha pasado en la pelea.'],
+    ['Historial', 'El botón del reloj con la flecha, arriba a la derecha, guarda las tiradas. En su parte Combate está lo que ha pasado en la pelea.'],
     ['Gastar conjuros y usos', 'En Conjuros y usos, marca una casilla al gastarla y desmárcala al recuperarla.'],
     ['Tus puntos de golpe', 'Los cambia el máster. Dile cuándo te curas.'],
   ]],
