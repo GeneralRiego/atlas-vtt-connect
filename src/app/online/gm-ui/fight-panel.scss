@@ -2,6 +2,9 @@
 @use '../../../../online-client/turn-bar';
 
 .atlas-connect-fight-host { position: relative; }
+// Beside Atlas's initiative tracker, as Atlas's own zoom buttons are: it would cover «Terminar turno».
+.atlas-connect-fight-host:has(.atlas-initiative-tracker) .atlas-connect-fight .turn-bar { right: 116px; }
+.atlas-connect-fight-host:has(.atlas-initiative-tracker--named) .atlas-connect-fight .turn-bar { right: 236px; }
 .atlas-connect-fight {
   --accent: var(--interactive-accent);
   .turn-bar { bottom: 72px; z-index: 90; }
@@ -12,7 +15,9 @@
   // A stat block has no inventory.
   .fight-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); }
   .fight-column.is-items { display: none; }
+  // Obsidian's buttons keep to one line, which cut a card's text on both sides.
   button { box-shadow: none; height: auto; }
+  .fight-card-main { white-space: normal; }
   .target-prompt {
     position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 91; max-width: calc(100% - 32px); box-sizing: border-box;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px;

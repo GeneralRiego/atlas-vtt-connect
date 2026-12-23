@@ -18,7 +18,7 @@
 .fight-who strong { font-size: 15px; }
 .fight-who span { color: var(--dim); }
 .is-turn .fight-who span { color: #e3bb5e; }
-.fight-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.fight-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #77705f transparent; }
 /* A narrow window gives the row a second line, not a scrollbar that hides the reaction. */
 .turn-bar:not(.is-small) .fight-row { flex-wrap: wrap; gap: 4px 6px; max-height: 60px; overflow: hidden auto; }
 .turn-bar .fight-pill {
