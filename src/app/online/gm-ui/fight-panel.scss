@@ -1,0 +1,25 @@
+// The GM's panel in a fight (GmFightPanel.ts): the players' own panel, over Atlas's bottom toolbar.
+@use '../../../../online-client/turn-bar';
+
+.atlas-connect-fight-host { position: relative; }
+.atlas-connect-fight {
+  --accent: var(--interactive-accent);
+  .turn-bar { bottom: 72px; z-index: 90; }
+  .tool-icon {
+    display: block; background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+  }
+  // A stat block has no inventory.
+  .fight-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 3fr); }
+  .fight-column.is-items { display: none; }
+  button { box-shadow: none; height: auto; }
+  .target-prompt {
+    position: absolute; top: 72px; left: 50%; transform: translateX(-50%); z-index: 91; max-width: calc(100% - 32px); box-sizing: border-box;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px;
+    color: var(--text-normal); background: var(--background-primary); border: 1px solid var(--background-modifier-border);
+    border-radius: 10px; box-shadow: var(--shadow-l); font-size: var(--font-ui-small);
+    &[hidden] { display: none; }
+    button { padding: 6px 12px; }
+  }
+}
+.atlas-connect-is-targeting canvas { cursor: crosshair !important; }
