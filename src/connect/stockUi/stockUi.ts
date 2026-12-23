@@ -51,7 +51,7 @@ function tokenLabel(token: UiToken): string {
   return file === '' ? 'Token sin nombre' : file;
 }
 
-function dockView(view: UiStockView, presentedTabId: () => string | null): DockView {
+export function dockView(view: UiStockView, presentedTabId: () => string | null): DockView {
   return {
     viewId: view.viewId,
     doc: view.containerEl?.ownerDocument ?? document,

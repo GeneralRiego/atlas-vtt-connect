@@ -18,7 +18,7 @@ import { RateLimit } from '../rateLimit';
 import { combinedSide, writtenSide } from '../../../../packages/atlas-shared/src/index';
 import { SHEET_LIMITS, textParts, type SheetRollRef } from '../../../../packages/atlas-host/src/sheets/sheets';
 import type { SheetRollExtras } from './DiceHost';
-import { damageAfter, poolOf, type AimedRoll } from './turnRules';
+import { damageAfter, healsAt, poolOf, type AimedRoll } from './turnRules';
 import { CHARACTER_LIMITS, CHARACTER_SHEET_MAX_BYTES, characterKey, characterSheetBytes, type CharacterSheet, type CharacterSheetEntry } from './characterSheets';
 
 /** The store's part a session needs (`CharacterSheetStore`). */
@@ -127,7 +127,7 @@ export class CharacterSheetHost implements SessionHandler {
     const side = combinedSide(written.side, ref.side ?? null);
     const label = feature.name.trim() || 'Tirada';
     if (target !== undefined && this.options.aim?.(player, tokenId, target, {
-      formula: written.formula, label, side, damage: damageAfter(feature.text, ref.index), pool: poolOf(feature.text), criticalFrom: 20,
+      formula: written.formula, label, side, damage: damageAfter(feature.text, ref.index), pool: poolOf(feature.text), heals: healsAt(feature.text, ref.index), criticalFrom: 20,
     })) return;
     this.options.rollFor(player, written.formula, { abilityName: label, ...(side ? { advantage: side } : {}) });
   }

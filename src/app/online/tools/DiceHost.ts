@@ -137,7 +137,7 @@ export class DiceHost implements SessionHandler {
   /** The latest rolls, newest first. */
   private readonly history: LoggedRoll[] = [];
   /** The player whose roll Atlas is rolling now: the feed hears it before `roll` returns, so before its id is known. */
-  private rolling: { playerId: string; name: string; held: boolean } | null = null;
+  private rolling: { playerId: string | null; name: string; held: boolean } | null = null;
   /** Rolls players do not have yet (`release`), by the roll's id: Atlas hands out copies. */
   private readonly held = new Map<string, LoggedRoll>();
   private readonly stops: Array<() => void> = [];
@@ -213,6 +213,22 @@ export class DiceHost implements SessionHandler {
     } catch (error) {
       // Atlas refuses a formula it cannot roll by throwing; one player's roll must not stop the session's other messages.
       console.warn('[Atlas VTT Connect] A player roll was ignored:', error);
+      return null;
+    } finally {
+      this.rolling = null;
+    }
+  }
+
+  /** Rolls for a token the GM plays, under its name: Atlas shows the GM, and no player ever hears of it, whatever the GM shares. */
+  rollHidden(name: string, formula: string, extras: SheetRollExtras = {}): DiceRollResult | null {
+    const rolledBy = name.slice(0, MAX_ROLLED_BY);
+    this.rolling = { playerId: null, name: rolledBy, held: true };
+    try {
+      const result = this.options.roll({ formula, mapPath: this.options.projection.shownSlot()?.mapPath || null, rolledBy, ...extras });
+      this.held.delete(result.id);
+      return result;
+    } catch (error) {
+      console.warn('[Atlas VTT Connect] A roll of a token of the GM was ignored:', error);
       return null;
     } finally {
       this.rolling = null;

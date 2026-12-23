@@ -5,7 +5,12 @@
  */
 import { isObject, transact, type StoreView } from './stockStore';
 
+/** Where a view's map is drawn, and which token is under a point of its window. */
+export interface FightSurface { root: HTMLElement; tokenAt(clientX: number, clientY: number): string | null }
+
 export interface StockFight {
+  /** Where the GM's panel goes in a view; absent or null where there is none. */
+  surface?(viewId: string): FightSurface | null;
   nextTurn(viewId: string, mapPath: string): boolean;
   /** `modifier` is what the roll added: it breaks ties, as in Atlas's own rolls. */
   setInitiative(viewId: string, mapPath: string, entryId: string, total: number, modifier: number): boolean;
@@ -19,7 +24,7 @@ export function hitPoints(token: unknown): { current: number; max: number } | nu
   return isObject(hp) && typeof hp.current === 'number' && typeof hp.max === 'number' ? hp as { current: number; max: number } : null;
 }
 
-export function stockFightApi(deps: { view(viewId: string): StoreView | null }): StockFight {
+export function stockFightApi(deps: { view(viewId: string): StoreView | null; surface?: (viewId: string) => FightSurface | null }): StockFight {
   /** Runs the store's action `name` with what `args` makes of the state; false where it cannot. */
   const act = (viewId: string, mapPath: string, name: string, args: (state: Record<string, unknown>) => unknown[] | null): boolean => {
     const view = deps.view(viewId);
@@ -32,6 +37,7 @@ export function stockFightApi(deps: { view(viewId: string): StoreView | null }):
     return true;
   };
   return {
+    ...(deps.surface ? { surface: deps.surface } : {}),
     nextTurn: (viewId, mapPath) => act(viewId, mapPath, 'nextTurn', () => []),
     setInitiative: (viewId, mapPath, entryId, total, modifier) =>
       act(viewId, mapPath, 'updateInitiativeEntry', () => [entryId, { initiative: total, rolledModifier: modifier }]),

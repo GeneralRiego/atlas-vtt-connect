@@ -109,6 +109,20 @@ export function damageAfter(desc: string, index: number): string | null {
   return null;
 }
 
+const HEALS = /recuper|\bcura|\bsana(?:r|s|n)?\b|regain|\bheal/i;
+const HARMS = /daño|damage/i;
+
+/** Whether a roll in a text gives hit points back, by the sentence it stands in. */
+export function healsAt(desc: string, index: number): boolean {
+  const parts = textParts(desc);
+  const at = parts.findIndex((part) => 'roll' in part && part.roll === index);
+  if (at < 0) return false;
+  const words = (some: typeof parts): string => some.map((part) => part.text).join('');
+  const before = words(parts.slice(0, at)).split(/[.;:]\s/).at(-1)!;
+  const after = words(parts.slice(at + 1)).split(/[.;]\s/)[0]!;
+  return HEALS.test(before + after) && !HARMS.test(before + after);
+}
+
 const sameName = (a: string, b: string): boolean => a.trim().replace(/[.:]$/, '').toLowerCase() === b.trim().replace(/[.:]$/, '').toLowerCase();
 
 /** The section of a sheet a card's roll stands in, by the name of the action or trait the card calls it after; undefined for a check, a save or a skill. */
@@ -123,15 +137,17 @@ export function isAimable({ sheet, card }: Pick<TokenSheet, 'sheet' | 'card'>, r
 }
 
 /** What the sheet says around a roll of its actions and traits, written out or on Atlas's card: what a hit deals and what it costs. */
-export function aimOfRoll({ sheet, card }: Pick<TokenSheet, 'sheet' | 'card'>, ref: SheetRollRef): Pick<AimedRoll, 'damage' | 'pool'> {
+export function aimOfRoll({ sheet, card }: Pick<TokenSheet, 'sheet' | 'card'>, ref: SheetRollRef): Pick<AimedRoll, 'damage' | 'pool' | 'heals'> {
   if (ref.kind === 'card') {
     const label = card?.rolls[ref.index]?.label;
     const damage = card?.rolls.find((roll, index) => index > ref.index && roll.label === label && !mayHaveAdvantage(roll.formula));
-    return { damage: damage?.formula ?? null, pool: poolOf(label === undefined ? '' : sectionOfCardRoll(sheet, label)?.title ?? '') };
+    const section = label === undefined ? undefined : sectionOfCardRoll(sheet, label);
+    const desc = section?.items.find((item) => sameName(item.name, label!))?.desc ?? '';
+    return { damage: damage?.formula ?? null, pool: poolOf(section?.title ?? ''), heals: HEALS.test(desc) && !HARMS.test(desc) };
   }
   const section = ref.kind === 'text' ? sheet?.sections[ref.section] : undefined;
   const item = ref.kind === 'text' ? section?.items[ref.item] : undefined;
-  return { damage: item ? damageAfter(item.desc, ref.index) : null, pool: poolOf(section?.title ?? '') };
+  return { damage: item ? damageAfter(item.desc, ref.index) : null, pool: poolOf(section?.title ?? ''), heals: item ? healsAt(item.desc, ref.index) : false };
 }
 
 /** A roll of a sheet aimed at a token. */
@@ -142,5 +158,7 @@ export interface AimedRoll {
   /** What a hit deals; null where the sheet does not say. */
   damage: string | null;
   pool: TurnPool;
+  /** Whether it gives hit points back. */
+  heals: boolean;
   criticalFrom: number;
 }

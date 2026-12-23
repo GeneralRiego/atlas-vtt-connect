@@ -33,7 +33,7 @@ import { AtlasHost, loadDeferredLeaves, wakeAtlasForHosting } from '../../packag
 import { claimHostWhileHosting } from './hostClaim';
 import { stockLasersApi } from './stockLasers/stockLasers';
 import { stockTokensApi } from './stockTokens/stockTokens';
-import { stockUi } from './stockUi/stockUi';
+import { dockView, stockUi } from './stockUi/stockUi';
 import { withSettingsCompat } from './settingsCompat';
 
 export const STOCK_API_VERSION = '1.0.0';
@@ -916,7 +916,14 @@ export function stockAtlasApi(app: App, atlasPlugin: StockPlugin): AtlasApi {
           },
         }),
         // A fight's turn, initiative and hit points, written through the store as well.
-        fight: stockFightApi({ view: (viewId) => trackedView(app, viewId) }),
+        fight: stockFightApi({
+          view: (viewId) => trackedView(app, viewId),
+          surface: (viewId) => {
+            const view = trackedView(app, viewId);
+            const drawn = view ? dockView(view, () => null) : null;
+            return drawn?.root ? { root: drawn.root, tokenAt: (x, y) => drawn.tokenAt?.(x, y)?.id ?? null } : null;
+          },
+        }),
         tokens: stockTokensApi({
           view: (viewId) => trackedView(app, viewId),
           mapSize,

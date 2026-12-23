@@ -11,6 +11,7 @@ import { PingRelay } from '../tools/PingRelay';
 import { MeasureHost } from '../tools/MeasureHost';
 import { Notice } from 'obsidian';
 import { TurnHost } from '../tools/TurnHost';
+import { GmFightPanel } from '../gm-ui/GmFightPanel';
 import { showConfirmNotice } from '../ui/confirmNotice';
 import type { StockFight } from '../../../connect/stockFight';
 import type { StockMeasures } from '../../../connect/stockMeasures';
@@ -115,6 +116,7 @@ export function turnHostPart(atlas: Pick<AtlasExtension, 'rules'>, statblocks: S
     },
     readStatblock: (token) => statblocks?.read(token) ?? null,
     ask: showConfirmNotice,
+    panel: (calls) => new GmFightPanel({ ...calls, surface: (viewId) => fight.surface?.(viewId) ?? null }),
     tell: (text) => { new Notice(text, 10_000); },
   });
 }
